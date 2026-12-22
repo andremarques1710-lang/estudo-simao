@@ -161,7 +161,7 @@ $('mission').onclick = e => {
     dur = 25; renderDurs();
     setEstudarMode('study', true);
     start();
-  } else {
+  } else if (b.dataset.ms === '2') {
     startQuiz(MS.q2.k, MS.q2.a);
   }
 };
@@ -894,6 +894,85 @@ if ($('pinChangeForm')) $('pinChangeForm').onsubmit = e => {
   S.pin = np; $('pinNewIn').value = ''; save();
   $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!'; showToast('Novo PIN guardado.');
 };
+
+/* === 8. CRITÉRIO CLARO NA MISSÃO DE HOJE + MATÉRIA VISÍVEL NOS MINI-TESTES === */
+const DIAS_FULL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+const _origRenderMission = renderMission;
+renderMission = function() {
+  _origRenderMission();
+  if (!MS || !$('mission')) return;
+  const dow = new Date().getDay(), diaNome = DIAS_FULL[dow];
+  const s = subOf(MS.ms.s), nt = allTests().find(t => daysTo(t.d) <= REV);
+  const c = (S.cur || {})[MS.ms.s];
+  let detailedWhy = '';
+  if (nt) {
+    const dd = daysTo(nt.d);
+    detailedWhy = `Prioridade 1 (teste próximo): tens teste de ${s.n} ${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'daqui a ' + dd + ' dias'}.`;
+  } else if ((S.plan[dow] || []).includes(MS.ms.s)) {
+    const temaMotivo = c && c.i === MS.ms.i ? 'tema marcado em «Nas aulas agora»' : s.p1.includes(MS.ms.i) ? '1.º tema do 1.º Período ainda por dominar' : 'próximo tema ainda por dominar';
+    detailedWhy = `Plano de ${diaNome} (${s.n}) · ${temaMotivo}.`;
+  } else if (c && c.i === MS.ms.i) {
+    detailedWhy = `Marcado em «Nas aulas agora» (GIAE).`;
+  } else {
+    detailedWhy = `Dia de descanso no plano — sugestão: ${s.n} (prova final).`;
+  }
+  const firstNote = $('mission').querySelector('.msteps li:first-child .note');
+  if (firstNote) {
+    firstNote.innerHTML = `Porquê: ${esc(detailedWhy)} <button type="button" class="ms-why-btn" id="btnMsWhy">Como é escolhida?</button>`;
+  }
+};
+
+$('mission').addEventListener('click', e => {
+  if (e.target && e.target.id === 'btnMsWhy') {
+    e.stopPropagation();
+    showToast('Ordem: 1.º Testes nos próximos 10 dias → 2.º Plano do dia da semana (Pais) → 3.º O que estão a dar nas aulas (GIAE).');
+  }
+});
+
+const _origRenderMT = renderMT;
+renderMT = function() {
+  _origRenderMT();
+  const ne = Object.keys(S.qw || {}).length;
+  const nt = allTests().find(t => daysTo(t.d) <= 45);
+  let topHtml = '';
+  if (nt) {
+    const s = subOf(nt.s), dd = daysTo(nt.d), sel = tmOf(nt.k) || [];
+    const cdTxt = dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : `faltam ${dd} dias`;
+    const matHtml = sel.length
+      ? `<div class="mt-topics"><span class="note" style="margin-right:4px">Matéria que sai:</span>${sel.map(i => `<span class="mt-topic-chip${S.done[s.id + i] ? ' done' : ''}">${S.done[s.id + i] ? '✓ ' : ''}${esc(s.t[i])}</span>`).join('')}</div>`
+      : `<div class="mt-warn-box">⚠️ Matéria ainda por marcar — este mini-teste vai misturar perguntas de todo o programa de ${esc(s.n)}. Marca os temas quando o professor disser o que sai!</div>`;
+    topHtml += `
+      <div class="panel mt-next-card" style="--c:${s.c}">
+        <div class="mt-next-head">
+          <b>Próximo teste: ${esc(nt.n || s.n)} · ${fmtD(nt.d)}/${nt.d.slice(0, 4)}${nt.h ? ' (' + esc(nt.h) + ')' : ''}</b>
+          <span class="cd${dd <= REV ? ' soon' : ''}">${cdTxt}</span>
+        </div>
+        ${matHtml}
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          <button type="button" class="go" data-mtt="${nt.k}" style="flex:none;min-height:44px;font-size:15px">Mini-teste de ${esc(s.n)} (10 perg.)</button>
+          <button type="button" class="small hl" data-mtsim="${nt.k}" style="flex:none">Simular teste</button>
+          <button type="button" class="small" data-mtmark="${nt.k}" style="flex:none">${sel.length ? 'Mudar matéria' : 'Marcar matéria do teste'}</button>
+        </div>
+      </div>`;
+  }
+  const extraBtns = (Object.keys(S.cur || {}).length ? `<button type="button" class="go" data-mtc="1" style="min-height:44px;font-size:15px">O que estão a dar nas aulas</button>` : '')
+    + (ne ? `<button type="button" class="hl" data-mte="1" style="min-height:44px;font-size:15px">Rever erros (${ne})</button>` : '');
+  $('mtTop').innerHTML = topHtml + (extraBtns ? `<div class="row" style="width:100%;flex-wrap:wrap;gap:8px">${extraBtns}</div>` : '');
+};
+
+$('minitestes').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || run) return;
+  if (b.dataset.mtsim) { startSim(b.dataset.mtsim); return; }
+  if (b.dataset.mtmark) {
+    tOpen = b.dataset.mtmark;
+    subTabs.testes = 'cal';
+    applySubTabs();
+    renderTests();
+    window.scrollTo(0, 0);
+  }
+});
 
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;

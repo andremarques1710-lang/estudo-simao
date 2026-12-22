@@ -1,4 +1,4 @@
-const CACHE = 'estudo-simao-v2-7';
+const CACHE = 'estudo-simao-v2-8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
