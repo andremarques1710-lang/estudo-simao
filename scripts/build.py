@@ -314,6 +314,11 @@ new_aulas = '''<section class="band" id="paisGate" hidden><div class="wrap">
 <section class="band hideable" id="aulas" data-view="pais" data-subview="pais:giae"><div class="wrap">'''
 assert old_aulas in html, "Could not locate #aulas"
 html = html.replace(old_aulas, new_aulas, 1)
+html = html.replace(
+    '<div class="aulas" id="aulasGrid"></div>',
+    '<div id="notasSummary"></div>\n  <div class="aulas" id="aulasGrid"></div>',
+    1
+)
 
 # Tag #semana and Plano da semana under pais:res
 html = html.replace(

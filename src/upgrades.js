@@ -6,12 +6,25 @@ const DEF_REWARDS = [
   { id: 3, t: 'Escolher o jantar de sábado', pts: 300 }
 ];
 
+const DEF_NOTAS_P1 = { por: 3, mat: 3, fq: 3, cn: 3, le2: 3, tic: 3, ing: 4, his: 4, geo: 4 };
+const TAILORED_PLAN = { 1: ['mat', 'por'], 2: ['fq', 'le2'], 3: ['mat', 'cn'], 4: ['por', 'fq'], 5: ['mat', 'geo'], 6: ['por', 'his'], 0: ['', ''] };
+
 function ensureV2State() {
   if (!S.srs || typeof S.srs !== 'object') S.srs = {};
   if (!Array.isArray(S.myCards)) S.myCards = [];
   if (!S.revPlan || typeof S.revPlan !== 'object') S.revPlan = {};
   if (!S.pin || !/^\d{4}$/.test(String(S.pin))) S.pin = '1234';
-  if (!S.goal || S.goal < 15 || S.goal > 120) S.goal = 45;
+  if (!S.notas || typeof S.notas !== 'object') S.notas = {};
+  // Pré-carregar notas do 1.º Período (editáveis em Pais → Aulas & GIAE) se ainda não definidas
+  if (!S._notasSeeded) {
+    Object.entries(DEF_NOTAS_P1).forEach(([sid, val]) => {
+      if (S.notas[sid] === undefined) S.notas[sid] = val;
+    });
+    if (!S.goal || S.goal === 45) S.goal = 30;
+    if (JSON.stringify(S.plan) === JSON.stringify(DEFPLAN)) S.plan = JSON.parse(JSON.stringify(TAILORED_PLAN));
+    S._notasSeeded = 1;
+  }
+  if (!S.goal || S.goal < 15 || S.goal > 120) S.goal = 30;
   if (!Array.isArray(S.rewards)) S.rewards = JSON.parse(JSON.stringify(DEF_REWARDS));
   if (!Array.isArray(S.reqs)) S.reqs = [];
   if (typeof S.spentXp !== 'number' || S.spentXp < 0) S.spentXp = 0;
@@ -1132,12 +1145,39 @@ $('minitestes').addEventListener('click', e => {
   }
 });
 
+function renderNotasSummary() {
+  const box = $('notasSummary');
+  if (!box) return;
+  const N = S.notas || {};
+  const vals = SUBJ.map(s => N[s.id]).filter(v => v >= 1 && v <= 5);
+  if (!vals.length) { box.innerHTML = ''; return; }
+  const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1).replace('.', ',');
+  const toRaise = vals.filter(v => v <= 3).length;
+  const strong = vals.filter(v => v >= 4).length;
+  const chips = SUBJ.filter(s => N[s.id]).map(s => {
+    const v = N[s.id], cls = v >= 4 ? 'good' : v <= 2 ? 'low' : '';
+    return `<span class="nota-chip ${cls}">${esc(s.n)} <i>${v}</i></span>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="panel notas-summary">
+      <b>📊 Notas do 1.º Período (Base para as prioridades de estudo)</b>
+      <div class="notas-kpis">
+        <span class="notas-kpi">Média atual: <b>${avg}</b></span>
+        <span class="notas-kpi">Subir (≤ 3): <b>${toRaise}</b></span>
+        <span class="notas-kpi">Sólidas (4–5): <b>${strong}</b></span>
+      </div>
+      <div class="notas-chips">${chips}</div>
+      <p class="note" style="margin:0">Podes atualizar qualquer nota nos cartões abaixo — a Missão de hoje reajusta-se automaticamente.</p>
+    </div>`;
+}
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
   ensureV2State();
   _origRenderAll();
   syncHomePickers();
+  renderNotasSummary();
   renderFlashcards(false);
   renderRewardsStudent();
   if (paisUnlocked) renderPaisConfig();
