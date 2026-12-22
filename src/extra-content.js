@@ -324,8 +324,110 @@ const LABS = {
           </div>
         </div>`;
     }
+  },
+  'mat-0': {
+    title: 'Laboratório: Reta Real & Intervalos (A ∩ B e A ∪ B)',
+    init: { a: -2, b: 4, c: 1, d: 6 },
+    render(st) {
+      const a = Math.min(st.a, st.b - 1), b = Math.max(st.b, a + 1);
+      const c = Math.min(st.c, st.d - 1), d = Math.max(st.d, c + 1);
+      const interLo = Math.max(a, c), interHi = Math.min(b, d);
+      const hasInter = interLo < interHi;
+      const interTxt = hasInter ? `]${sg(interLo)}, ${sg(interHi)}[` : (interLo === interHi ? `{${sg(interLo)}}` : '∅ (vazio)');
+      const disjoint = b < c || d < a;
+      const unionTxt = disjoint ? `[${sg(a)}, ${sg(b)}[ ∪ ]${sg(c)}, ${sg(d)}]` : `[${sg(Math.min(a, c))}, ${sg(Math.max(b, d))}]`;
+      const toX = v => 34 + ((v + 8) / 16) * 312;
+      const ticks = [-8, -6, -4, -2, 0, 2, 4, 6, 8];
+      return `
+        <div class="lab-grid">
+          <div class="lab-ctrl">
+            <label><span>Intervalo A = [${sg(a)}, ${sg(b)}[</span>
+              <span style="gap:6px"><input type="range" data-lk="a" min="-7" max="5" step="1" value="${a}" aria-label="Início de A"><input type="range" data-lk="b" min="-5" max="7" step="1" value="${b}" aria-label="Fim de A"></span>
+            </label>
+            <label><span>Intervalo B = ]${sg(c)}, ${sg(d)}]</span>
+              <span style="gap:6px"><input type="range" data-lk="c" min="-7" max="5" step="1" value="${c}" aria-label="Início de B"><input type="range" data-lk="d" min="-5" max="7" step="1" value="${d}" aria-label="Fim de B"></span>
+            </label>
+            <div class="lab-stats">
+              <div class="lab-stat"><b>${interTxt}</b><span>Interseção (A ∩ B)</span></div>
+              <div class="lab-stat"><b>${unionTxt}</b><span>Reunião (A ∪ B)</span></div>
+            </div>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg viewBox="0 0 380 185" role="img" aria-label="Reta real interativa com intervalos A e B">
+              <!-- Eixo real -->
+              <line x1="20" y1="138" x2="360" y2="138" stroke="var(--ink)" stroke-width="2"/>
+              ${ticks.map(v => `<line x1="${toX(v).toFixed(1)}" y1="133" x2="${toX(v).toFixed(1)}" y2="143" stroke="var(--ink)" stroke-width="1.5"/><text x="${toX(v).toFixed(1)}" y="160" text-anchor="middle" font-size="11.5" fill="var(--soft)">${sg(v)}</text>`).join('')}
+              <!-- Interseção sombreada -->
+              ${hasInter ? `<rect x="${toX(interLo).toFixed(1)}" y="34" width="${(toX(interHi) - toX(interLo)).toFixed(1)}" height="104" fill="#c8f560" opacity="0.45"/>` : ''}
+              <!-- Intervalo A (azul) -->
+              <line x1="${toX(a).toFixed(1)}" y1="54" x2="${toX(b).toFixed(1)}" y2="54" stroke="#2f45ff" stroke-width="5"/>
+              <circle cx="${toX(a).toFixed(1)}" cy="54" r="6" fill="#2f45ff"/>
+              <circle cx="${toX(b).toFixed(1)}" cy="54" r="6" fill="var(--panel)" stroke="#2f45ff" stroke-width="3"/>
+              <text x="${toX(a).toFixed(1)}" y="40" font-size="12" font-weight="800" fill="#2f45ff">A</text>
+              <!-- Intervalo B (laranja) -->
+              <line x1="${toX(c).toFixed(1)}" y1="96" x2="${toX(d).toFixed(1)}" y2="96" stroke="#e8590c" stroke-width="5"/>
+              <circle cx="${toX(c).toFixed(1)}" cy="96" r="6" fill="var(--panel)" stroke="#e8590c" stroke-width="3"/>
+              <circle cx="${toX(d).toFixed(1)}" cy="96" r="6" fill="#e8590c"/>
+              <text x="${toX(d).toFixed(1) - 10}" y="82" font-size="12" font-weight="800" fill="#e8590c">B</text>
+              <text x="20" y="20" font-size="11.5" fill="var(--soft)">● fechado (incluído) · ○ aberto (excluído) · verde = A ∩ B</text>
+            </svg>
+          </div>
+        </div>`;
+    }
+  },
+  'fq-7': {
+    title: 'Laboratório: Construtor de Átomos (Z, A e Iões)',
+    init: { z: 6, n: 6, e: 6 },
+    render(st) {
+      const EL = [
+        ['', ''], ['H', 'Hidrogénio'], ['He', 'Hélio'], ['Li', 'Lítio'], ['Be', 'Berílio'],
+        ['B', 'Boro'], ['C', 'Carbono'], ['N', 'Azoto'], ['O', 'Oxigénio'], ['F', 'Flúor'],
+        ['Ne', 'Néon'], ['Na', 'Sódio'], ['Mg', 'Magnésio'], ['Al', 'Alumínio'], ['Si', 'Silício'],
+        ['P', 'Fósforo'], ['S', 'Enxofre'], ['Cl', 'Cloro'], ['Ar', 'Árgon']
+      ];
+      const z = Math.max(1, Math.min(18, Math.round(st.z)));
+      const n = Math.max(0, Math.min(22, Math.round(st.n)));
+      const e = Math.max(0, Math.min(18, Math.round(st.e)));
+      const A = z + n;
+      const charge = z - e;
+      const tipo = charge === 0 ? 'Átomo neutro' : charge > 0 ? `Catião (${charge === 1 ? '+' : charge + '+'})` : `Anião (${charge === -1 ? '−' : (-charge) + '−'})`;
+      const s1 = Math.min(2, e), s2 = Math.min(8, Math.max(0, e - 2)), s3 = Math.max(0, e - 10);
+      const conf = [s1, s2, s3].filter((v, idx) => idx === 0 || v > 0).join(' - ') || '0';
+      const drawShell = (cnt, r) => Array.from({ length: cnt }, (_, i) => {
+        const ang = (2 * Math.PI * i) / cnt - Math.PI / 2;
+        return `<circle cx="${(140 + r * Math.cos(ang)).toFixed(1)}" cy="${(105 + r * Math.sin(ang)).toFixed(1)}" r="5" fill="#2f45ff" stroke="var(--panel)" stroke-width="1.5"/>`;
+      }).join('');
+      return `
+        <div class="lab-grid">
+          <div class="lab-ctrl">
+            <label><span>Protões (Z) <b>${z} (${EL[z][0]} · ${EL[z][1]})</b></span><input type="range" data-lk="z" min="1" max="18" step="1" value="${z}"></label>
+            <label><span>Neutrões (N) <b>${n}</b></span><input type="range" data-lk="n" min="0" max="22" step="1" value="${n}"></label>
+            <label><span>Eletrões (e⁻) <b>${e}</b></span><input type="range" data-lk="e" min="0" max="18" step="1" value="${e}"></label>
+            <div class="lab-stats">
+              <div class="lab-stat"><b>A = ${A}</b><span>N.º de massa (Z+N)</span></div>
+              <div class="lab-stat"><b>${conf}</b><span>Distribuição e⁻</span></div>
+              <div class="lab-stat"><b>${tipo}</b><span>Carga elétrica</span></div>
+            </div>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg viewBox="0 0 280 210" role="img" aria-label="Modelo atómico interativo de Bohr">
+              <circle cx="140" cy="105" r="34" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+              ${s2 > 0 || s3 > 0 ? '<circle cx="140" cy="105" r="60" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>' : ''}
+              ${s3 > 0 ? '<circle cx="140" cy="105" r="86" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>' : ''}
+              <circle cx="140" cy="105" r="19" fill="#e8590c" stroke="var(--edge)" stroke-width="2"/>
+              <text x="140" y="110" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${EL[z][0]}</text>
+              ${drawShell(s1, 34)}${drawShell(s2, 60)}${drawShell(s3, 86)}
+              <text x="12" y="24" font-size="13" font-weight="800" fill="var(--ink)">${A}</text>
+              <text x="12" y="40" font-size="13" font-weight="800" fill="var(--blue)">${z}</text>
+              <text x="32" y="34" font-size="22" font-weight="800" fill="var(--ink)">${EL[z][0]}</text>
+              ${charge !== 0 ? `<text x="58" y="22" font-size="12" font-weight="800" fill="#d62828">${charge > 0 ? (charge === 1 ? '+' : charge + '+') : (charge === -1 ? '−' : (-charge) + '−')}</text>` : ''}
+            </svg>
+          </div>
+        </div>`;
+    }
   }
 };
+LABS['mat-1'] = LABS['mat-0'];
 LABS['mat-4'] = LABS['mat-2'];
 const labState = {};
 function labHtml(key) {

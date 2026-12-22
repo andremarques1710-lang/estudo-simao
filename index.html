@@ -514,6 +514,14 @@ body.zen-focus .band{padding-top:16px!important}
 .fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .fc-due{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:12px;background:var(--grid2);border:1.5px solid var(--edge)}
 .fc-due b{font-size:17px;color:var(--hero)}
+.fc-goal{max-width:680px;width:100%;margin:0 auto;display:grid;gap:6px;padding:10px 14px;border-radius:14px;background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.fc-goal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.fc-goal-top b{color:var(--hero)}
+.fc-goal.done{background:color-mix(in srgb,var(--lime) 28%,var(--panel))}
+.fc-goal.done .fc-goal-top b{color:var(--ok)}
+.fc-goal-bar{height:10px;border-radius:8px;background:var(--grid2);overflow:hidden;border:1.5px solid var(--edge)}
+.fc-goal-bar i{display:block;height:100%;background:var(--hero);transition:width .25s ease}
+.fc-goal.done .fc-goal-bar i{background:var(--ok)}
 .fc-stage{perspective:1100px;max-width:680px;width:100%;margin:0 auto}
 .fc-card{position:relative;min-height:240px;cursor:pointer;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.22,.68,.2,1.1);outline:none}
 .fc-card.flipped{transform:rotateY(180deg)}
@@ -633,6 +641,36 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .ms-rules ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;color:var(--soft)}
 .ms-rules li.active{color:var(--ink);font-weight:700}
 
+/* === 9. ÁUDIO (OUVIR) === */
+.lesson-head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tts-btn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px!important;padding:5px 12px!important;font-size:13.5px!important;border-radius:12px!important;background:var(--panel);border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge);color:var(--ink);font-weight:700;cursor:pointer}
+.tts-btn.speaking{background:var(--hl);color:var(--hlink)}
+.fc-tts{position:absolute;bottom:10px;right:12px;z-index:2;min-height:32px!important;padding:4px 10px!important;font-size:13px!important;border-radius:10px!important}
+
+/* === 10. DESAFIOS DA SEMANA & ESCUDO DE SEQUÊNCIA === */
+.wk-chal-card{margin-top:16px;padding:16px 18px;display:grid;gap:10px}
+.wk-chal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wk-chal-head h3{margin:0;font-size:18px;font-weight:800}
+.shield-pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--lime) 45%,var(--panel));color:#13214f;border:1.5px solid var(--edge)}
+.shield-pill.used{background:var(--grid2);color:var(--soft)}
+.wk-chal-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.wk-chal{padding:11px 12px;border-radius:14px;background:var(--grid2);border:1.5px solid var(--line);display:grid;gap:6px}
+.wk-chal.done{background:color-mix(in srgb,var(--lime) 25%,var(--panel));border-color:var(--ok)}
+.wk-chal-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:14px;font-weight:700}
+.wk-chal-pts{font-size:12px;font-weight:800;color:var(--hero);white-space:nowrap}
+.wk-chal.done .wk-chal-pts{color:var(--ok)}
+.wk-chal-bar{height:8px;border-radius:6px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+.wk-chal-bar i{display:block;height:100%;background:var(--hero);transition:width .25s ease}
+.wk-chal.done .wk-chal-bar i{background:var(--ok)}
+
+/* === 11. PROVA FINAL 9.º ANO & GRÁFICO DE EVOLUÇÃO === */
+.pf-card{width:100%;padding:16px 18px;margin-bottom:14px;display:grid;gap:10px;border-left:8px solid var(--hero);background:color-mix(in srgb,var(--hero) 4%,var(--panel))}
+.pf-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-head b{font-size:18px}
+.pf-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pf-chart-wrap{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.pf-chart-wrap svg{display:block;width:100%;height:auto}
+
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
 .v2-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
@@ -698,6 +736,7 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
       <button type="button" class="small" id="btnHideWelcome">Entendi ✓</button>
     </div>
     <div class="panel mission hideable" id="mission"></div>
+    <div id="wkChalHome"></div>
     <div class="panel quick-pick">
       <h3>Queres estudar outra matéria?</h3>
       <div class="quick-pick-row">
@@ -744,8 +783,10 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
     </div>
 
     <div class="panel lesson">
-      <span class="tag" id="lSub"></span>
-      <h2 id="lTitle"></h2>
+      <div class="lesson-head-row">
+        <div><span class="tag" id="lSub"></span><h2 id="lTitle" style="margin-top:4px"></h2></div>
+        <button type="button" class="tts-btn" id="btnLessonTts" title="Ouvir esta lição em voz alta">🔊 Ouvir</button>
+      </div>
       <div class="tabs" id="tabs" role="tablist"></div>
       <p class="tip" id="lTip"></p>
       <div id="lBody"></div>
@@ -785,12 +826,13 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 
 <div class="subtabs-wrap" id="subtabsTestes" data-view="testes" hidden>
   <div class="subtabs" role="tablist" aria-label="Secções de Testes">
-    <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes</button>
+    <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes & Exame</button>
     <button type="button" role="tab" data-st="testes:fc" aria-selected="false">🃏 Flashcards <span class="st-badge" id="fcTabBadge">112</span></button>
     <button type="button" role="tab" data-st="testes:cal" aria-selected="false">📅 Calendário & Simulador</button>
   </div>
 </div>
 <section class="band hideable" id="minitestes" data-view="testes" data-subview="testes:mt"><div class="wrap">
+  <div id="pfBox"></div>
   <h2>Mini-testes</h2>
   <p class="lead">Perguntas corrigidas na hora, com explicação. As que falhas voltam mais vezes até as acertares. Cada resposta certa dá 2 pontos; tudo certo dá mais 5 (até 80 pontos por dia).</p>
   <div class="row mttop" id="mtTop"></div>
@@ -886,6 +928,7 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
       <div class="chips" id="fcFilter"></div>
       <div class="fc-due" id="fcDueInfo"></div>
     </div>
+    <div class="fc-goal" id="fcGoalBar"></div>
     <div class="fc-stage" id="fcStage"></div>
     <div class="fc-rates" id="fcRates" hidden>
       <button type="button" class="fc-r0" data-rate="0">Não sabia<small>hoje (1)</small></button>
@@ -2145,8 +2188,110 @@ const LABS = {
           </div>
         </div>`;
     }
+  },
+  'mat-0': {
+    title: 'Laboratório: Reta Real & Intervalos (A ∩ B e A ∪ B)',
+    init: { a: -2, b: 4, c: 1, d: 6 },
+    render(st) {
+      const a = Math.min(st.a, st.b - 1), b = Math.max(st.b, a + 1);
+      const c = Math.min(st.c, st.d - 1), d = Math.max(st.d, c + 1);
+      const interLo = Math.max(a, c), interHi = Math.min(b, d);
+      const hasInter = interLo < interHi;
+      const interTxt = hasInter ? `]${sg(interLo)}, ${sg(interHi)}[` : (interLo === interHi ? `{${sg(interLo)}}` : '∅ (vazio)');
+      const disjoint = b < c || d < a;
+      const unionTxt = disjoint ? `[${sg(a)}, ${sg(b)}[ ∪ ]${sg(c)}, ${sg(d)}]` : `[${sg(Math.min(a, c))}, ${sg(Math.max(b, d))}]`;
+      const toX = v => 34 + ((v + 8) / 16) * 312;
+      const ticks = [-8, -6, -4, -2, 0, 2, 4, 6, 8];
+      return `
+        <div class="lab-grid">
+          <div class="lab-ctrl">
+            <label><span>Intervalo A = [${sg(a)}, ${sg(b)}[</span>
+              <span style="gap:6px"><input type="range" data-lk="a" min="-7" max="5" step="1" value="${a}" aria-label="Início de A"><input type="range" data-lk="b" min="-5" max="7" step="1" value="${b}" aria-label="Fim de A"></span>
+            </label>
+            <label><span>Intervalo B = ]${sg(c)}, ${sg(d)}]</span>
+              <span style="gap:6px"><input type="range" data-lk="c" min="-7" max="5" step="1" value="${c}" aria-label="Início de B"><input type="range" data-lk="d" min="-5" max="7" step="1" value="${d}" aria-label="Fim de B"></span>
+            </label>
+            <div class="lab-stats">
+              <div class="lab-stat"><b>${interTxt}</b><span>Interseção (A ∩ B)</span></div>
+              <div class="lab-stat"><b>${unionTxt}</b><span>Reunião (A ∪ B)</span></div>
+            </div>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg viewBox="0 0 380 185" role="img" aria-label="Reta real interativa com intervalos A e B">
+              <!-- Eixo real -->
+              <line x1="20" y1="138" x2="360" y2="138" stroke="var(--ink)" stroke-width="2"/>
+              ${ticks.map(v => `<line x1="${toX(v).toFixed(1)}" y1="133" x2="${toX(v).toFixed(1)}" y2="143" stroke="var(--ink)" stroke-width="1.5"/><text x="${toX(v).toFixed(1)}" y="160" text-anchor="middle" font-size="11.5" fill="var(--soft)">${sg(v)}</text>`).join('')}
+              <!-- Interseção sombreada -->
+              ${hasInter ? `<rect x="${toX(interLo).toFixed(1)}" y="34" width="${(toX(interHi) - toX(interLo)).toFixed(1)}" height="104" fill="#c8f560" opacity="0.45"/>` : ''}
+              <!-- Intervalo A (azul) -->
+              <line x1="${toX(a).toFixed(1)}" y1="54" x2="${toX(b).toFixed(1)}" y2="54" stroke="#2f45ff" stroke-width="5"/>
+              <circle cx="${toX(a).toFixed(1)}" cy="54" r="6" fill="#2f45ff"/>
+              <circle cx="${toX(b).toFixed(1)}" cy="54" r="6" fill="var(--panel)" stroke="#2f45ff" stroke-width="3"/>
+              <text x="${toX(a).toFixed(1)}" y="40" font-size="12" font-weight="800" fill="#2f45ff">A</text>
+              <!-- Intervalo B (laranja) -->
+              <line x1="${toX(c).toFixed(1)}" y1="96" x2="${toX(d).toFixed(1)}" y2="96" stroke="#e8590c" stroke-width="5"/>
+              <circle cx="${toX(c).toFixed(1)}" cy="96" r="6" fill="var(--panel)" stroke="#e8590c" stroke-width="3"/>
+              <circle cx="${toX(d).toFixed(1)}" cy="96" r="6" fill="#e8590c"/>
+              <text x="${toX(d).toFixed(1) - 10}" y="82" font-size="12" font-weight="800" fill="#e8590c">B</text>
+              <text x="20" y="20" font-size="11.5" fill="var(--soft)">● fechado (incluído) · ○ aberto (excluído) · verde = A ∩ B</text>
+            </svg>
+          </div>
+        </div>`;
+    }
+  },
+  'fq-7': {
+    title: 'Laboratório: Construtor de Átomos (Z, A e Iões)',
+    init: { z: 6, n: 6, e: 6 },
+    render(st) {
+      const EL = [
+        ['', ''], ['H', 'Hidrogénio'], ['He', 'Hélio'], ['Li', 'Lítio'], ['Be', 'Berílio'],
+        ['B', 'Boro'], ['C', 'Carbono'], ['N', 'Azoto'], ['O', 'Oxigénio'], ['F', 'Flúor'],
+        ['Ne', 'Néon'], ['Na', 'Sódio'], ['Mg', 'Magnésio'], ['Al', 'Alumínio'], ['Si', 'Silício'],
+        ['P', 'Fósforo'], ['S', 'Enxofre'], ['Cl', 'Cloro'], ['Ar', 'Árgon']
+      ];
+      const z = Math.max(1, Math.min(18, Math.round(st.z)));
+      const n = Math.max(0, Math.min(22, Math.round(st.n)));
+      const e = Math.max(0, Math.min(18, Math.round(st.e)));
+      const A = z + n;
+      const charge = z - e;
+      const tipo = charge === 0 ? 'Átomo neutro' : charge > 0 ? `Catião (${charge === 1 ? '+' : charge + '+'})` : `Anião (${charge === -1 ? '−' : (-charge) + '−'})`;
+      const s1 = Math.min(2, e), s2 = Math.min(8, Math.max(0, e - 2)), s3 = Math.max(0, e - 10);
+      const conf = [s1, s2, s3].filter((v, idx) => idx === 0 || v > 0).join(' - ') || '0';
+      const drawShell = (cnt, r) => Array.from({ length: cnt }, (_, i) => {
+        const ang = (2 * Math.PI * i) / cnt - Math.PI / 2;
+        return `<circle cx="${(140 + r * Math.cos(ang)).toFixed(1)}" cy="${(105 + r * Math.sin(ang)).toFixed(1)}" r="5" fill="#2f45ff" stroke="var(--panel)" stroke-width="1.5"/>`;
+      }).join('');
+      return `
+        <div class="lab-grid">
+          <div class="lab-ctrl">
+            <label><span>Protões (Z) <b>${z} (${EL[z][0]} · ${EL[z][1]})</b></span><input type="range" data-lk="z" min="1" max="18" step="1" value="${z}"></label>
+            <label><span>Neutrões (N) <b>${n}</b></span><input type="range" data-lk="n" min="0" max="22" step="1" value="${n}"></label>
+            <label><span>Eletrões (e⁻) <b>${e}</b></span><input type="range" data-lk="e" min="0" max="18" step="1" value="${e}"></label>
+            <div class="lab-stats">
+              <div class="lab-stat"><b>A = ${A}</b><span>N.º de massa (Z+N)</span></div>
+              <div class="lab-stat"><b>${conf}</b><span>Distribuição e⁻</span></div>
+              <div class="lab-stat"><b>${tipo}</b><span>Carga elétrica</span></div>
+            </div>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg viewBox="0 0 280 210" role="img" aria-label="Modelo atómico interativo de Bohr">
+              <circle cx="140" cy="105" r="34" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+              ${s2 > 0 || s3 > 0 ? '<circle cx="140" cy="105" r="60" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>' : ''}
+              ${s3 > 0 ? '<circle cx="140" cy="105" r="86" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>' : ''}
+              <circle cx="140" cy="105" r="19" fill="#e8590c" stroke="var(--edge)" stroke-width="2"/>
+              <text x="140" y="110" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${EL[z][0]}</text>
+              ${drawShell(s1, 34)}${drawShell(s2, 60)}${drawShell(s3, 86)}
+              <text x="12" y="24" font-size="13" font-weight="800" fill="var(--ink)">${A}</text>
+              <text x="12" y="40" font-size="13" font-weight="800" fill="var(--blue)">${z}</text>
+              <text x="32" y="34" font-size="22" font-weight="800" fill="var(--ink)">${EL[z][0]}</text>
+              ${charge !== 0 ? `<text x="58" y="22" font-size="12" font-weight="800" fill="#d62828">${charge > 0 ? (charge === 1 ? '+' : charge + '+') : (charge === -1 ? '−' : (-charge) + '−')}</text>` : ''}
+            </svg>
+          </div>
+        </div>`;
+    }
   }
 };
+LABS['mat-1'] = LABS['mat-0'];
 LABS['mat-4'] = LABS['mat-2'];
 const labState = {};
 function labHtml(key) {
@@ -2195,6 +2340,8 @@ merge = function(a, b) {
   const m = _origMerge(a, b);
   m.srs = Object.assign({}, a.srs || {}, b.srs || {});
   m.revPlan = Object.assign({}, a.revPlan || {}, b.revPlan || {});
+  m.fcDays = Object.assign({}, a.fcDays || {}, b.fcDays || {});
+  m.wkClaims = Object.assign({}, a.wkClaims || {}, b.wkClaims || {});
   m.pin = a.pin || b.pin || '1234';
   m.goal = a.goal || b.goal || 45;
   m.spentXp = Math.max(a.spentXp || 0, b.spentXp || 0);
@@ -2603,6 +2750,10 @@ let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
 function srsOf(key) { return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 }; }
 function isCardDue(key) { const st = srsOf(key); return !st.due || st.due <= today(); }
+const FC_DAILY_GOAL = 10;
+function fcTodayCount() {
+  return (S.fcDay && S.fcDay.d === today()) ? (S.fcDay.n || 0) : 0;
+}
 function rateSM2(key, quality) {
   const st = Object.assign({ due: '', ivl: 0, ease: 2.5, reps: 0 }, srsOf(key));
   if (quality === 0) { st.reps = 0; st.ivl = 0; st.due = today(); }
@@ -2615,8 +2766,18 @@ function rateSM2(key, quality) {
     st.due = addK(today(), st.ivl);
   }
   S.srs[key] = st;
+  const td = today();
+  const prevN = fcTodayCount();
+  S.fcDay = { d: td, n: prevN + 1 };
+  S.fcDays = S.fcDays || {};
+  S.fcDays[td] = (S.fcDays[td] || 0) + 1;
   if (quality >= 2 && capOk('fc', 2, 40)) S.xp += 2;
-  save(); renderStats();
+  if (prevN < FC_DAILY_GOAL && S.fcDay.n === FC_DAILY_GOAL) {
+    if (capOk('fcgoal', 5, 5)) S.xp += 5;
+    confetti();
+    showToast('🎉 Meta de 10 cartões de hoje cumprida! (+5 pts)');
+  }
+  save(); renderStats(); renderWeeklyChallenges();
 }
 function pickNextFlashcard() {
   const pool = allCards().filter(c => fcFilt === 'all' || c.s === fcFilt);
@@ -2645,6 +2806,19 @@ function renderFlashcards(pickNew = false) {
 
   $('fcDueInfo').innerHTML = `<span>Para rever hoje: <b>${dueCnt}</b></span> · <span>Dominados: <b>${masteredCnt}/${pool.length}</b></span>`;
 
+  if ($('fcGoalBar')) {
+    const doneToday = fcTodayCount();
+    const pct = Math.min(100, Math.round(doneToday / FC_DAILY_GOAL * 100));
+    const reached = doneToday >= FC_DAILY_GOAL;
+    $('fcGoalBar').classList.toggle('done', reached);
+    $('fcGoalBar').innerHTML = `
+      <div class="fc-goal-top">
+        <span>${reached ? '✓ Meta de hoje cumprida! Podes parar ou continuar.' : '🎯 Meta de hoje (3 a 5 min)'}</span>
+        <b>${doneToday}/${FC_DAILY_GOAL} cartões</b>
+      </div>
+      <div class="fc-goal-bar"><i style="width:${pct}%"></i></div>`;
+  }
+
   if (pickNew || !fcCur || (fcFilt !== 'all' && fcCur.s !== fcFilt)) pickNextFlashcard();
   if (!fcCur) {
     $('fcStage').innerHTML = '<p class="note">Ainda sem cartões nesta disciplina. Cria um abaixo!</p>';
@@ -2660,13 +2834,15 @@ function renderFlashcards(pickNew = false) {
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)}${fcCur.custom ? ' · Meu' : ''}</span>
         <span class="fc-meta">${esc(nextInfo)}</span>
         <div class="fc-q">${esc(fcCur.q)}</div>
-        <span class="fc-hint">Carrega no cartão (ou tecla Espaço) para ver a resposta</span>
+        <span class="fc-hint">Carrega no cartão (ou Espaço) para virar</span>
+        <button type="button" class="tts-btn fc-tts" data-fctts="q" title="Ouvir pergunta">🔊</button>
       </div>
       <div class="fc-face fc-back">
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)} · Resposta</span>
         <span class="fc-meta">${fcCur.custom ? `<button type="button" class="small red" data-fcdel="${fcCur.id}" style="min-height:28px;padding:2px 8px;font-size:12px">Apagar</button>` : esc(nextInfo)}</span>
         <div class="fc-a">${esc(fcCur.a)}</div>
-        <span class="fc-hint">Classifica abaixo para agendar a próxima revisão</span>
+        <span class="fc-hint">Classifica abaixo para agendar a revisão</span>
+        <button type="button" class="tts-btn fc-tts" data-fctts="a" title="Ouvir resposta">🔊</button>
       </div>
     </div>`;
   $('fcRates').hidden = !fcFlipped;
@@ -2678,6 +2854,13 @@ if ($('fcFilter')) $('fcFilter').onclick = e => {
   renderFlashcards(true);
 };
 if ($('fcStage')) $('fcStage').onclick = e => {
+  const tts = e.target.closest('button[data-fctts]');
+  if (tts && fcCur) {
+    e.stopPropagation();
+    const txt = tts.dataset.fctts === 'a' ? fcCur.a : fcCur.q;
+    speakText(txt, fcCur.s, tts);
+    return;
+  }
   const del = e.target.closest('button[data-fcdel]');
   if (del) {
     e.stopPropagation();
@@ -2685,6 +2868,7 @@ if ($('fcStage')) $('fcStage').onclick = e => {
     save(); showToast('Cartão apagado.'); renderFlashcards(true); return;
   }
   if (!fcCur) return;
+  stopSpeech();
   fcFlipped = !fcFlipped;
   const el = $('fcCardEl');
   if (el) el.classList.toggle('flipped', fcFlipped);
@@ -3380,6 +3564,217 @@ function renderNotasSummary() {
     </div>`;
 }
 
+/* === 9. ÁUDIO EM VOZ ALTA (WEB SPEECH API — pt-PT, en-GB, es-ES) === */
+let ttsActiveBtn = null;
+function stopSpeech() {
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  if (ttsActiveBtn) {
+    ttsActiveBtn.classList.remove('speaking');
+    if (ttsActiveBtn.id === 'btnLessonTts') ttsActiveBtn.textContent = '🔊 Ouvir';
+    else ttsActiveBtn.textContent = '🔊';
+    ttsActiveBtn = null;
+  }
+}
+function langForSub(sid) {
+  if (sid === 'ing') return 'en-GB';
+  if (sid === 'le2') return 'es-ES';
+  return 'pt-PT';
+}
+function speakText(text, sid, btn) {
+  if (!('speechSynthesis' in window)) { showToast('O teu browser não suporta leitura em voz alta.'); return; }
+  const wasSame = ttsActiveBtn === btn;
+  stopSpeech();
+  if (wasSame) return;
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = langForSub(sid);
+  u.rate = sid === 'ing' || sid === 'le2' ? 0.92 : 1.0;
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const pref = u.lang.toLowerCase();
+    const match = voices.find(v => v.lang && v.lang.toLowerCase() === pref)
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(pref.slice(0, 2)));
+    if (match) u.voice = match;
+  } catch (e) {}
+  if (btn) {
+    ttsActiveBtn = btn;
+    btn.classList.add('speaking');
+    btn.textContent = btn.id === 'btnLessonTts' ? '⏹ Parar' : '⏹';
+  }
+  u.onend = u.onerror = () => stopSpeech();
+  window.speechSynthesis.speak(u);
+}
+if ($('btnLessonTts')) {
+  $('btnLessonTts').onclick = () => {
+    const sid = selSub.value, tv = selTopic.value;
+    if (tv === 'r') { showToast('Escolhe um tema com resumo para ouvir.'); return; }
+    const ti = +tv, r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
+    let parts = [subOf(sid).t[ti] + '.'];
+    if (lTab === 0 && d && lMode === 'full') parts = parts.concat(d.s.map(x => `${x[0]}. ${x[1]}`));
+    else if (r) parts = parts.concat(r[0]);
+    speakText(parts.join(' '), sid, $('btnLessonTts'));
+  };
+}
+const _origNewTopic = newTopic;
+newTopic = function() { stopSpeech(); _origNewTopic(); };
+
+/* === 10. DESAFIOS DA SEMANA & ESCUDO DE SEQUÊNCIA (1/SEMANA) === */
+const _origStreak = streak;
+streak = function() {
+  // Permite 1 dia falhado protegido pelo Escudo Semanal sem perder a sequência!
+  const wkStart = dkey(weekKeys(0)[0]);
+  let n = 0, usedThisWeek = false;
+  const d = new Date();
+  if (!S.days[dkey(d)]) d.setDate(d.getDate() - 1);
+  for (let guard = 0; guard < 400; guard++) {
+    const k = dkey(d);
+    if (S.days[k] > 0) {
+      n++;
+    } else if (!usedThisWeek && k >= wkStart && n > 0) {
+      // Verifica se o dia anterior teve estudo — só ativa o escudo se realmente salva uma sequência!
+      const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+      if (S.days[dkey(prev)] > 0) { usedThisWeek = true; }
+      else break;
+    } else {
+      break;
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+};
+function shieldStatus() {
+  const wks = weekKeys(0).map(dkey), td = today();
+  const pastDays = wks.filter(k => k < td);
+  const missed = pastDays.filter(k => !(S.days[k] > 0));
+  const hadStudyBefore = pastDays.some(k => S.days[k] > 0);
+  if (hadStudyBefore && missed.length >= 1) return { used: true, txt: '🛡️ Escudo usado esta semana (sequência protegida!)' };
+  return { used: false, txt: '🛡️ 1 escudo disponível esta semana' };
+}
+function renderWeeklyChallenges() {
+  const box = $('wkChalHome');
+  if (!box) return;
+  const w = weekData(0), wkId = w.ks[0];
+  const wkSet = new Set(w.ks);
+  const fcWk = w.ks.reduce((acc, k) => acc + ((S.fcDays && S.fcDays[k]) || 0), 0);
+  const goodQuiz = (S.qh || []).filter(x => wkSet.has(x.d) && (x.c / x.n) >= 0.7).length;
+  const chals = [
+    { id: 'days4', lbl: 'Estudar 4 dias esta semana', cur: w.days, target: 4, pts: 50 },
+    { id: 'fc30', lbl: 'Rever 30 flashcards', cur: fcWk, target: 30, pts: 30 },
+    { id: 'qz2', lbl: '2 mini-testes / exames ≥ 70%', cur: goodQuiz, target: 2, pts: 40 }
+  ];
+  S.wkClaims = S.wkClaims || {};
+  let awarded = false;
+  chals.forEach(c => {
+    const ck = wkId + '-' + c.id;
+    if (c.cur >= c.target && !S.wkClaims[ck]) {
+      S.wkClaims[ck] = today();
+      S.xp += c.pts;
+      awarded = true;
+      showToast(`🏆 Desafio concluído: ${c.lbl}! +${c.pts} pts`);
+    }
+  });
+  if (awarded) { save(); renderStats(); confetti(); }
+
+  const doneCnt = chals.filter(c => c.cur >= c.target).length;
+  const sh = shieldStatus();
+  box.innerHTML = `
+    <details class="panel wk-chal-card">
+      <summary class="wk-chal-head" style="list-style:none;cursor:pointer">
+        <h3>🏆 Desafios da semana (${doneCnt}/${chals.length})</h3>
+        <span class="shield-pill${sh.used ? ' used' : ''}">${esc(sh.txt)}</span>
+      </summary>
+      <div class="wk-chal-list" style="margin-top:8px">
+        ${chals.map(c => {
+          const ok = c.cur >= c.target, pct = Math.min(100, Math.round(c.cur / c.target * 100));
+          return `<div class="wk-chal${ok ? ' done' : ''}">
+            <div class="wk-chal-top"><span>${ok ? '✓ ' : ''}${esc(c.lbl)}</span><span class="wk-chal-pts">${ok ? 'Ganho!' : `+${c.pts} pts`}</span></div>
+            <div class="wk-chal-bar"><i style="width:${pct}%"></i></div>
+            <span class="note" style="font-size:12px">${Math.min(c.cur, c.target)} de ${c.target}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </details>`;
+}
+
+/* === 11. MODO PROVA FINAL 9.º ANO (MATEMÁTICA & PORTUGUÊS) + GRÁFICO DE EVOLUÇÃO === */
+function startProvaFinal(sid) {
+  const s = subOf(sid);
+  if (!s) return;
+  const pool = qAll(sid);
+  const count = Math.min(15, pool.length);
+  if (!count) return;
+  const items = pickQ(pool, count);
+  SIM = {
+    t: { k: 'pf-' + sid, d: today(), s: sid, n: `Prova Final 9.º Ano · ${s.n}` },
+    sub: s, items, i: 0,
+    ans: Array(count).fill(null),
+    flags: Array(count).fill(false),
+    done: false,
+    left: count * 72, // 18 min para 15 perguntas
+    startXp: S.xp
+  };
+  $('simModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  clearInterval(simTick);
+  simTick = setInterval(() => {
+    if (!SIM || SIM.done) { clearInterval(simTick); return; }
+    SIM.left--;
+    if ($('simTimer')) $('simTimer').textContent = `${pad(Math.floor(SIM.left / 60))}:${pad(SIM.left % 60)}`;
+    if (SIM.left <= 0) submitSim();
+  }, 1000);
+  renderSim();
+}
+
+function renderProvaFinal() {
+  const box = $('pfBox');
+  if (!box) return;
+  const hist = (S.qh || []).filter(x => x.s === 'mat' || x.s === 'por').slice(-8);
+  let chartHtml = '<p class="note" style="margin:0">Faz um treino de <b>Matemática</b> ou <b>Português</b> acima para começar o gráfico de evolução rumo ao Nível 4 (70%+).</p>';
+  if (hist.length) {
+    const W = 520, H = 150, padL = 36, padR = 16, padT = 18, padB = 26;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const xOf = idx => hist.length === 1 ? padL + cw / 2 : padL + (idx / (hist.length - 1)) * cw;
+    const yOf = pct => padT + ch * (1 - pct / 100);
+    const y70 = yOf(70), y50 = yOf(50);
+    const pts = hist.map((h, i) => ({ x: xOf(i), y: yOf(Math.round(h.c / h.n * 100)), pct: Math.round(h.c / h.n * 100), s: h.s, d: h.d }));
+    const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    chartHtml = `
+      <div class="pf-chart-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12.5px;color:var(--soft)">
+          <b>Evolução (Matemática & Português)</b>
+          <span>● Azul = Mat · ● Rosa = Por · Linha verde = Meta Nível 4 (70%)</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução das notas de Matemática e Português">
+          <line x1="${padL}" y1="${y70.toFixed(1)}" x2="${W - padR}" y2="${y70.toFixed(1)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="4" y="${(y70 + 4).toFixed(1)}" font-size="11" font-weight="700" fill="var(--ok)">70%</text>
+          <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${W - padR}" y2="${y50.toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="4" y="${(y50 + 4).toFixed(1)}" font-size="11" fill="var(--soft)">50%</text>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--ink)" stroke-width="1.5"/>
+          ${pts.length > 1 ? `<polyline points="${poly}" fill="none" stroke="var(--hero)" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+          ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${p.s === 'mat' ? '#1f3a93' : '#c2255c'}" stroke="var(--panel)" stroke-width="2"/><text x="${p.x.toFixed(1)}" y="${Math.max(12, p.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${p.pct}%</text><text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${p.d.slice(8)}/${p.d.slice(5, 7)}</text>`).join('')}
+        </svg>
+      </div>`;
+  }
+  box.innerHTML = `
+    <div class="panel pf-card">
+      <div class="pf-head">
+        <b>🎓 Modo Prova Final 9.º Ano</b>
+        <span class="cd soon">Meta: subir de 3 → 4 (70%+)</span>
+      </div>
+      <p class="note" style="margin:0">Simulação de exame nacional (15 perguntas de todo o programa, 18 minutos, nota 0–100% e Nível 1–5).</p>
+      <div class="pf-btns">
+        <button type="button" class="go" data-pf="mat" style="min-height:44px;font-size:15px">📐 Prova Final: Matemática</button>
+        <button type="button" class="go" data-pf="por" style="min-height:44px;font-size:15px;background:#c2255c">📖 Prova Final: Português</button>
+      </div>
+      ${chartHtml}
+    </div>`;
+}
+if ($('pfBox')) $('pfBox').onclick = e => {
+  const b = e.target.closest('button[data-pf]');
+  if (b && !run) startProvaFinal(b.dataset.pf);
+};
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
@@ -3387,6 +3782,8 @@ renderAll = function() {
   _origRenderAll();
   syncHomePickers();
   renderNotasSummary();
+  renderWeeklyChallenges();
+  renderProvaFinal();
   renderFlashcards(false);
   renderRewardsStudent();
   if (paisUnlocked) renderPaisConfig();

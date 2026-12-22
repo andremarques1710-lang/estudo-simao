@@ -80,6 +80,7 @@ new_estudar_start = '''<section class="band" data-view="estudar"><div class="wra
       <button type="button" class="small" id="btnHideWelcome">Entendi ✓</button>
     </div>
     <div class="panel mission hideable" id="mission"></div>
+    <div id="wkChalHome"></div>
     <div class="panel quick-pick">
       <h3>Queres estudar outra matéria?</h3>
       <div class="quick-pick-row">
@@ -106,6 +107,16 @@ new_estudar_start = '''<section class="band" data-view="estudar"><div class="wra
     </div>'''
 assert old_estudar_start in html, "Could not locate Estudar start"
 html = html.replace(old_estudar_start, new_estudar_start, 1)
+
+# 4b. Add TTS Audio button right next to lesson title
+old_lesson_head = '''      <span class="tag" id="lSub"></span>
+      <h2 id="lTitle"></h2>'''
+new_lesson_head = '''      <div class="lesson-head-row">
+        <div><span class="tag" id="lSub"></span><h2 id="lTitle" style="margin-top:4px"></h2></div>
+        <button type="button" class="tts-btn" id="btnLessonTts" title="Ouvir esta lição em voz alta">🔊 Ouvir</button>
+      </div>'''
+assert old_lesson_head in html, "Could not locate lesson header"
+html = html.replace(old_lesson_head, new_lesson_head, 1)
 
 # 5. Wrap .side (Checklist + Distrações) and .ask (Dúvidas) inside a clean collapsible Support Drawer (.study-tools)
 old_side_ask_start = '''    <div class="panel side">
@@ -139,16 +150,17 @@ new_ask_end = '''      <div class="row" id="duvBtns" style="margin-top:8px"><but
 assert old_ask_end in html, "Could not locate .ask closing block"
 html = html.replace(old_ask_end, new_ask_end, 1)
 
-# 6. Add Sub-tab bar for Testes right before #minitestes + tag #minitestes with data-subview
+# 6. Add Sub-tab bar for Testes right before #minitestes + tag #minitestes with data-subview + #pfBox
 old_mt = '<section class="band hideable" id="minitestes" data-view="testes"><div class="wrap">'
 new_mt = '''<div class="subtabs-wrap" id="subtabsTestes" data-view="testes" hidden>
   <div class="subtabs" role="tablist" aria-label="Secções de Testes">
-    <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes</button>
+    <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes & Exame</button>
     <button type="button" role="tab" data-st="testes:fc" aria-selected="false">🃏 Flashcards <span class="st-badge" id="fcTabBadge">112</span></button>
     <button type="button" role="tab" data-st="testes:cal" aria-selected="false">📅 Calendário & Simulador</button>
   </div>
 </div>
-<section class="band hideable" id="minitestes" data-view="testes" data-subview="testes:mt"><div class="wrap">'''
+<section class="band hideable" id="minitestes" data-view="testes" data-subview="testes:mt"><div class="wrap">
+  <div id="pfBox"></div>'''
 assert old_mt in html, "Could not locate #minitestes"
 html = html.replace(old_mt, new_mt, 1)
 
@@ -198,6 +210,7 @@ new_cards_sec = '''<div hidden><div id="cardFilter"></div><div id="card"></div><
       <div class="chips" id="fcFilter"></div>
       <div class="fc-due" id="fcDueInfo"></div>
     </div>
+    <div class="fc-goal" id="fcGoalBar"></div>
     <div class="fc-stage" id="fcStage"></div>
     <div class="fc-rates" id="fcRates" hidden>
       <button type="button" class="fc-r0" data-rate="0">Não sabia<small>hoje (1)</small></button>

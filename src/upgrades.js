@@ -37,6 +37,8 @@ merge = function(a, b) {
   const m = _origMerge(a, b);
   m.srs = Object.assign({}, a.srs || {}, b.srs || {});
   m.revPlan = Object.assign({}, a.revPlan || {}, b.revPlan || {});
+  m.fcDays = Object.assign({}, a.fcDays || {}, b.fcDays || {});
+  m.wkClaims = Object.assign({}, a.wkClaims || {}, b.wkClaims || {});
   m.pin = a.pin || b.pin || '1234';
   m.goal = a.goal || b.goal || 45;
   m.spentXp = Math.max(a.spentXp || 0, b.spentXp || 0);
@@ -445,6 +447,10 @@ let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
 function srsOf(key) { return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 }; }
 function isCardDue(key) { const st = srsOf(key); return !st.due || st.due <= today(); }
+const FC_DAILY_GOAL = 10;
+function fcTodayCount() {
+  return (S.fcDay && S.fcDay.d === today()) ? (S.fcDay.n || 0) : 0;
+}
 function rateSM2(key, quality) {
   const st = Object.assign({ due: '', ivl: 0, ease: 2.5, reps: 0 }, srsOf(key));
   if (quality === 0) { st.reps = 0; st.ivl = 0; st.due = today(); }
@@ -457,8 +463,18 @@ function rateSM2(key, quality) {
     st.due = addK(today(), st.ivl);
   }
   S.srs[key] = st;
+  const td = today();
+  const prevN = fcTodayCount();
+  S.fcDay = { d: td, n: prevN + 1 };
+  S.fcDays = S.fcDays || {};
+  S.fcDays[td] = (S.fcDays[td] || 0) + 1;
   if (quality >= 2 && capOk('fc', 2, 40)) S.xp += 2;
-  save(); renderStats();
+  if (prevN < FC_DAILY_GOAL && S.fcDay.n === FC_DAILY_GOAL) {
+    if (capOk('fcgoal', 5, 5)) S.xp += 5;
+    confetti();
+    showToast('🎉 Meta de 10 cartões de hoje cumprida! (+5 pts)');
+  }
+  save(); renderStats(); renderWeeklyChallenges();
 }
 function pickNextFlashcard() {
   const pool = allCards().filter(c => fcFilt === 'all' || c.s === fcFilt);
@@ -487,6 +503,19 @@ function renderFlashcards(pickNew = false) {
 
   $('fcDueInfo').innerHTML = `<span>Para rever hoje: <b>${dueCnt}</b></span> · <span>Dominados: <b>${masteredCnt}/${pool.length}</b></span>`;
 
+  if ($('fcGoalBar')) {
+    const doneToday = fcTodayCount();
+    const pct = Math.min(100, Math.round(doneToday / FC_DAILY_GOAL * 100));
+    const reached = doneToday >= FC_DAILY_GOAL;
+    $('fcGoalBar').classList.toggle('done', reached);
+    $('fcGoalBar').innerHTML = `
+      <div class="fc-goal-top">
+        <span>${reached ? '✓ Meta de hoje cumprida! Podes parar ou continuar.' : '🎯 Meta de hoje (3 a 5 min)'}</span>
+        <b>${doneToday}/${FC_DAILY_GOAL} cartões</b>
+      </div>
+      <div class="fc-goal-bar"><i style="width:${pct}%"></i></div>`;
+  }
+
   if (pickNew || !fcCur || (fcFilt !== 'all' && fcCur.s !== fcFilt)) pickNextFlashcard();
   if (!fcCur) {
     $('fcStage').innerHTML = '<p class="note">Ainda sem cartões nesta disciplina. Cria um abaixo!</p>';
@@ -502,13 +531,15 @@ function renderFlashcards(pickNew = false) {
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)}${fcCur.custom ? ' · Meu' : ''}</span>
         <span class="fc-meta">${esc(nextInfo)}</span>
         <div class="fc-q">${esc(fcCur.q)}</div>
-        <span class="fc-hint">Carrega no cartão (ou tecla Espaço) para ver a resposta</span>
+        <span class="fc-hint">Carrega no cartão (ou Espaço) para virar</span>
+        <button type="button" class="tts-btn fc-tts" data-fctts="q" title="Ouvir pergunta">🔊</button>
       </div>
       <div class="fc-face fc-back">
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)} · Resposta</span>
         <span class="fc-meta">${fcCur.custom ? `<button type="button" class="small red" data-fcdel="${fcCur.id}" style="min-height:28px;padding:2px 8px;font-size:12px">Apagar</button>` : esc(nextInfo)}</span>
         <div class="fc-a">${esc(fcCur.a)}</div>
-        <span class="fc-hint">Classifica abaixo para agendar a próxima revisão</span>
+        <span class="fc-hint">Classifica abaixo para agendar a revisão</span>
+        <button type="button" class="tts-btn fc-tts" data-fctts="a" title="Ouvir resposta">🔊</button>
       </div>
     </div>`;
   $('fcRates').hidden = !fcFlipped;
@@ -520,6 +551,13 @@ if ($('fcFilter')) $('fcFilter').onclick = e => {
   renderFlashcards(true);
 };
 if ($('fcStage')) $('fcStage').onclick = e => {
+  const tts = e.target.closest('button[data-fctts]');
+  if (tts && fcCur) {
+    e.stopPropagation();
+    const txt = tts.dataset.fctts === 'a' ? fcCur.a : fcCur.q;
+    speakText(txt, fcCur.s, tts);
+    return;
+  }
   const del = e.target.closest('button[data-fcdel]');
   if (del) {
     e.stopPropagation();
@@ -527,6 +565,7 @@ if ($('fcStage')) $('fcStage').onclick = e => {
     save(); showToast('Cartão apagado.'); renderFlashcards(true); return;
   }
   if (!fcCur) return;
+  stopSpeech();
   fcFlipped = !fcFlipped;
   const el = $('fcCardEl');
   if (el) el.classList.toggle('flipped', fcFlipped);
@@ -1222,6 +1261,217 @@ function renderNotasSummary() {
     </div>`;
 }
 
+/* === 9. ÁUDIO EM VOZ ALTA (WEB SPEECH API — pt-PT, en-GB, es-ES) === */
+let ttsActiveBtn = null;
+function stopSpeech() {
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  if (ttsActiveBtn) {
+    ttsActiveBtn.classList.remove('speaking');
+    if (ttsActiveBtn.id === 'btnLessonTts') ttsActiveBtn.textContent = '🔊 Ouvir';
+    else ttsActiveBtn.textContent = '🔊';
+    ttsActiveBtn = null;
+  }
+}
+function langForSub(sid) {
+  if (sid === 'ing') return 'en-GB';
+  if (sid === 'le2') return 'es-ES';
+  return 'pt-PT';
+}
+function speakText(text, sid, btn) {
+  if (!('speechSynthesis' in window)) { showToast('O teu browser não suporta leitura em voz alta.'); return; }
+  const wasSame = ttsActiveBtn === btn;
+  stopSpeech();
+  if (wasSame) return;
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = langForSub(sid);
+  u.rate = sid === 'ing' || sid === 'le2' ? 0.92 : 1.0;
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    const pref = u.lang.toLowerCase();
+    const match = voices.find(v => v.lang && v.lang.toLowerCase() === pref)
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(pref.slice(0, 2)));
+    if (match) u.voice = match;
+  } catch (e) {}
+  if (btn) {
+    ttsActiveBtn = btn;
+    btn.classList.add('speaking');
+    btn.textContent = btn.id === 'btnLessonTts' ? '⏹ Parar' : '⏹';
+  }
+  u.onend = u.onerror = () => stopSpeech();
+  window.speechSynthesis.speak(u);
+}
+if ($('btnLessonTts')) {
+  $('btnLessonTts').onclick = () => {
+    const sid = selSub.value, tv = selTopic.value;
+    if (tv === 'r') { showToast('Escolhe um tema com resumo para ouvir.'); return; }
+    const ti = +tv, r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
+    let parts = [subOf(sid).t[ti] + '.'];
+    if (lTab === 0 && d && lMode === 'full') parts = parts.concat(d.s.map(x => `${x[0]}. ${x[1]}`));
+    else if (r) parts = parts.concat(r[0]);
+    speakText(parts.join(' '), sid, $('btnLessonTts'));
+  };
+}
+const _origNewTopic = newTopic;
+newTopic = function() { stopSpeech(); _origNewTopic(); };
+
+/* === 10. DESAFIOS DA SEMANA & ESCUDO DE SEQUÊNCIA (1/SEMANA) === */
+const _origStreak = streak;
+streak = function() {
+  // Permite 1 dia falhado protegido pelo Escudo Semanal sem perder a sequência!
+  const wkStart = dkey(weekKeys(0)[0]);
+  let n = 0, usedThisWeek = false;
+  const d = new Date();
+  if (!S.days[dkey(d)]) d.setDate(d.getDate() - 1);
+  for (let guard = 0; guard < 400; guard++) {
+    const k = dkey(d);
+    if (S.days[k] > 0) {
+      n++;
+    } else if (!usedThisWeek && k >= wkStart && n > 0) {
+      // Verifica se o dia anterior teve estudo — só ativa o escudo se realmente salva uma sequência!
+      const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+      if (S.days[dkey(prev)] > 0) { usedThisWeek = true; }
+      else break;
+    } else {
+      break;
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+};
+function shieldStatus() {
+  const wks = weekKeys(0).map(dkey), td = today();
+  const pastDays = wks.filter(k => k < td);
+  const missed = pastDays.filter(k => !(S.days[k] > 0));
+  const hadStudyBefore = pastDays.some(k => S.days[k] > 0);
+  if (hadStudyBefore && missed.length >= 1) return { used: true, txt: '🛡️ Escudo usado esta semana (sequência protegida!)' };
+  return { used: false, txt: '🛡️ 1 escudo disponível esta semana' };
+}
+function renderWeeklyChallenges() {
+  const box = $('wkChalHome');
+  if (!box) return;
+  const w = weekData(0), wkId = w.ks[0];
+  const wkSet = new Set(w.ks);
+  const fcWk = w.ks.reduce((acc, k) => acc + ((S.fcDays && S.fcDays[k]) || 0), 0);
+  const goodQuiz = (S.qh || []).filter(x => wkSet.has(x.d) && (x.c / x.n) >= 0.7).length;
+  const chals = [
+    { id: 'days4', lbl: 'Estudar 4 dias esta semana', cur: w.days, target: 4, pts: 50 },
+    { id: 'fc30', lbl: 'Rever 30 flashcards', cur: fcWk, target: 30, pts: 30 },
+    { id: 'qz2', lbl: '2 mini-testes / exames ≥ 70%', cur: goodQuiz, target: 2, pts: 40 }
+  ];
+  S.wkClaims = S.wkClaims || {};
+  let awarded = false;
+  chals.forEach(c => {
+    const ck = wkId + '-' + c.id;
+    if (c.cur >= c.target && !S.wkClaims[ck]) {
+      S.wkClaims[ck] = today();
+      S.xp += c.pts;
+      awarded = true;
+      showToast(`🏆 Desafio concluído: ${c.lbl}! +${c.pts} pts`);
+    }
+  });
+  if (awarded) { save(); renderStats(); confetti(); }
+
+  const doneCnt = chals.filter(c => c.cur >= c.target).length;
+  const sh = shieldStatus();
+  box.innerHTML = `
+    <details class="panel wk-chal-card">
+      <summary class="wk-chal-head" style="list-style:none;cursor:pointer">
+        <h3>🏆 Desafios da semana (${doneCnt}/${chals.length})</h3>
+        <span class="shield-pill${sh.used ? ' used' : ''}">${esc(sh.txt)}</span>
+      </summary>
+      <div class="wk-chal-list" style="margin-top:8px">
+        ${chals.map(c => {
+          const ok = c.cur >= c.target, pct = Math.min(100, Math.round(c.cur / c.target * 100));
+          return `<div class="wk-chal${ok ? ' done' : ''}">
+            <div class="wk-chal-top"><span>${ok ? '✓ ' : ''}${esc(c.lbl)}</span><span class="wk-chal-pts">${ok ? 'Ganho!' : `+${c.pts} pts`}</span></div>
+            <div class="wk-chal-bar"><i style="width:${pct}%"></i></div>
+            <span class="note" style="font-size:12px">${Math.min(c.cur, c.target)} de ${c.target}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </details>`;
+}
+
+/* === 11. MODO PROVA FINAL 9.º ANO (MATEMÁTICA & PORTUGUÊS) + GRÁFICO DE EVOLUÇÃO === */
+function startProvaFinal(sid) {
+  const s = subOf(sid);
+  if (!s) return;
+  const pool = qAll(sid);
+  const count = Math.min(15, pool.length);
+  if (!count) return;
+  const items = pickQ(pool, count);
+  SIM = {
+    t: { k: 'pf-' + sid, d: today(), s: sid, n: `Prova Final 9.º Ano · ${s.n}` },
+    sub: s, items, i: 0,
+    ans: Array(count).fill(null),
+    flags: Array(count).fill(false),
+    done: false,
+    left: count * 72, // 18 min para 15 perguntas
+    startXp: S.xp
+  };
+  $('simModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  clearInterval(simTick);
+  simTick = setInterval(() => {
+    if (!SIM || SIM.done) { clearInterval(simTick); return; }
+    SIM.left--;
+    if ($('simTimer')) $('simTimer').textContent = `${pad(Math.floor(SIM.left / 60))}:${pad(SIM.left % 60)}`;
+    if (SIM.left <= 0) submitSim();
+  }, 1000);
+  renderSim();
+}
+
+function renderProvaFinal() {
+  const box = $('pfBox');
+  if (!box) return;
+  const hist = (S.qh || []).filter(x => x.s === 'mat' || x.s === 'por').slice(-8);
+  let chartHtml = '<p class="note" style="margin:0">Faz um treino de <b>Matemática</b> ou <b>Português</b> acima para começar o gráfico de evolução rumo ao Nível 4 (70%+).</p>';
+  if (hist.length) {
+    const W = 520, H = 150, padL = 36, padR = 16, padT = 18, padB = 26;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const xOf = idx => hist.length === 1 ? padL + cw / 2 : padL + (idx / (hist.length - 1)) * cw;
+    const yOf = pct => padT + ch * (1 - pct / 100);
+    const y70 = yOf(70), y50 = yOf(50);
+    const pts = hist.map((h, i) => ({ x: xOf(i), y: yOf(Math.round(h.c / h.n * 100)), pct: Math.round(h.c / h.n * 100), s: h.s, d: h.d }));
+    const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    chartHtml = `
+      <div class="pf-chart-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12.5px;color:var(--soft)">
+          <b>Evolução (Matemática & Português)</b>
+          <span>● Azul = Mat · ● Rosa = Por · Linha verde = Meta Nível 4 (70%)</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução das notas de Matemática e Português">
+          <line x1="${padL}" y1="${y70.toFixed(1)}" x2="${W - padR}" y2="${y70.toFixed(1)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="4" y="${(y70 + 4).toFixed(1)}" font-size="11" font-weight="700" fill="var(--ok)">70%</text>
+          <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${W - padR}" y2="${y50.toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="4" y="${(y50 + 4).toFixed(1)}" font-size="11" fill="var(--soft)">50%</text>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--ink)" stroke-width="1.5"/>
+          ${pts.length > 1 ? `<polyline points="${poly}" fill="none" stroke="var(--hero)" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+          ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${p.s === 'mat' ? '#1f3a93' : '#c2255c'}" stroke="var(--panel)" stroke-width="2"/><text x="${p.x.toFixed(1)}" y="${Math.max(12, p.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${p.pct}%</text><text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${p.d.slice(8)}/${p.d.slice(5, 7)}</text>`).join('')}
+        </svg>
+      </div>`;
+  }
+  box.innerHTML = `
+    <div class="panel pf-card">
+      <div class="pf-head">
+        <b>🎓 Modo Prova Final 9.º Ano</b>
+        <span class="cd soon">Meta: subir de 3 → 4 (70%+)</span>
+      </div>
+      <p class="note" style="margin:0">Simulação de exame nacional (15 perguntas de todo o programa, 18 minutos, nota 0–100% e Nível 1–5).</p>
+      <div class="pf-btns">
+        <button type="button" class="go" data-pf="mat" style="min-height:44px;font-size:15px">📐 Prova Final: Matemática</button>
+        <button type="button" class="go" data-pf="por" style="min-height:44px;font-size:15px;background:#c2255c">📖 Prova Final: Português</button>
+      </div>
+      ${chartHtml}
+    </div>`;
+}
+if ($('pfBox')) $('pfBox').onclick = e => {
+  const b = e.target.closest('button[data-pf]');
+  if (b && !run) startProvaFinal(b.dataset.pf);
+};
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
@@ -1229,6 +1479,8 @@ renderAll = function() {
   _origRenderAll();
   syncHomePickers();
   renderNotasSummary();
+  renderWeeklyChallenges();
+  renderProvaFinal();
   renderFlashcards(false);
   renderRewardsStudent();
   if (paisUnlocked) renderPaisConfig();
