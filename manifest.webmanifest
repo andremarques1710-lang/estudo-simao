@@ -1,0 +1,18 @@
+{
+  "name": "Estudo do Simão — 9.º Ano",
+  "short_name": "Estudo Simão",
+  "description": "App de estudo gamificada para o 9.º ano (DGE): lições interativas, Pomodoro com Modo Foco, flashcards SM-2, simulador de testes, GIAE e área dos pais.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2f45ff",
+  "lang": "pt-PT",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
