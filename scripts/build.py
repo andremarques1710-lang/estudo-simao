@@ -51,6 +51,11 @@ nav_insert = '''</button>
   <div class="qzhead"><b id="instTitle">📲 Instalar o Estudo do Simão</b><button type="button" id="instX" class="small">Fechar</button></div>
   <div id="instBody"></div>
 </div></div>
+<div class="quiz" id="formulasModal" hidden><div class="panel qzcard" role="dialog" aria-modal="true" aria-labelledby="fmTitle" style="max-width:780px">
+  <div class="qzhead"><b id="fmTitle">📐 Fórmulas & Regras Rápidas (9.º Ano)</b><button type="button" id="fmX" class="small">Fechar</button></div>
+  <div class="fm-tabs" id="fmTabs" role="tablist"></div>
+  <div id="fmBody"></div>
+</div></div>
 
 <div class="zen-bar" id="zenBar" aria-label="Barra do Modo Foco">
   <div class="zen-left">
@@ -89,9 +94,10 @@ new_estudar_start = '''<section class="band" data-view="estudar"><div class="wra
         <button type="button" class="go" id="btnOpenLesson" style="min-height:46px;font-size:16px">Abrir lição →</button>
       </div>
       <div class="quick-links">
+        <button type="button" class="small" id="btnQuickFormulas">📐 Fórmulas & Regras</button>
         <button type="button" class="small" id="btnQuickFc">🃏 Rever Flashcards</button>
-        <button type="button" class="small" id="btnQuickCal">📅 Ver próximos testes</button>
-        <button type="button" class="small" id="btnQuickDuv">❓ Caderno de dúvidas</button>
+        <button type="button" class="small" id="btnQuickCal">📅 Próximos testes</button>
+        <button type="button" class="small" id="btnQuickDuv">❓ Dúvidas</button>
       </div>
     </div>
   </div>
@@ -102,6 +108,7 @@ new_estudar_start = '''<section class="band" data-view="estudar"><div class="wra
         <button type="button" class="small" id="btnBackHome">← Voltar ao início</button>
       </div>
       <div class="study-topbar-right">
+        <button type="button" class="small" id="btnStudyFormulas">📐 Fórmulas</button>
         <button type="button" class="small hl" id="btnZen">🎯 Ecrã inteiro (Foco)</button>
       </div>
     </div>'''
@@ -150,12 +157,12 @@ new_ask_end = '''      <div class="row" id="duvBtns" style="margin-top:8px"><but
 assert old_ask_end in html, "Could not locate .ask closing block"
 html = html.replace(old_ask_end, new_ask_end, 1)
 
-# 6. Add Sub-tab bar for Testes right before #minitestes + tag #minitestes with data-subview + #pfBox
+# 6. Add Sub-tab bar for Testes right before #minitestes + tag #minitestes with data-subview + #pfBox + #mtScopeBar
 old_mt = '<section class="band hideable" id="minitestes" data-view="testes"><div class="wrap">'
 new_mt = '''<div class="subtabs-wrap" id="subtabsTestes" data-view="testes" hidden>
   <div class="subtabs" role="tablist" aria-label="Secções de Testes">
     <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes & Exame</button>
-    <button type="button" role="tab" data-st="testes:fc" aria-selected="false">🃏 Flashcards <span class="st-badge" id="fcTabBadge">112</span></button>
+    <button type="button" role="tab" data-st="testes:fc" aria-selected="false">🃏 Flashcards <span class="st-badge" id="fcTabBadge">55</span></button>
     <button type="button" role="tab" data-st="testes:cal" aria-selected="false">📅 Calendário & Simulador</button>
   </div>
 </div>
@@ -163,6 +170,11 @@ new_mt = '''<div class="subtabs-wrap" id="subtabsTestes" data-view="testes" hidd
   <div id="pfBox"></div>'''
 assert old_mt in html, "Could not locate #minitestes"
 html = html.replace(old_mt, new_mt, 1)
+html = html.replace(
+    '<div class="mtsubs" id="mtSubs"></div>',
+    '<div class="mt-scope-bar" id="mtScopeBar"></div>\n  <div class="mtsubs" id="mtSubs"></div>',
+    1
+)
 
 # 7. Add Exam Simulator modal right after #quiz
 quiz_close = '''  <div id="qzBody"></div>

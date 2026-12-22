@@ -1503,6 +1503,130 @@ if ($('pfBox')) $('pfBox').onclick = e => {
   if (b && !run) startProvaFinal(b.dataset.pf);
 };
 
+/* === 12. FILTRO «SÓ MATÉRIA JÁ DADA» NOS MINI-TESTES + FOLHA DE FÓRMULAS & REGRAS RÁPIDAS === */
+let mtScope = 'taught'; // 'taught' (por defeito) | 'all'
+const _origQAll = qAll;
+qAll = function(sub) {
+  const full = _origQAll(sub);
+  if (mtScope === 'all') return full;
+  const taught = full.filter(x => isTopicTaught(x[0], x[1]));
+  return taught.length ? taught : full;
+};
+
+const _origRenderMT2 = renderMT;
+renderMT = function() {
+  _origRenderMT2();
+  if ($('mtScopeBar')) {
+    const taughtTot = SUBJ.reduce((acc, s) => acc + _origQAll(s.id).filter(x => isTopicTaught(x[0], x[1])).length, 0);
+    const allTot = SUBJ.reduce((acc, s) => acc + _origQAll(s.id).length, 0);
+    $('mtScopeBar').innerHTML = `
+      <button type="button" data-mtscope="taught" aria-pressed="${mtScope === 'taught'}">✅ Só matéria já dada (${taughtTot} perg.)</button>
+      <button type="button" data-mtscope="all" aria-pressed="${mtScope === 'all'}">📚 Todo o 9.º ano (${allTot} perg.)</button>`;
+  }
+  // Atualizar subtítulo de cada cartão de disciplina com o n.º de perguntas disponíveis no filtro ativo
+  const H = S.qh || [];
+  $('mtSubs').innerHTML = SUBJ.map(s => {
+    const cnt = qAll(s.id).length;
+    const h = H.filter(x => x.s === s.id);
+    const avg = h.length ? Math.round(h.reduce((a, x) => a + x.c / x.n, 0) / h.length * 100) : null;
+    const subTxt = avg === null ? `${cnt} perg. ${mtScope === 'taught' ? 'dadas' : 'totais'}` : `média ${avg}% · ${cnt} perg.`;
+    return `<button type="button" class="mtb" style="--c:${s.c}" data-mt="${s.id}"><b>${esc(s.n)}</b><span>${subTxt}${(S.notas || {})[s.id] ? ' · 1.º P: ' + S.notas[s.id] : ''}</span></button>`;
+  }).join('');
+};
+if ($('mtScopeBar')) $('mtScopeBar').onclick = e => {
+  const b = e.target.closest('button[data-mtscope]');
+  if (!b) return;
+  mtScope = b.dataset.mtscope;
+  renderMT();
+  renderProvaFinal();
+};
+
+const FORMULAS = {
+  mat: {
+    lbl: '📐 Matemática',
+    items: [
+      ['Intervalos (Reta Real)', '[a, b] fechado (inclui) · ]a, b[ aberto (exclui)', 'A ∩ B = parte comum aos dois; A ∪ B = tudo junto.'],
+      ['Inequações (Regra de Ouro)', '−ax ≤ b ⇔ x ≥ −b/a', 'Ao multiplicar ou dividir por um número NEGATIVO, inverte sempre o sinal (< ↔ >, ≤ ↔ ≥)!'],
+      ['Proporcionalidade Inversa', 'y = k / x  ·  k = x × y', 'Gráfico é uma hipérbole (não toca nos eixos). Se x duplica, y passa para metade.'],
+      ['Fórmula Resolvente (2.º grau)', 'x = (−b ± √(b² − 4ac)) / (2a)', 'Δ > 0: 2 soluções · Δ = 0: 1 solução · Δ < 0: sem soluções reais.'],
+      ['Trigonometria (SOH-CAH-TOA)', 'sen = Op/Hip · cos = Adj/Hip · tan = Op/Adj', 'Só se aplica em triângulos retângulos!'],
+      ['Volumes de Sólidos', 'Cilindro: πr²h · Cone: ⅓πr²h · Esfera: ⁴⁄₃πr³', 'Pirâmide = ⅓ × Área da base × altura.'],
+      ['Circunferência & Ângulos', 'Ângulo inscrito = Arco ÷ 2', 'Ângulo ao centro = igual ao arco. Soma âng. internos polígono: (n−2)×180°.'],
+      ['Probabilidades (Laplace)', 'P(A) = Casos favoráveis ÷ Casos possíveis', '0 ≤ P(A) ≤ 1. Acontecimento contrário: P(não A) = 1 − P(A).']
+    ]
+  },
+  fq: {
+    lbl: '⚡ Físico-Química',
+    items: [
+      ['Rapidez Média', 'rₘ = s ÷ Δt  (em m/s)', 's = distância percorrida (m); Δt = intervalo de tempo (s).'],
+      ['Converter km/h ↔ m/s', 'km/h → m/s (÷ 3,6)  ·  m/s → km/h (× 3,6)', 'Ex.: 72 km/h ÷ 3,6 = 20 m/s.'],
+      ['Aceleração Média', 'aₘ = (v_f − v_i) ÷ Δt  (em m/s²)', 'a > 0: acelerado · a < 0: retardado (travagem) · a = 0: uniforme.'],
+      ['Gráficos x-t vs v-t', 'x-t horizontal = parado · v-t horizontal = v constante', 'A área debaixo do gráfico v-t dá a distância percorrida!'],
+      ['Leis de Newton & Peso', 'F_R = m × a  ·  P = m × g', '1.ª Lei: Inércia · 2.ª Lei: F_R = m·a · 3.ª Lei: Ação-Reação (corpos diferentes). Terra: g ≈ 9,8 m/s².'],
+      ['Impulsão (Arquimedes)', 'I = P_real − P_aparente', 'Flutua se I ≥ P (ou densidade corpo ≤ líquido). Afunda se P > I.'],
+      ['Lei de Ohm & Circuitos', 'U = R × I  ·  R = U ÷ I', 'U em Volts (V), I em Amperes (A), R em Ohms (Ω). Amperímetro em série; Voltímetro em paralelo.'],
+      ['Potência, Energia & Átomo', 'P = U × I · E = P × Δt · A = Z + N', 'kWh = kW × horas. Z = protões; A = protões + neutrões.']
+    ]
+  },
+  por: {
+    lbl: '📖 Português',
+    items: [
+      ['Complemento Direto vs Indireto', 'CD → o/a/os/as · CI → lhe/lhes', 'CD responde a «o quê?/quem?»; CI responde a «a quem?».'],
+      ['Predicativo do Sujeito', 'Verbos: ser, estar, ficar, parecer, continuar', 'Ex.: «O Simão ficou contente» → «contente» = predicativo do sujeito.'],
+      ['Complemento Oblíquo vs Modificador', 'Oblíquo = exigido pelo verbo (não se retira)', 'Ex.: «Fui a Braga» (obrigatório = oblíquo) vs «Estudei em Braga» (retirável = modificador).'],
+      ['Discurso Direto → Indireto', 'Presente → Imperfeito · Futuro → Condicional', 'Hoje → naquele dia · Amanhã → no dia seguinte · Ontem → no dia anterior · Este → aquele.'],
+      ['Auto da Barca do Inferno', 'Glória: Parvo + 4 Cavaleiros', 'Inferno: Fidalgo (vaidade), Onzeneiro (avareza), Sapateiro (roubo), Frade (luxúria), Brízida, Judeu, Corregedor, Procurador, Enforcado.'],
+      ['Recursos Expressivos', 'Metáfora · Comparação · Personificação · Hipérbole', 'Anáfora (repetição no início), Ironia (dizer o contrário), Antítese (ideias opostas).']
+    ]
+  },
+  ing: {
+    lbl: '🇬🇧 Inglês',
+    items: [
+      ['Passive Voice', 'be (tense) + Past Participle (3rd col. / -ed)', 'Present: is/are + pp · Past: was/were + pp · Future: will be + pp.'],
+      ['Reported Speech (Backshift)', 'Present → Past · Past → Past Perfect · will → would', 'today → that day · tomorrow → the next day · yesterday → the day before.'],
+      ['Conditionals', '1st: If + Present, will · 2nd: If + Past, would', '3rd (impossible past): If + had + pp, would have + pp.'],
+      ['Modal Verbs', 'mustn\'t (proibido) ≠ don\'t have to (não precisas)', 'should (conselho) · can/could (capacidade/pedido) · might/may (possibilidade).'],
+      ['Relative Pronouns', 'who (pessoas) · which (coisas) · whose (posse)', 'where (lugares) · that (pessoas ou coisas em defining clauses).'],
+      ['Writing Linkers', 'Firstly · Moreover · However · In conclusion', 'Evita repetir «and/but»; usa «In addition», «On the other hand», «Therefore».']
+    ]
+  },
+  le2: {
+    lbl: '🇪🇸 Espanhol',
+    items: [
+      ['Ser vs Estar', 'Ser = identidade/características · Estar = estados/localização', '«Madrid está en España» (localização) · «Mi hermano es alto» (característica).'],
+      ['Presente (Irregulares-chave)', 'ser: soy, eres, es · ir: voy, vas, va', 'tener: tengo, tienes · hacer: hago, haces · poder: puedo · querer: quiero.'],
+      ['Pretérito Indefinido (Ação pontual)', '-ar: -é, -aste, -ó · -er/-ir: -í, -iste, -ió', 'Irregulares: fui (ir/ser), tuve (tener), hice/hizo (hacer), estuve (estar). Sem «s» em tú!'],
+      ['Pretérito Imperfecto (Hábitos/Descrição)', '-ar: -aba · -er/-ir: -ía', 'Só 3 irregulares: ir (iba), ser (era), ver (veía).'],
+      ['Falsos Amigos a Evitar!', 'asignatura = disciplina · escritorio = secretária', 'embarazada = grávida · vaso = copo · exquisito = delicioso · apellido = apelido.']
+    ]
+  }
+};
+let fmTab = 'mat';
+function openFormulas(prefSub) {
+  if (prefSub && FORMULAS[prefSub]) fmTab = prefSub;
+  renderFormulas();
+  $('formulasModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function renderFormulas() {
+  if (!$('fmTabs') || !$('fmBody')) return;
+  $('fmTabs').innerHTML = Object.entries(FORMULAS).map(([k, v]) =>
+    `<button type="button" role="tab" data-fm="${k}" aria-selected="${k === fmTab}">${v.lbl}</button>`
+  ).join('');
+  const cur = FORMULAS[fmTab] || FORMULAS.mat;
+  $('fmBody').innerHTML = `<div class="fm-grid">${cur.items.map(x => `<div class="fm-box"><b>${esc(x[0])}</b><code>${esc(x[1])}</code><span>${esc(x[2])}</span></div>`).join('')}</div>`;
+}
+if ($('fmTabs')) $('fmTabs').onclick = e => {
+  const b = e.target.closest('button[data-fm]');
+  if (!b) return;
+  fmTab = b.dataset.fm;
+  renderFormulas();
+};
+if ($('btnQuickFormulas')) $('btnQuickFormulas').onclick = () => openFormulas($('homeSub') ? $('homeSub').value : 'mat');
+if ($('btnStudyFormulas')) $('btnStudyFormulas').onclick = () => openFormulas(selSub.value);
+if ($('fmX')) $('fmX').onclick = () => { $('formulasModal').hidden = true; document.body.style.overflow = ''; };
+if ($('formulasModal')) $('formulasModal').onclick = e => { if (e.target === $('formulasModal')) { $('formulasModal').hidden = true; document.body.style.overflow = ''; } };
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {

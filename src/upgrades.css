@@ -348,6 +348,19 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .pf-chart-wrap{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
 .pf-chart-wrap svg{display:block;width:100%;height:auto}
 
+/* === 12. FOLHA DE FÓRMULAS & REGRAS RÁPIDAS === */
+.fm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fm-tabs button{flex:none;min-height:36px;padding:5px 12px;font-size:13.5px}
+.fm-tabs button[aria-selected=true]{background:var(--hero);color:#fff}
+.fm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.fm-box{background:var(--grid2);border:1.5px solid var(--edge);border-radius:12px;padding:10px 12px;display:grid;gap:4px;align-content:start}
+.fm-box b{font-size:14.5px;color:var(--blue)}
+.fm-box code{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-family:inherit;font-weight:800;font-size:14px;color:var(--ink);margin:2px 0;width:fit-content}
+.fm-box span{font-size:13.5px;line-height:1.4;color:var(--ink)}
+.mt-scope-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.mt-scope-bar button{flex:none;min-height:38px;padding:5px 14px;font-size:14px}
+.mt-scope-bar button[aria-pressed=true]{background:var(--hero);color:#fff}
+
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
 .v2-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}

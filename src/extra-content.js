@@ -90,6 +90,161 @@ const EXTRA_CARDS = [
 const BASE_CARD_COUNT = CARDS.length;
 EXTRA_CARDS.forEach(c => CARDS.push(c));
 
+/* === +85 NOVAS PERGUNTAS DE MINI-TESTE PARA OS TEMAS DO 1.º PERÍODO (DISCIPLINAS COM NOTA 3) === */
+const EXTRA_QZ = {
+  mat: {
+    // [0] Números reais e intervalos (1.º P)
+    0: [
+      ['Qual destes números é racional?', '0,(6)', ['√5', 'π', '√11'], '0,(6) = 2/3 é uma dízima infinita periódica, logo é racional.'],
+      ['Se A = [−1, 4[ e B = ]2, 7], qual é A ∩ B?', ']2, 4[', ['[−1, 7]', '[2, 4]', ']−1, 2['], 'A interseção tem apenas os números comuns aos dois intervalos: maiores que 2 e menores que 4.'],
+      ['Se A = [0, 3] e B = ]1, 5[, qual é A ∪ B?', '[0, 5[', [']1, 3]', '[0, 5]', ']0, 5['], 'A reunião junta todos os pontos de A e de B, indo de 0 (incluído) até 5 (excluído).'],
+      ['Qual o valor aproximado de √50 arredondado às décimas?', '7,1', ['7,0', '7,2', '6,9'], '7,071... arredonda às décimas para 7,1 porque a casa das centésimas é 7 (≥ 5).'],
+      ['O número −3 pertence ao intervalo ]−3, 2]?', 'Não, porque o extremo −3 está aberto (excluído)', ['Sim, porque está escrito no intervalo', 'Sim, porque é negativo', 'Só se for inteiro'], 'O parêntese virado para fora ]−3 indica que −3 não pertence ao intervalo.']
+    ],
+    // [1] Inequações (1.º P)
+    1: [
+      ['Resolve a inequação −3x ≤ 12.', 'x ≥ −4', ['x ≤ −4', 'x ≤ 4', 'x ≥ 4'], 'Ao dividir ambos os membros por −3 (negativo), o sinal ≤ inverte para ≥.'],
+      ['Qual o conjunto-solução de 4x − 2 < 10?', ']−∞, 3[', [']−∞, 3]', ']3, +∞[', '[3, +∞['], '4x < 12 ⇔ x < 3, ou seja, ]−∞, 3[.'],
+      ['Resolve 2(x − 1) ≥ 6.', 'x ≥ 4', ['x ≥ 3', 'x ≤ 4', 'x > 4'], '2x − 2 ≥ 6 ⇔ 2x ≥ 8 ⇔ x ≥ 4.'],
+      ['Qual o maior número inteiro que satisfaz x < 5?', '4', ['5', '6', '3'], 'Como é estritamente menor que 5, o 5 não entra; o maior inteiro é 4.'],
+      ['Na conjunção «x > −1 e x ≤ 4», qual é o intervalo solução?', ']−1, 4]', ['[−1, 4[', ']−1, 4[', ']−∞, 4]'], 'Conjunção («e») corresponde à interseção das duas condições: maiores que −1 e menores ou iguais a 4.']
+    ],
+    // [3] Funções: proporcionalidade inversa (1.º P)
+    3: [
+      ['Se y é inversamente proporcional a x e quando x = 3 tem-se y = 8, qual é a constante k?', '24', ['11', '2,67', '5'], 'Na proporcionalidade inversa, k = x × y = 3 × 8 = 24.'],
+      ['6 operários constroem um muro em 10 dias. Quantos dias demoram 4 operários ao mesmo ritmo?', '15 dias', ['6,7 dias', '12 dias', '20 dias'], 'k = 6 × 10 = 60. Para 4 operários: 60 ÷ 4 = 15 dias (menos operários → mais dias).'],
+      ['Qual destas expressões representa uma função de proporcionalidade inversa?', 'f(x) = 12 / x', ['f(x) = 12x', 'f(x) = x + 12', 'f(x) = x²'], 'A expressão algébrica tem a forma f(x) = k / x (com k ≠ 0).'],
+      ['O gráfico de f(x) = 10/x passa no ponto (2, y). Qual é o valor de y?', '5', ['20', '8', '0,2'], 'Substituindo x = 2: y = 10 ÷ 2 = 5.'],
+      ['Numa função de proporcionalidade inversa f(x) = k/x, o gráfico alguma vez corta o eixo dos yy (x = 0)?', 'Não, porque não se pode dividir por zero', ['Sim, no ponto (0, k)', 'Sim, na origem (0, 0)', 'Só se k for negativo'], 'Como x está no denominador, x nunca pode ser 0; a hipérbole aproxima-se dos eixos sem lhes tocar.']
+    ]
+  },
+  por: {
+    // [0] Auto da Barca do Inferno (1.º P)
+    0: [
+      ['O que leva o Onzeneiro consigo para o cais e o que simboliza?', 'Um bolsão (saco de dinheiro), simbolizando a avareza e a usura', ['Uma cadeira, simbolizando o poder', 'Um livro, simbolizando a justiça', 'Uma cruz, simbolizando a fé'], 'O Onzeneiro era agiota (emprestava dinheiro a juros abusivos) e morre preso ao dinheiro.'],
+      ['Porque é que o Parvo (Joane) se salva e entra na Barca da Glória?', 'Porque agia sem malícia nem intenção de pecar', ['Porque era muito rico', 'Porque era amigo do Fidalgo', 'Porque era padre'], 'O Anjo absolve-o por simplicidade e ausência de maldade; além disso, funciona como crítico das outras personagens.'],
+      ['Que símbolo cénico leva o Fidalgo e o que representa?', 'Um manto (rabo comprido), uma cadeira de espaldas e um pajem: simbolizam vaidade e tirania', ['Um saco de moedas: simboliza ganância', 'Sapatos: simboliza trabalho', 'Uma espada: simboliza coragem'], 'Os adereços mostram a arrogância da nobreza que desprezava os mais fracos.'],
+      ['Qual o destino dos Quatro Cavaleiros e porquê?', 'Entram diretamente na Barca da Glória por terem morrido a lutar pela fé', ['Vão para o Inferno por usarem armas', 'Ficam no cais à espera', 'Têm de pagar portagem ao Diabo'], 'Os Cavaleiros da Ordem de Cristo morrem em cruzada; o Anjo recebe-os de imediato.'],
+      ['Qual era a intenção principal de Gil Vicente ao escrever este auto?', 'Criticar os vícios da sociedade portuguesa do séc. XVI para a moralizar («rindo, castiga os costumes»)', ['Contar uma viagem marítima real', 'Elogiar a nobreza e o clero', 'Fazer um manual de navegação'], 'É um auto de moralidade com sátira social transversal a vários grupos sociais.']
+    ],
+    // [2] Texto narrativo e conto (1.º P)
+    2: [
+      ['Um narrador que conta a história na 3.ª pessoa e conhece os pensamentos de todas as personagens é…', 'não participante e omnisciente', ['autodiegético', 'participante', 'homodiegético'], 'Narrador heterodiegético (não participante) com focalização omnisciente sabe tudo, incluindo pensamentos.'],
+      ['Qual a diferença entre tempo da história e tempo do discurso?', 'Tempo da história é a duração cronológica dos factos; tempo do discurso é a ordem/ritmo em que são narrados', ['São exatamente a mesma coisa', 'Tempo da história é só o ano; tempo do discurso são as horas', 'Tempo do discurso refere-se apenas aos diálogos'], 'O narrador pode usar analepses (recuos), prolepses (avanços) ou resumos no discurso.'],
+      ['O que é uma analepse (flashback) numa narrativa?', 'Um recuo no tempo para contar acontecimentos anteriores', ['Uma pausa para descrever o espaço', 'Um salto para o futuro', 'A fala direta de uma personagem'], 'Analepse = recuo no tempo; prolepse = antecipação do futuro.'],
+      ['Como se caracteriza uma personagem «modelada» (ou redonda)?', 'É complexa, tem profundidade psicológica e evolui ao longo da história', ['Tem sempre um único traço fixo', 'Representa uma profissão inteira', 'Nunca fala na história'], 'Ao contrário das personagens planas ou tipo, as modeladas surpreendem e mudam.'],
+      ['O que é o clímax de uma narrativa?', 'O momento de maior tensão dramática, antes do desenlace', ['A apresentação inicial das personagens', 'A última frase do conto', 'A descrição do lugar'], 'Na estrutura narrativa: situação inicial → desenvolvimento → clímax → desenlace.']
+    ],
+    // [4] Funções sintáticas (1.º P)
+    4: [
+      ['Na frase «O Simão ofereceu um livro à irmã», qual é a função sintática de «um livro»?', 'Complemento direto', ['Complemento indireto', 'Sujeito', 'Predicativo do sujeito'], 'Responde a «ofereceu o quê?» e substitui-se por «o» («O Simão ofereceu-o à irmã»).'],
+      ['Na frase «O Simão ofereceu um livro à irmã», qual é a função sintática de «à irmã»?', 'Complemento indireto', ['Complemento direto', 'Complemento oblíquo', 'Vocativo'], 'Responde a «a quem?» e substitui-se por «lhe» («ofereceu-lhe um livro»).'],
+      ['Em «O teste pareceu fácil», qual é a função sintática de «fácil»?', 'Predicativo do sujeito', ['Complemento direto', 'Modificador', 'Complemento oblíquo'], '«Parecer» é um verbo copulativo (como ser, estar, ficar); exige predicativo do sujeito.'],
+      ['Na frase «Eles foram ao cinema», qual é a função sintática de «ao cinema»?', 'Complemento oblíquo', ['Complemento indireto', 'Modificador do grupo verbal', 'Complemento direto'], 'O verbo «ir» exige o lugar (não pode ser retirado nem substituído por «lhe»).'],
+      ['Em «Simão, estuda para o teste!», qual é a função sintática de «Simão»?', 'Vocativo', ['Sujeito', 'Complemento direto', 'Modificador apositivo'], 'O vocativo serve para chamar ou interpelar o interlocutor e vem isolado por vírgula.']
+    ],
+    // [6] Discurso direto e indireto (1.º P)
+    6: [
+      ['Passa para discurso indireto: «Eu gosto desta música», disse a Ana.', 'A Ana disse que gostava daquela música.', ['A Ana disse que gosta desta música.', 'A Ana disse que gostou daquela música.', 'A Ana disse que gostava desta música.'], 'Presente («gosto») passa a pretérito imperfeito («gostava») e «desta» passa a «daquela».'],
+      ['No discurso indireto, em que se transforma o advérbio «ontem»?', 'No dia anterior (ou na véspera)', ['No dia seguinte', 'Naquele dia', 'Amanhã'], 'Ontem → no dia anterior; hoje → naquele dia; amanhã → no dia seguinte.'],
+      ['Passa para discurso indireto: «Comprarei o livro amanhã», afirmou ele.', 'Ele afirmou que compraria o livro no dia seguinte.', ['Ele afirmou que comprará o livro amanhã.', 'Ele afirmou que comprou o livro no dia seguinte.', 'Ele afirmou que comprava o livro ontem.'], 'Futuro do indicativo («comprarei») passa a condicional («compraria»).'],
+      ['Passa para discurso indireto: «Fecha a janela!», pediu o pai.', 'O pai pediu que fechasse a janela (ou para fechar a janela).', ['O pai pediu que fecha a janela.', 'O pai pediu que fechou a janela.', 'O pai pediu se fechava a janela.'], 'O modo imperativo transforma-se em pretérito imperfeito do conjuntivo ou infinitivo.'],
+      ['No discurso indireto, qual a pontuação correta numa frase interrogativa indireta (ex.: «Ele perguntou se vinhas»)?', 'Termina com ponto final, sem ponto de interrogação', ['Termina sempre com ponto de interrogação', 'Usa travessão e aspas', 'Usa dois pontos'], 'As interrogativas indiretas são introduzidas por «se» ou pronome interrogativo e terminam com ponto final.']
+    ]
+  },
+  fq: {
+    // [0] Movimentos: rapidez e velocidade (1.º P)
+    0: [
+      ['Um carro circula a 90 km/h. Qual é a sua rapidez em m/s?', '25 m/s', ['324 m/s', '30 m/s', '15 m/s'], 'Para passar de km/h para m/s divide-se por 3,6: 90 ÷ 3,6 = 25 m/s.'],
+      ['Um atleta dá uma volta completa a uma pista de 400 m, voltando ao ponto de partida. Qual foi o seu deslocamento?', '0 m', ['400 m', '200 m', '800 m'], 'A distância percorrida é 400 m, mas como a posição final coincide com a inicial, o deslocamento é zero.'],
+      ['Num gráfico posição-tempo (x-t), uma reta inclinada a descer indica que o corpo…', 'se aproxima da origem (sentido negativo) com rapidez constante', ['está parado', 'está a travar até parar', 'se afasta cada vez mais depressa'], 'Reta inclinada = velocidade constante; inclinação negativa = movimento no sentido contrário ao eixo (aproxima-se).'],
+      ['Qual a diferença principal entre rapidez média e velocidade?', 'A velocidade é uma grandeza vetorial (tem direção e sentido), a rapidez média é escalar (só valor)', ['A rapidez mede-se em km/h e a velocidade só em m/s', 'Não existe diferença', 'A rapidez pode ser negativa e a velocidade não'], 'Um carro numa rotunda a 40 km/h constantes tem rapidez constante mas velocidade variável (muda a direção).'],
+      ['Um ciclista pedala a 10 m/s durante 2 minutos. Que distância percorre?', '1200 m', ['20 m', '600 m', '200 m'], 'Primeiro passa o tempo para segundos: 2 min = 120 s. Depois s = rₘ × Δt = 10 × 120 = 1200 m.']
+    ],
+    // [1] Aceleração e gráficos (1.º P)
+    1: [
+      ['Um carro passa de 10 m/s para 22 m/s em 4 segundos. Qual a sua aceleração média?', '3 m/s²', ['5,5 m/s²', '8 m/s²', '48 m/s²'], 'aₘ = (v_f − v_i) / Δt = (22 − 10) / 4 = 12 / 4 = 3 m/s².'],
+      ['Num gráfico velocidade-tempo (v-t), o que representa a área debaixo da linha?', 'A distância percorrida pelo corpo', ['A aceleração média', 'A força resultante', 'O tempo de reação'], 'A área sob o gráfico v-t dá a distância percorrida nesse intervalo de tempo.'],
+      ['Num gráfico velocidade-tempo (v-t), uma linha horizontal acima do eixo do tempo significa…', 'movimento uniforme (velocidade constante, aceleração nula)', ['corpo parado', 'movimento uniformemente acelerado', 'movimento retardado'], 'Atenção! Em x-t horizontal é parado; em v-t horizontal (com v ≠ 0) é velocidade constante!'],
+      ['Num movimento retilíneo retardado (travagem), qual o sentido do vetor aceleração em relação à velocidade?', 'Sentido contrário ao da velocidade', ['O mesmo sentido da velocidade', 'Perpendicular à velocidade', 'Aceleração nula'], 'Quando o corpo trava, a aceleração opõe-se ao sentido da velocidade.'],
+      ['De que depende a distância de segurança (paragem) de um carro?', 'Da soma da distância de reação com a distância de travagem', ['Apenas da distância de travagem', 'Apenas do peso do carro', 'Só do estado dos pneus'], 'Distância de segurança = distância de reação (enquanto o condutor reage) + distância de travagem.']
+    ],
+    // [2] Forças e Leis de Newton (1.º P)
+    2: [
+      ['Segundo a 1.ª Lei de Newton (Lei da Inércia), se a força resultante sobre um corpo em movimento for nula, ele…', 'mantém movimento retilíneo uniforme (velocidade constante)', ['para imediatamente', 'acelera continuamente', 'muda de direção'], 'Sem força resultante, o corpo conserva o seu estado de repouso ou de movimento retilíneo uniforme.'],
+      ['Qual a força resultante necessária para imprimir uma aceleração de 4 m/s² a um corpo de massa 5 kg?', '20 N', ['1,25 N', '9 N', '0,8 N'], '2.ª Lei de Newton: F_R = m × a = 5 × 4 = 20 N.'],
+      ['Na 3.ª Lei de Newton (Ação-Reação), as duas forças atuam…', 'em corpos diferentes, com igual intensidade e sentidos opostos', ['no mesmo corpo, anulando-se', 'com intensidades diferentes', 'apenas em corpos parados'], 'Como atuam em corpos diferentes, o par ação-reação nunca se anula!'],
+      ['Qual a diferença entre massa e peso?', 'A massa é constante em qualquer planeta (kg); o peso é uma força gravitacional (N) que depende do local', ['A massa mede-se em Newtons e o peso em kg', 'Na Lua a massa reduz-se a 1/6', 'São exatamente o mesmo'], 'P = m × g; na Lua g é menor, logo o peso diminui, mas a massa mantém-se igual.'],
+      ['Duas forças horizontais de 12 N (direita) e 7 N (esquerda) atuam num bloco. Qual a força resultante?', '5 N para a direita', ['19 N para a direita', '5 N para a esquerda', '12 N para a direita'], 'Forças com a mesma direção e sentidos opostos subtraem-se: 12 − 7 = 5 N no sentido da maior.']
+    ],
+    // [3] Atrito e impulsão (1.º P)
+    3: [
+      ['Uma pedra pesa 18 N no ar e 12 N dentro de água. Qual é a intensidade da impulsão?', '6 N', ['30 N', '12 N', '1,5 N'], 'I = P_real − P_aparente = 18 − 12 = 6 N.'],
+      ['Segundo a Lei de Arquimedes, a impulsão é igual ao…', 'peso do volume de fluido deslocado pelo corpo', ['peso real do corpo', 'volume do corpo em litros', 'atrito com a água'], 'Quanto maior o volume imerso e maior a densidade do líquido, maior a impulsão.'],
+      ['Quando é que um corpo afunda num líquido?', 'Quando o seu peso é maior do que a impulsão (ou densidade do corpo > densidade do líquido)', ['Quando o peso é menor que a impulsão', 'Sempre que é feito de metal', 'Quando tem volume grande'], 'Se P > I, a força resultante aponta para baixo e o corpo afunda.'],
+      ['Qual destas medidas AUMENTA a força de atrito útil?', 'Os rastos (sulcos) nos pneus e solas de sapatilhas', ['Colocar óleo lubrificante nas engrenagens', 'Polir superfícies para ficarem muito lisas', 'Dar forma aerodinâmica a um carro'], 'Superfícies mais rugosas aumentam o atrito (útil para andar e travar sem escorregar).'],
+      ['Porque é que é mais fácil flutuar no Mar Morto (água muito salgada) do que numa piscina de água doce?', 'Porque a água salgada é mais densa, exercendo maior impulsão', ['Porque o peso do corpo diminui no mar', 'Porque a gravidade é menor', 'Porque a água salgada tem menos atrito'], 'Maior densidade do líquido → maior peso de líquido deslocado → maior impulsão.']
+    ]
+  },
+  cn: {
+    // [0] Saúde individual e comunitária (1.º P)
+    0: [
+      ['Segundo a OMS, a saúde define-se como…', 'um estado de completo bem-estar físico, mental e social (não apenas ausência de doença)', ['apenas não ter febre nem infeções', 'fazer exercício físico todos os dias', 'não precisar de ir ao médico'], 'A definição da OMS integra as dimensões física, mental e social.'],
+      ['Os antibióticos servem para combater doenças causadas por…', 'bactérias', ['vírus (como a gripe)', 'alergias', 'falta de vitaminas'], 'Antibióticos não atuam sobre vírus; tomá-los sem necessidade cria bactérias resistentes.'],
+      ['Qual é o principal objetivo da vacinação?', 'Estimular o sistema imunitário a criar defesas (memória imunitária) antes de apanhar a doença', ['Curar infeções bacterianas ativas', 'Substituir a alimentação saudável', 'Baixar a febre rapidamente'], 'A vacina é uma medida de prevenção que prepara os anticorpos sem causar a doença grave.'],
+      ['Qual destes é um determinante de saúde relacionado com o estilo de vida?', 'Alimentação equilibrada, sono adequado e evitar tabaco/álcool', ['A idade da pessoa', 'A herança genética', 'O clima da região'], 'Os estilos de vida são determinantes modificáveis pelas nossas escolhas diárias.'],
+      ['O que mede a taxa de mortalidade infantil?', 'O número de bebés que morrem antes de completar 1 ano por cada 1000 nados-vivos', ['A esperança média de vida', 'O total de nascimentos por ano', 'A percentagem de crianças vacinadas'], 'É um indicador clássico da qualidade dos cuidados de saúde e condições de vida de um país.']
+    ],
+    // [1] Sistema digestivo (1.º P)
+    1: [
+      ['Qual é a função das enzimas digestivas (como a amílase e a pepsina)?', 'Acelerar a digestão química, transformando moléculas complexas em nutrientes simples absorvíveis', ['Empurrar o alimento pelo esófago', 'Produzir oxigénio no estômago', 'Eliminar a urina'], 'As enzimas quebram hidratos de carbono, proteínas e lípidos em moléculas pequenas.'],
+      ['Que glândula anexa produz a bílis (que emulsiona as gorduras)?', 'O fígado (armazenada na vesícula biliar)', ['O pâncreas', 'As glândulas salivares', 'O estômago'], 'A bílis é produzida pelo fígado, guardada na vesícula biliar e libertada no duodeno.'],
+      ['Como se chamam as contrações musculares involuntárias que fazem avançar o alimento ao longo do tubo digestivo?', 'Movimentos peristálticos', ['Vilosidades intestinais', 'Hematose', 'Sístole'], 'O peristaltismo empurra o bolo alimentar pelo esófago, estômago e intestinos.'],
+      ['Porque é que as paredes do intestino delgado têm pregas e vilosidades intestinais?', 'Para aumentar enormemente a área de superfície de absorção de nutrientes para o sangue', ['Para triturar os alimentos sólidos', 'Para produzir ácido clorídrico', 'Para armazenar água'], 'Mais superfície + paredes muito finas e vascularizadas = absorção super eficiente.'],
+      ['Qual a principal função do intestino grosso?', 'Absorver água e sais minerais e formar as fezes', ['Fazer a maior parte da digestão das proteínas', 'Produzir saliva', 'Absorver oxigénio'], 'A absorção da maioria dos nutrientes dá-se no intestino delgado; o grosso recupera a água.']
+    ],
+    // [2] Sistemas cardiovascular e linfático (1.º P)
+    2: [
+      ['Qual a diferença entre a circulação pulmonar (pequena) e a circulação sistémica (grande)?', 'Pulmonar leva sangue do coração aos pulmões para oxigenar; sistémica leva sangue oxigenado a todo o corpo', ['Pulmonar passa apenas pelas veias', 'Sistémica não passa pelo coração', 'Pulmonar transporta apenas linfa'], 'Lado direito do coração bombeia para os pulmões; lado esquerdo bombeia para o resto do corpo.'],
+      ['Qual é a função das plaquetas sanguíneas?', 'Ajudar na coagulação do sangue para estancar hemorragias', ['Transportar oxigénio', 'Combater vírus com anticorpos', 'Produzir bílis'], 'Glóbulos vermelhos = O₂; glóbulos brancos = defesa; plaquetas = coagulação.'],
+      ['Porque têm as veias válvulas no seu interior?', 'Para impedir que o sangue recue no caminho de volta ao coração', ['Para aumentar a pressão arterial', 'Para filtrar a urina', 'Para produzir glóbulos vermelhos'], 'O sangue nas veias circula a menor pressão; as válvulas garantem sentido único.'],
+      ['O que é a sístole e o que é a diástole no ciclo cardíaco?', 'Sístole é a contração (expulsão de sangue); diástole é o relaxamento (enchimento do coração)', ['Sístole é o relaxamento e diástole a contração', 'Ambos significam paragem cardíaca', 'Referem-se apenas aos pulmões'], 'O batimento cardíaco alterna contração (sístole) e relaxamento (diástole).'],
+      ['Qual uma função essencial do sistema linfático?', 'Drenar o excesso de líquido dos tecidos e participar na defesa imunitária (gânglios linfáticos)', ['Bombear sangue arterial', 'Realizar a digestão química', 'Produzir insulina'], 'A linfa devolve líquidos à corrente sanguínea e os gânglios filtram agentes patogénicos.']
+    ]
+  },
+  le2: {
+    // [0] Vocabulário das unidades (1.º P)
+    0: [
+      ['Como se diz «pequeno-almoço» em espanhol?', 'El desayuno', ['La cena', 'El almuerzo', 'La merienda'], 'Desayuno = pequeno-almoço; comida/almuerzo = almoço; cena = jantar.'],
+      ['O que significa «la asignatura» em português?', 'A disciplina (escolar)', ['A assinatura', 'A sala de aula', 'O caderno'], 'Cuidado com o falso amigo! «Asignatura» = disciplina; assinatura diz-se «firma».'],
+      ['Como se diz «fim de semana» em espanhol?', 'El fin de semana', ['El final de semana', 'La fin de semana', 'El cabo de semana'], 'Diz-se «el fin de semana» (masculino).'],
+      ['O que significa o falso amigo «embarazada» em espanhol?', 'Grávida', ['Envergonhada', 'Atrapalhada', 'Cansada'], 'Para dizer envergonhada usa-se «avergonzada».'],
+      ['Como se diz «estudar para o exame» em espanhol?', 'Estudiar para el examen', ['Estudar para el exame', 'Estudiar por la examen', 'Aprender para el exame'], '«Examen» é masculino (el examen) e o verbo é «estudiar».']
+    ],
+    // [1] Presente (regulares e irregulares) (1.º P)
+    1: [
+      ['Completa no presente: «Nosotros ___ (vivir) en Portugal.»', 'vivimos', ['vivemos', 'viven', 'vivís'], 'Verbos regulares em -ir na 1.ª pessoa do plural (nosotros) terminam em -imos.'],
+      ['Qual é o presente do verbo irregular «tener» para «yo» e «tú»?', 'tengo, tienes', ['teno, tenes', 'tengo, tenes', 'tiene, tienes'], '«Tener» tem «yo tengo» e ditongação e → ie em «tú tienes, él tiene».'],
+      ['Completa: «Mi amigo siempre ___ (jugar) al fútbol los sábados.»', 'juega', ['juga', 'jogo', 'juegas'], 'O verbo «jugar» muda u → ue no presente: juego, juegas, juega, jugamos, jugáis, juegan.'],
+      ['Qual a forma correta de «ir» no presente para «nosotros»?', 'vamos', ['imos', 'vemos', 'vais'], 'Presente de ir: voy, vas, va, vamos, vais, van.'],
+      ['Completa: «Yo ___ (hacer) los deberes por la tarde.»', 'hago', ['haco', 'haze', 'hace'], '«Hacer» é irregular na 1.ª pessoa do singular: yo hago (depois: haces, hace...).']
+    ],
+    // [2] Pretérito indefinido (1.º P)
+    2: [
+      ['Completa no pretérito indefinido: «Ayer yo ___ (comer) pasta.»', 'comí', ['comía', 'come', 'comé'], 'Verbos regulares em -er/-ir na 1.ª pessoa (yo) terminam em -í (comí, viví).'],
+      ['Qual é o pretérito indefinido de «tener» para «yo»?', 'tuve', ['tení', 'tuvé', 'tenía'], '«Tener» tem raiz irregular tuv- no indefinido (sem acento): tuve, tuviste, tuvo...'],
+      ['Completa: «El lunes pasado ellos ___ (ir) al museo.»', 'fueron', ['iban', 'iron', 'fui'], '«Ir» e «ser» têm a mesma conjugação no indefinido: fui, fuiste, fue, fuimos, fuisteis, fueron.'],
+      ['Completa: «Anoche tú ___ (estudiar) mucho.»', 'estudiaste', ['estudiastes', 'estudió', 'estudiabas'], 'Atenção: em espanhol a 2.ª pessoa (tú) do indefinido nunca leva «s» no fim (-aste / -iste).'],
+      ['Qual é o pretérito indefinido de «hacer» para «él/ella»?', 'hizo', ['hico', 'hació', 'hacía'], '«Hacer»: hice, hiciste, hizo (com z para manter o som), hicimos, hicisteis, hicieron.']
+    ]
+  }
+};
+for (const sid in EXTRA_QZ) {
+  for (const ti in EXTRA_QZ[sid]) {
+    if (QZ[sid] && QZ[sid][+ti]) QZ[sid][+ti].push(...EXTRA_QZ[sid][ti]);
+  }
+}
+
 /* === TREINO INFINITO DE FÍSICO-QUÍMICA (mesmo formato {q, s:[passos], a} do GEN de Matemática) === */
 const GEN_FQ = {
   0: () => {
