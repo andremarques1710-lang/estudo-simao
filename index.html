@@ -684,6 +684,17 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .mt-scope-bar button{flex:none;min-height:38px;padding:5px 14px;font-size:14px}
 .mt-scope-bar button[aria-pressed=true]{background:var(--hero);color:#fff}
 
+/* === 13. SINCRONIZAÇÃO NA CLOUD (FIREBASE) === */
+.cloud-card{padding:14px 16px;margin-bottom:14px;display:grid;gap:8px;border-left:8px solid var(--hero);background:color-mix(in srgb,var(--hero) 4%,var(--panel))}
+.cloud-card.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--lime) 18%,var(--panel))}
+.cloud-card.err{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--panel))}
+.cloud-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cloud-top b{font-size:16px;display:inline-flex;align-items:center;gap:7px}
+.cloud-dot{width:10px;height:10px;border-radius:50%;background:var(--soft);display:inline-block}
+.cloud-card.ok .cloud-dot{background:var(--ok)}
+.cloud-card.err .cloud-dot{background:var(--red)}
+.cloud-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
 .v2-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
@@ -892,7 +903,7 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 <section class="band" id="paisBar" hidden style="padding-bottom:0"><div class="wrap">
   <div class="panel pais-bar">
     <div><b>🔓 Área dos Pais desbloqueada</b> <span class="note" id="paisBarBadge" style="margin-left:8px"></span></div>
-    <button type="button" class="small red" id="btnLockPais">🔒 Bloquear</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="cloudSyncPais"></span><button type="button" class="small red" id="btnLockPais">🔒 Bloquear</button></div>
   </div>
 </div></section>
 
@@ -977,7 +988,8 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 </div>
 <section class="band hideable" id="progBackup" data-view="progresso" data-subview="progresso:rew"><div class="wrap" style="max-width:760px">
   <div class="panel bk">
-    <h2 style="font-size:22px">Cópia de segurança</h2>
+    <div id="cloudSyncBox"></div>
+    <h2 style="font-size:22px">Cópia de segurança manual</h2>
     <p class="note" id="bkInfo"></p>
     <p style="margin:0 0 10px;font-size:15px">O teu progresso fica guardado só neste telemóvel. Uma vez por semana, cria um código e envia-o ao teu pai (por exemplo, por WhatsApp). Se o progresso desaparecer, ou mudares de telemóvel, colas o código e fica tudo como estava.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:6px;align-items:center">
@@ -4135,6 +4147,78 @@ if ($('btnStudyFormulas')) $('btnStudyFormulas').onclick = () => openFormulas(se
 if ($('fmX')) $('fmX').onclick = () => { $('formulasModal').hidden = true; document.body.style.overflow = ''; };
 if ($('formulasModal')) $('formulasModal').onclick = e => { if (e.target === $('formulasModal')) { $('formulasModal').hidden = true; document.body.style.overflow = ''; } };
 
+/* === 13. PONTE DE SINCRONIZAÇÃO NA CLOUD (FIREBASE AUTH + FIRESTORE) === */
+let cloudSt = { status: 'signed_out', detail: 'Inicia sessão com Google para sincronizar entre o telemóvel do Simão e o dos pais.', user: null };
+
+const _origSaveCloud = save;
+save = function() {
+  _origSaveCloud();
+  if (window.__cloudSync && window.__cloudSync.push) window.__cloudSync.push();
+};
+
+function renderCloudSync() {
+  const box = $('cloudSyncBox'), paisMini = $('cloudSyncPais');
+  const st = cloudSt.status, u = cloudSt.user;
+  if (box) {
+    const cls = st === 'synced' ? ' ok' : st === 'error' ? ' err' : '';
+    const title = st === 'synced' ? `☁️ Sincronizado (${u && u.email ? esc(u.email) : 'Online'})`
+      : st === 'connecting' ? '☁️ A ligar à cloud...'
+      : st === 'error' ? '☁️ Erro de sincronização'
+      : st === 'offline' ? '☁️ Modo offline (guardado neste aparelho)'
+      : '☁️ Sincronização automática (Cloud)';
+    const btns = u
+      ? `<button type="button" class="small hl" data-cloud="push">Sincronizar agora</button><button type="button" class="small red" data-cloud="out">Terminar sessão</button>`
+      : `<button type="button" class="go" data-cloud="in" style="min-height:44px;font-size:15px">☁️ Entrar com Google (Sincronizar)</button>`;
+    box.innerHTML = `
+      <div class="panel cloud-card${cls}">
+        <div class="cloud-top"><b><i class="cloud-dot"></i>${title}</b></div>
+        <p class="note" style="margin:0">${esc(cloudSt.detail || '')}</p>
+        <div class="cloud-acts">${btns}</div>
+      </div>`;
+  }
+  if (paisMini) {
+    if (u) {
+      paisMini.innerHTML = `<span class="cd" style="background:var(--lime);color:#13214f">☁️ Cloud ativa</span>`;
+    } else {
+      paisMini.innerHTML = `<button type="button" class="small go" data-cloud="in">☁️ Ligar Cloud</button>`;
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-cloud]');
+  if (!b) return;
+  if (!window.__cloudSync) { showToast('Sincronização indisponível sem internet.'); return; }
+  if (b.dataset.cloud === 'in') window.__cloudSync.signIn();
+  else if (b.dataset.cloud === 'out') window.__cloudSync.signOut();
+  else if (b.dataset.cloud === 'push') { window.__cloudSync.pushNow(); showToast('A sincronizar com a cloud...'); }
+});
+
+window.__estudoApp = {
+  getState: () => S,
+  mergeRemote: (remote) => {
+    S = merge(remote, S);
+    ensureV2State();
+    _origSaveCloud();
+    renderAll();
+    return S;
+  },
+  applyRemote: (remote) => {
+    S = Object.assign(def(), remote);
+    ensureV2State();
+    _origSaveCloud();
+    renderAll();
+    showToast('☁️ Atualizado em tempo real!');
+  },
+  onCloudStatus: (info) => {
+    cloudSt = info;
+    if (info.status === 'synced') setSync('Sincronizado em tempo real na cloud.');
+    else if (info.status === 'offline') setSync('Offline — guardado neste aparelho.');
+    else setSync('Guardado neste aparelho (entra com Google para sincronizar).');
+    renderCloudSync();
+  }
+};
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
@@ -4146,6 +4230,7 @@ renderAll = function() {
   renderProvaFinal();
   renderFlashcards(false);
   renderRewardsStudent();
+  renderCloudSync();
   if (paisUnlocked) renderPaisConfig();
   syncPaisLock();
   syncZenBar();
@@ -4164,4 +4249,183 @@ showView((location.hash||'').slice(1)||'estudar',false);
 }
 </script>
 
+
+<script type="module">
+/* === Estudo do Simão v3.3 — Real-Time Firebase Auth + Firestore Sync === */
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  onSnapshot,
+  setDoc
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCt0p5EuI_g6Td9uKLNrBYUHclqSaZLDxs",
+  authDomain: "estudo-simao-f8d94.firebaseapp.com",
+  projectId: "estudo-simao-f8d94",
+  storageBucket: "estudo-simao-f8d94.firebasestorage.app",
+  messagingSenderId: "305730162399",
+  appId: "1:305730162399:web:e6f8dc8f2ae43c844c636a"
+};
+
+try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  let unsubSnap = null;
+  let userRef = null;
+  let synced = false;
+  let currentUser = null;
+  let pushTimer = null;
+  let lastSavedHash = '';
+
+  const bridge = () => window.__estudoApp || null;
+
+  function notifyUI(status, detail = '') {
+    const b = bridge();
+    if (b && b.onCloudStatus) b.onCloudStatus({ status, detail, user: currentUser });
+  }
+
+  function cleanJson(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  async function pushNow() {
+    const b = bridge();
+    if (!b || !userRef || !synced) return;
+    try {
+      const snap = cleanJson(b.getState());
+      const h = JSON.stringify(snap);
+      if (h === lastSavedHash) return;
+      lastSavedHash = h;
+      snap._updatedAt = Date.now();
+      await setDoc(userRef, snap);
+      notifyUI('synced', 'Guardado na cloud agora mesmo');
+    } catch (err) {
+      console.error('Firestore write error:', err);
+      const code = (err && err.code) || '';
+      if (code === 'permission-denied') {
+        notifyUI('error', 'Sem permissão no Firestore — confirma se publicaste as Regras.');
+      } else {
+        notifyUI('offline', 'Sem ligação — guardado neste aparelho; sincroniza quando voltar a net.');
+      }
+    }
+  }
+
+  function schedulePush() {
+    if (!userRef || !synced) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushNow, 400);
+  }
+
+  function attachListener(user) {
+    if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+    synced = false;
+    userRef = doc(db, 'familias', user.uid, 'progresso', 'simao');
+    notifyUI('connecting', 'A sincronizar...');
+
+    unsubSnap = onSnapshot(userRef, (snap) => {
+      const b = bridge();
+      if (!b) return;
+      const serverData = snap.exists() ? snap.data() : null;
+      if (!synced) {
+        synced = true;
+        if (serverData) {
+          const merged = b.mergeRemote(serverData);
+          lastSavedHash = JSON.stringify(cleanJson(merged));
+          // Se o local tinha dados mais novos, envia o resultado fundido para a cloud
+          const mergedCopy = cleanJson(merged);
+          mergedCopy._updatedAt = Date.now();
+          setDoc(userRef, mergedCopy).catch(() => {});
+        } else {
+          // Primeira vez: enviar o estado local atual para a cloud
+          pushNow();
+        }
+        notifyUI('synced', 'Sincronizado em tempo real');
+        return;
+      }
+      if (serverData && !snap.metadata.hasPendingWrites) {
+        const cleanServer = cleanJson(serverData);
+        delete cleanServer._updatedAt;
+        const incomingHash = JSON.stringify(cleanServer);
+        if (incomingHash !== lastSavedHash) {
+          lastSavedHash = incomingHash;
+          b.applyRemote(cleanServer);
+          notifyUI('synced', 'Atualizado a partir do outro dispositivo');
+        }
+      }
+    }, (err) => {
+      console.error('Firestore snapshot error:', err);
+      const code = (err && err.code) || '';
+      if (code === 'permission-denied') {
+        notifyUI('error', 'Permissão negada no Firestore — confirma as Regras em Firebase → Firestore → Regras.');
+      } else {
+        notifyUI('offline', 'Offline — os dados continuam guardados neste aparelho.');
+      }
+    });
+  }
+
+  // Tratar regresso de signInWithRedirect (telemóveis/PWA)
+  getRedirectResult(auth).catch((err) => {
+    if (err && err.code) console.warn('Redirect sign-in note:', err.code);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user || null;
+    if (user) {
+      attachListener(user);
+    } else {
+      if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+      userRef = null;
+      synced = false;
+      notifyUI('signed_out', 'Inicia sessão com Google para sincronizar entre telemóveis.');
+    }
+  });
+
+  window.__cloudSync = {
+    async signIn() {
+      notifyUI('connecting', 'A abrir login Google...');
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, provider);
+        } else if (code === 'auth/unauthorized-domain') {
+          notifyUI('error', 'Domínio não autorizado — adiciona andremarques1710-lang.github.io em Firebase → Authentication → Definições → Domínios autorizados.');
+        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          notifyUI('error', 'Não foi possível iniciar sessão (' + (code || 'erro') + ').');
+        } else {
+          notifyUI('signed_out', 'Início de sessão cancelado.');
+        }
+      }
+    },
+    async signOut() {
+      if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+      userRef = null; synced = false;
+      await signOut(auth);
+      notifyUI('signed_out', 'Sessão terminada.');
+    },
+    push: schedulePush,
+    pushNow,
+    getUser: () => currentUser
+  };
+} catch (err) {
+  console.warn('Cloud sync unavailable (offline):', err);
+}
+
+</script>
 </body></html>

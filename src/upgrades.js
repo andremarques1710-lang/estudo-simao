@@ -1627,6 +1627,78 @@ if ($('btnStudyFormulas')) $('btnStudyFormulas').onclick = () => openFormulas(se
 if ($('fmX')) $('fmX').onclick = () => { $('formulasModal').hidden = true; document.body.style.overflow = ''; };
 if ($('formulasModal')) $('formulasModal').onclick = e => { if (e.target === $('formulasModal')) { $('formulasModal').hidden = true; document.body.style.overflow = ''; } };
 
+/* === 13. PONTE DE SINCRONIZAÇÃO NA CLOUD (FIREBASE AUTH + FIRESTORE) === */
+let cloudSt = { status: 'signed_out', detail: 'Inicia sessão com Google para sincronizar entre o telemóvel do Simão e o dos pais.', user: null };
+
+const _origSaveCloud = save;
+save = function() {
+  _origSaveCloud();
+  if (window.__cloudSync && window.__cloudSync.push) window.__cloudSync.push();
+};
+
+function renderCloudSync() {
+  const box = $('cloudSyncBox'), paisMini = $('cloudSyncPais');
+  const st = cloudSt.status, u = cloudSt.user;
+  if (box) {
+    const cls = st === 'synced' ? ' ok' : st === 'error' ? ' err' : '';
+    const title = st === 'synced' ? `☁️ Sincronizado (${u && u.email ? esc(u.email) : 'Online'})`
+      : st === 'connecting' ? '☁️ A ligar à cloud...'
+      : st === 'error' ? '☁️ Erro de sincronização'
+      : st === 'offline' ? '☁️ Modo offline (guardado neste aparelho)'
+      : '☁️ Sincronização automática (Cloud)';
+    const btns = u
+      ? `<button type="button" class="small hl" data-cloud="push">Sincronizar agora</button><button type="button" class="small red" data-cloud="out">Terminar sessão</button>`
+      : `<button type="button" class="go" data-cloud="in" style="min-height:44px;font-size:15px">☁️ Entrar com Google (Sincronizar)</button>`;
+    box.innerHTML = `
+      <div class="panel cloud-card${cls}">
+        <div class="cloud-top"><b><i class="cloud-dot"></i>${title}</b></div>
+        <p class="note" style="margin:0">${esc(cloudSt.detail || '')}</p>
+        <div class="cloud-acts">${btns}</div>
+      </div>`;
+  }
+  if (paisMini) {
+    if (u) {
+      paisMini.innerHTML = `<span class="cd" style="background:var(--lime);color:#13214f">☁️ Cloud ativa</span>`;
+    } else {
+      paisMini.innerHTML = `<button type="button" class="small go" data-cloud="in">☁️ Ligar Cloud</button>`;
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-cloud]');
+  if (!b) return;
+  if (!window.__cloudSync) { showToast('Sincronização indisponível sem internet.'); return; }
+  if (b.dataset.cloud === 'in') window.__cloudSync.signIn();
+  else if (b.dataset.cloud === 'out') window.__cloudSync.signOut();
+  else if (b.dataset.cloud === 'push') { window.__cloudSync.pushNow(); showToast('A sincronizar com a cloud...'); }
+});
+
+window.__estudoApp = {
+  getState: () => S,
+  mergeRemote: (remote) => {
+    S = merge(remote, S);
+    ensureV2State();
+    _origSaveCloud();
+    renderAll();
+    return S;
+  },
+  applyRemote: (remote) => {
+    S = Object.assign(def(), remote);
+    ensureV2State();
+    _origSaveCloud();
+    renderAll();
+    showToast('☁️ Atualizado em tempo real!');
+  },
+  onCloudStatus: (info) => {
+    cloudSt = info;
+    if (info.status === 'synced') setSync('Sincronizado em tempo real na cloud.');
+    else if (info.status === 'offline') setSync('Offline — guardado neste aparelho.');
+    else setSync('Guardado neste aparelho (entra com Google para sincronizar).');
+    renderCloudSync();
+  }
+};
+
 /* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
@@ -1638,6 +1710,7 @@ renderAll = function() {
   renderProvaFinal();
   renderFlashcards(false);
   renderRewardsStudent();
+  renderCloudSync();
   if (paisUnlocked) renderPaisConfig();
   syncPaisLock();
   syncZenBar();

@@ -426,11 +426,25 @@ assert startup_marker in html, "Could not locate startup marker"
 injected_js = "\n" + extra_js + "\n" + up_js + "\n\n" + startup_marker
 html = html.replace(startup_marker, injected_js, 1)
 
+# 15b. Inject Cloud Sync card containers (in Progresso Backup and Pais top bar) + ES module script
+html = html.replace(
+    '<h2 style="font-size:22px">Cópia de segurança</h2>',
+    '<div id="cloudSyncBox"></div>\n    <h2 style="font-size:22px">Cópia de segurança manual</h2>',
+    1
+)
+html = html.replace(
+    '<button type="button" class="small red" id="btnLockPais">🔒 Bloquear</button>',
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="cloudSyncPais"></span><button type="button" class="small red" id="btnLockPais">🔒 Bloquear</button></div>',
+    1
+)
+cloud_js = (ROOT / "src" / "cloud-sync.js").read_text(encoding="utf-8")
+html = html.replace("</body>", f'\n<script type="module">\n{cloud_js}\n</script>\n</body>', 1)
+
 out_path = ROOT / "index.html"
 out_path.write_text(html, encoding="utf-8")
 print(f"Built {out_path} ({len(html):,} bytes)")
 
-# 16. Syntax check extracted JS with node --check
+# 16. Syntax check extracted main JS with node --check
 m = re.search(r"<script>([\s\S]*?)</script>", html)
 assert m, "No script tag found"
 tmp_js = ROOT / "scripts" / "_check.js"
@@ -439,5 +453,13 @@ res = subprocess.run(["node", "--check", str(tmp_js)], capture_output=True, text
 tmp_js.unlink(missing_ok=True)
 if res.returncode != 0:
     print("JS SYNTAX ERROR:\n", res.stderr, file=sys.stderr)
+    sys.exit(1)
+# Syntax check ES module cloud-sync.js too
+tmp_mjs = ROOT / "scripts" / "_check.mjs"
+tmp_mjs.write_text(cloud_js, encoding="utf-8")
+res2 = subprocess.run(["node", "--check", str(tmp_mjs)], capture_output=True, text=True)
+tmp_mjs.unlink(missing_ok=True)
+if res2.returncode != 0:
+    print("CLOUD MODULE SYNTAX ERROR:\n", res2.stderr, file=sys.stderr)
     sys.exit(1)
 print("JS syntax check: OK!")
