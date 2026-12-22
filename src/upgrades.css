@@ -1,39 +1,146 @@
-/* === Estudo do Simão v2 — Upgrades Stylesheet === */
+/* === Estudo do Simão v2.5 — Redesign "Zero Confusão" (Uma Coisa de Cada Vez) === */
 
-/* Clean up theme switching so light/dark always respects [data-theme] */
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 
-/* Top nav utility bar (Theme + Modo Foco + PWA Install) */
-.nav{flex-wrap:wrap;align-items:center}
+/* === 1. COMPACT TOP NAV === */
+.nav{flex-wrap:wrap;align-items:center;gap:6px;padding:8px max(4vw,14px)}
+.nav button{flex:0 1 142px;min-height:42px;font-size:15px}
 .nav-utils{display:flex;gap:6px;align-items:center;margin-left:auto}
-.nav-util{flex:none!important;min-width:42px;min-height:40px!important;padding:6px 10px!important;font-size:14px!important;border-radius:12px!important;gap:5px!important}
-.nav-util.focus-btn{background:var(--hl);color:var(--hlink);border-color:var(--edge)}
+.nav-util{flex:none!important;min-width:40px;min-height:40px!important;padding:6px 10px!important;font-size:14px!important;border-radius:12px!important;gap:5px!important}
 .nav-util.pwa-btn{background:var(--lime);color:#13214f;border-color:var(--edge)}
 @media(max-width:700px){
   .nav-utils{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:10px;z-index:35;background:var(--panel);padding:4px;border:2px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
   .nav-util span.u-lbl{display:none}
 }
 
-/* Collapsible "Antes de começar" to reduce vertical clutter */
+/* === 2. COMPACT HERO STRIP (calm, half height, zero clutter) === */
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 18px)!important;padding-bottom:18px!important}
+.herogrid{grid-template-columns:minmax(0,1fr) auto!important;gap:14px 20px!important;align-items:center!important}
+.hero .hi{margin:0 0 2px!important;font-size:15px!important}
+.hero h1{font-size:clamp(22px,3.2vw,30px)!important;max-width:none!important;line-height:1.15!important}
+.hero .lead2{display:none!important}
+.player{padding:12px 14px!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:12px 16px!important;max-width:560px}
+.player .lvl{margin:0!important;gap:10px!important}
+.player .lvl svg{width:44px!important;height:44px!important}
+.player .lvl b{font-size:16px!important}
+.player .lvl span{font-size:12px!important}
+.player .xpbar{display:none!important}
+.player .xpnote{display:none!important}
+.pstats{margin:0!important;gap:8px!important;display:flex!important;flex-wrap:nowrap!important}
+.pstats>div{padding:6px 10px!important;min-width:76px;display:flex;align-items:center;gap:6px;text-align:left!important}
+.pstats>div svg{width:22px!important;height:22px!important;flex:none;margin:0!important}
+.pstats>div b{font-size:16px!important;line-height:1!important}
+.pstats>div span{font-size:11px!important;line-height:1.15!important;display:block}
+.pstats svg circle:first-child{stroke:var(--line)}
+@media(max-width:860px){
+  .herogrid{grid-template-columns:1fr!important}
+  .player{max-width:none;justify-content:space-between}
+}
+@media(max-width:540px){
+  .hero h1{display:block!important;font-size:20px!important}
+  .pstats{width:100%;display:grid!important;grid-template-columns:repeat(3,1fr)!important}
+  .pstats>div{flex-direction:column;text-align:center!important;gap:2px;padding:6px 4px!important}
+}
+
+/* === 3. CLEAN SUB-TABS (1 view per screen, zero endless scrolling) === */
+.subtabs-wrap{padding:14px max(5vw,16px) 0}
+.subtabs{max-width:1180px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.subtabs button{flex:none;min-height:42px;padding:8px 16px;font-size:15px;border-radius:14px;background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.subtabs button[aria-selected=true]{background:var(--hero);color:#fff;box-shadow:3px 3px 0 var(--edge)}
+.subtabs .st-badge{font-size:12px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--hl);color:var(--hlink)}
+.subtabs button[aria-selected=true] .st-badge{background:var(--lime);color:#13214f}
+
+/* === 4. ESTUDAR — CALM HOME SCREEN vs FOCUSED STUDY VIEW === */
+.estudar-wrap{max-width:880px;margin:0 auto}
+.home-welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;background:color-mix(in srgb,var(--hl) 32%,var(--panel));border:2px solid var(--edge);border-radius:16px}
+.home-welcome p{margin:0;font-size:15px;line-height:1.45}
+.home-welcome b{color:var(--ink)}
+
+/* Home quick-picker card */
+.quick-pick{margin-top:16px;display:grid;gap:12px}
+.quick-pick h3{margin:0;font-size:18px;font-weight:800}
+.quick-pick-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
+@media(max-width:680px){.quick-pick-row{grid-template-columns:1fr}}
+.quick-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.quick-links button{flex:none}
+
+/* Mission card cleaner hierarchy */
+.mission{margin-bottom:0!important;padding:20px!important}
+.msteps li{padding:14px!important}
+.msteps li b{font-size:17px}
+.msteps button{min-height:46px!important;padding:8px 18px!important;font-size:16px!important;white-space:nowrap}
+@media(max-width:560px){
+  .msteps li{grid-template-columns:36px minmax(0,1fr)!important}
+  .msteps li button{grid-column:1/-1;width:100%;margin-top:6px}
+}
+
+/* === STUDY MODE LAYOUT (replaces the cluttered 2-column wall!) === */
+body.estudar-home .focus{display:none!important}
+body.estudar-study #estudarHome{display:none!important}
+body.estudar-study .hero{display:none!important}
+body.estudar-study .band{padding-top:16px!important}
+
+/* Single centered column in Study Mode */
+.study-topbar{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.study-topbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.study-topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.focus{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"top" "ring" "lesson" "tools"!important;grid-template-rows:auto auto auto auto!important;gap:14px!important;margin-top:0!important;max-width:880px;margin-left:auto!important;margin-right:auto!important}
+
+/* Transform giant 340px ringbox into a sleek compact horizontal Pomodoro strip! */
+.ringbox{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;justify-items:stretch!important;gap:12px 16px!important;padding:14px 18px!important}
+.ring{width:88px!important;height:88px!important;flex:none}
+.ring .time{font-size:21px!important;letter-spacing:-.02em!important}
+.ring .what{display:none!important}
+.ringbox .prep.row{margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.ringbox .prep.row label.f{font-size:12px;gap:3px}
+.ringbox .prep.row select{min-height:38px;padding:6px 8px;font-size:14px}
+.ringbox .chips.prep{grid-column:2;margin:0!important;gap:6px;align-items:center}
+.ringbox .chips.prep button{min-height:32px;padding:4px 10px;font-size:13px}
+.ringbox>.row:not(.prep){grid-column:3;grid-row:1 / span 2;display:flex;flex-direction:column;gap:6px;min-width:136px}
+.ringbox>.row:not(.prep) button{min-height:42px!important;font-size:15px!important;padding:6px 14px!important;width:100%}
+.ringbox .msg{grid-column:1 / -1;margin:0!important;font-size:14px;text-align:left!important;min-height:0!important}
+.ringbox .msg:empty{display:none}
+@media(max-width:740px){
+  .ringbox{grid-template-columns:76px minmax(0,1fr)!important;gap:10px 12px!important}
+  .ring{width:76px!important;height:76px!important}
+  .ring .time{font-size:18px!important}
+  .ringbox .prep.row{grid-template-columns:1fr}
+  .ringbox .chips.prep{grid-column:1 / -1}
+  .ringbox>.row:not(.prep){grid-column:1 / -1;grid-row:auto;flex-direction:row}
+}
+
+/* Tuck Checklist + Distrações + Dúvidas into a clean collapsible Support Drawer */
+.study-tools{grid-area:tools;display:grid;gap:12px}
+.tools-acc{border:2px solid var(--edge);box-shadow:4px 4px 0 var(--edge);border-radius:18px;background:var(--panel);padding:14px 18px}
+.tools-acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.tools-acc>summary::-webkit-details-marker{display:none}
+.tools-acc>summary::after{content:'▾';font-size:18px;transition:transform .2s}
+.tools-acc[open]>summary::after{transform:rotate(180deg)}
+.tools-acc[open]>summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}
+.tools-grid .panel{box-shadow:none!important;border-width:1.5px!important;border-color:var(--line)!important;padding:14px!important}
+
+/* Collapsible "Antes de começar" */
 .prep-acc{border:0;margin:0}
-.prep-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:19px;padding:2px 0}
+.prep-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:17px;padding:2px 0}
 .prep-acc summary::-webkit-details-marker{display:none}
-.prep-acc summary .prep-pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--grid2);color:var(--ink);border:1.5px solid var(--edge)}
+.prep-acc summary .prep-pill{font-size:12px;font-weight:800;padding:2px 9px;border-radius:20px;background:var(--grid2);color:var(--ink);border:1.5px solid var(--edge)}
 .prep-acc summary .prep-pill.ready{background:var(--lime);color:#13214f}
 .prep-acc[open] summary{margin-bottom:10px}
-.prep-acc summary::after{content:'▾';font-size:16px;margin-left:4px;transition:transform .2s}
+.prep-acc summary::after{content:'▾';font-size:15px;margin-left:4px;transition:transform .2s}
 .prep-acc[open] summary::after{transform:rotate(180deg)}
 
-/* === MODO FOCO (Distraction-Free Study Mode) === */
+/* === MODO FOCO ECRÃ INTEIRO === */
 .zen-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--panel);border-bottom:3px solid var(--edge);box-shadow:0 4px 0 rgba(19,33,79,.12)}
 body.zen-focus .zen-bar{display:flex}
-body.zen-focus .nav,body.zen-focus .hero,body.zen-focus .mission,body.zen-focus .side,body.zen-focus .ask,body.zen-focus .ringbox{display:none!important}
-body.zen-focus .focus{display:block!important;max-width:860px;margin:0 auto!important}
+body.zen-focus .nav,body.zen-focus .hero,body.zen-focus #estudarHome,body.zen-focus .study-topbar,body.zen-focus .ringbox,body.zen-focus .study-tools{display:none!important}
+body.zen-focus .focus{display:grid!important;max-width:860px;margin:0 auto!important}
 body.zen-focus .lesson{width:100%;padding:clamp(18px,3vw,30px)}
-body.zen-focus .band{padding-top:18px}
+body.zen-focus .band{padding-top:16px!important}
 .zen-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.zen-clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--hero);color:#fff;padding:4px 14px;border-radius:12px;border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge)}
+.zen-clock{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--hero);color:#fff;padding:4px 14px;border-radius:12px;border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge)}
 .zen-clock.brk{background:var(--ok)}
 .zen-meta{display:grid;gap:1px}
 .zen-meta b{font-size:15px;line-height:1.2}
@@ -41,10 +148,7 @@ body.zen-focus .band{padding-top:18px}
 .zen-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .zen-acts button{flex:none;min-height:38px;padding:6px 12px;font-size:14px}
 .zen-park{display:flex;gap:6px;align-items:center}
-.zen-park input{min-height:38px;padding:5px 10px;font-size:14px;width:210px;max-width:46vw;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
-
-/* Fix contrast of 0-min goal ring in hero stats box */
-.pstats svg circle:first-child{stroke:var(--line)}
+.zen-park input{min-height:38px;padding:5px 10px;font-size:14px;width:200px;max-width:46vw;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
 
 /* === INTERACTIVE LESSON LABS === */
 .lab-box{margin:0 0 18px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--hero) 6%,var(--panel));border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
@@ -119,6 +223,17 @@ body.zen-focus .band{padding-top:18px}
 .sim-diag{display:grid;gap:8px;width:100%;text-align:left;margin-top:8px}
 .sim-diag-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--grid2);font-size:14px}
 
+/* === ACCORDION SUBJECT CARDS IN PROGRESSO (no 76-checkbox wall!) === */
+details.subj{padding:16px!important}
+details.subj>summary{list-style:none;cursor:pointer;display:grid;gap:8px}
+details.subj>summary::-webkit-details-marker{display:none}
+details.subj>summary .subj-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.subj>summary h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+details.subj>summary .subj-cnt{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}
+details.subj>summary .subj-chev{font-size:15px;color:var(--soft);transition:transform .2s;margin-left:4px}
+details.subj[open]>summary .subj-chev{transform:rotate(180deg)}
+details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--line)}
+
 /* === PARENT PIN GATE === */
 .pin-gate{max-width:440px;margin:28px auto;text-align:center;display:grid;gap:14px;justify-items:center}
 .pin-dots{display:flex;gap:12px;justify-content:center;margin:4px 0}
@@ -128,7 +243,7 @@ body.zen-focus .band{padding-top:18px}
 .pin-pad{display:grid;grid-template-columns:repeat(3,minmax(86px,1fr));gap:10px;justify-content:center;width:100%;max-width:300px}
 .pin-pad button{min-height:54px;font-size:22px;font-weight:800;border-radius:14px;padding:6px}
 .pin-pad button.small{font-size:14px;font-weight:700}
-.pais-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;background:color-mix(in srgb,var(--lime) 25%,var(--panel))}
+.pais-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:4px;background:color-mix(in srgb,var(--lime) 25%,var(--panel))}
 .pais-bar b{font-size:16px}
 
 /* === REWARDS STORE & PARENT SETTINGS === */
@@ -138,7 +253,7 @@ body.zen-focus .band{padding-top:18px}
 .rew-card h3{margin:0;font-size:18px}
 .rew-cost{font-size:15px;font-weight:800;color:var(--hero)}
 .rew-reqs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.rew-reqs li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--grid2);font-size:15px}
+.rew-reqs li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--grid2);font-size:15px}
 .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .wa-btn{background:#25d366!important;color:#0b2e13!important;border-color:var(--edge)!important}
 

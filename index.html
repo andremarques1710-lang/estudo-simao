@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Estudo do Simão — 9.º Ano</title><meta name="description" content="App de estudo gamificada para o 9.º ano: lições interativas, Pomodoro com Modo Foco, flashcards SM-2, simulador de testes, GIAE e área dos pais."><meta name="theme-color" content="#2f45ff"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Estudo do Simão — 9.º Ano</title><meta name="description" content="App de estudo gamificada para o 9.º ano: missão diária clara, lições interativas, Pomodoro, flashcards SM-2, simulador de testes, GIAE e área dos pais."><meta name="theme-color" content="#2f45ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudo Simão"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Estudo do Simão</title>
 <meta name="claude:search" content="Uma app de estudo para um aluno do 9.º ano em Portugal: separadores Estudar, Testes, Progresso e Pais; missão do dia; cópia de segurança do progresso; lições com esquemas, exemplos resolvidos e exercícios, mini-testes de escolha múltipla corrigidos na hora, temporizador de foco tipo pomodoro, cartões de pergunta e resposta, lista de matérias para marcar como dominadas, o que está a ser dado nas aulas (a partir dos sumários colados do GIAE), próximos testes com contagem decrescente e a matéria de cada um, plano semanal com avisos de revisão, resumo semanal para os pais e caderno de dúvidas. Tem aspeto de jogo, com nível, pontos, medalhas e confettis, sobre papel quadriculado azul. Também conhecida como planner de estudo, study timer ou flashcards.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -321,42 +321,149 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .park li button{min-height:36px}
 .pltest{font-size:12px;font-weight:700;background:var(--hl);color:var(--hlink);border-radius:6px;padding:2px 6px;line-height:1.3}
 
-/* === Estudo do Simão v2 — Upgrades Stylesheet === */
+/* === Estudo do Simão v2.5 — Redesign "Zero Confusão" (Uma Coisa de Cada Vez) === */
 
-/* Clean up theme switching so light/dark always respects [data-theme] */
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 
-/* Top nav utility bar (Theme + Modo Foco + PWA Install) */
-.nav{flex-wrap:wrap;align-items:center}
+/* === 1. COMPACT TOP NAV === */
+.nav{flex-wrap:wrap;align-items:center;gap:6px;padding:8px max(4vw,14px)}
+.nav button{flex:0 1 142px;min-height:42px;font-size:15px}
 .nav-utils{display:flex;gap:6px;align-items:center;margin-left:auto}
-.nav-util{flex:none!important;min-width:42px;min-height:40px!important;padding:6px 10px!important;font-size:14px!important;border-radius:12px!important;gap:5px!important}
-.nav-util.focus-btn{background:var(--hl);color:var(--hlink);border-color:var(--edge)}
+.nav-util{flex:none!important;min-width:40px;min-height:40px!important;padding:6px 10px!important;font-size:14px!important;border-radius:12px!important;gap:5px!important}
 .nav-util.pwa-btn{background:var(--lime);color:#13214f;border-color:var(--edge)}
 @media(max-width:700px){
   .nav-utils{position:fixed;top:max(8px,env(safe-area-inset-top,0px));right:10px;z-index:35;background:var(--panel);padding:4px;border:2px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
   .nav-util span.u-lbl{display:none}
 }
 
-/* Collapsible "Antes de começar" to reduce vertical clutter */
+/* === 2. COMPACT HERO STRIP (calm, half height, zero clutter) === */
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 18px)!important;padding-bottom:18px!important}
+.herogrid{grid-template-columns:minmax(0,1fr) auto!important;gap:14px 20px!important;align-items:center!important}
+.hero .hi{margin:0 0 2px!important;font-size:15px!important}
+.hero h1{font-size:clamp(22px,3.2vw,30px)!important;max-width:none!important;line-height:1.15!important}
+.hero .lead2{display:none!important}
+.player{padding:12px 14px!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:12px 16px!important;max-width:560px}
+.player .lvl{margin:0!important;gap:10px!important}
+.player .lvl svg{width:44px!important;height:44px!important}
+.player .lvl b{font-size:16px!important}
+.player .lvl span{font-size:12px!important}
+.player .xpbar{display:none!important}
+.player .xpnote{display:none!important}
+.pstats{margin:0!important;gap:8px!important;display:flex!important;flex-wrap:nowrap!important}
+.pstats>div{padding:6px 10px!important;min-width:76px;display:flex;align-items:center;gap:6px;text-align:left!important}
+.pstats>div svg{width:22px!important;height:22px!important;flex:none;margin:0!important}
+.pstats>div b{font-size:16px!important;line-height:1!important}
+.pstats>div span{font-size:11px!important;line-height:1.15!important;display:block}
+.pstats svg circle:first-child{stroke:var(--line)}
+@media(max-width:860px){
+  .herogrid{grid-template-columns:1fr!important}
+  .player{max-width:none;justify-content:space-between}
+}
+@media(max-width:540px){
+  .hero h1{display:block!important;font-size:20px!important}
+  .pstats{width:100%;display:grid!important;grid-template-columns:repeat(3,1fr)!important}
+  .pstats>div{flex-direction:column;text-align:center!important;gap:2px;padding:6px 4px!important}
+}
+
+/* === 3. CLEAN SUB-TABS (1 view per screen, zero endless scrolling) === */
+.subtabs-wrap{padding:14px max(5vw,16px) 0}
+.subtabs{max-width:1180px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.subtabs button{flex:none;min-height:42px;padding:8px 16px;font-size:15px;border-radius:14px;background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.subtabs button[aria-selected=true]{background:var(--hero);color:#fff;box-shadow:3px 3px 0 var(--edge)}
+.subtabs .st-badge{font-size:12px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--hl);color:var(--hlink)}
+.subtabs button[aria-selected=true] .st-badge{background:var(--lime);color:#13214f}
+
+/* === 4. ESTUDAR — CALM HOME SCREEN vs FOCUSED STUDY VIEW === */
+.estudar-wrap{max-width:880px;margin:0 auto}
+.home-welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;background:color-mix(in srgb,var(--hl) 32%,var(--panel));border:2px solid var(--edge);border-radius:16px}
+.home-welcome p{margin:0;font-size:15px;line-height:1.45}
+.home-welcome b{color:var(--ink)}
+
+/* Home quick-picker card */
+.quick-pick{margin-top:16px;display:grid;gap:12px}
+.quick-pick h3{margin:0;font-size:18px;font-weight:800}
+.quick-pick-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:end}
+@media(max-width:680px){.quick-pick-row{grid-template-columns:1fr}}
+.quick-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.quick-links button{flex:none}
+
+/* Mission card cleaner hierarchy */
+.mission{margin-bottom:0!important;padding:20px!important}
+.msteps li{padding:14px!important}
+.msteps li b{font-size:17px}
+.msteps button{min-height:46px!important;padding:8px 18px!important;font-size:16px!important;white-space:nowrap}
+@media(max-width:560px){
+  .msteps li{grid-template-columns:36px minmax(0,1fr)!important}
+  .msteps li button{grid-column:1/-1;width:100%;margin-top:6px}
+}
+
+/* === STUDY MODE LAYOUT (replaces the cluttered 2-column wall!) === */
+body.estudar-home .focus{display:none!important}
+body.estudar-study #estudarHome{display:none!important}
+body.estudar-study .hero{display:none!important}
+body.estudar-study .band{padding-top:16px!important}
+
+/* Single centered column in Study Mode */
+.study-topbar{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.study-topbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.study-topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.focus{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"top" "ring" "lesson" "tools"!important;grid-template-rows:auto auto auto auto!important;gap:14px!important;margin-top:0!important;max-width:880px;margin-left:auto!important;margin-right:auto!important}
+
+/* Transform giant 340px ringbox into a sleek compact horizontal Pomodoro strip! */
+.ringbox{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;justify-items:stretch!important;gap:12px 16px!important;padding:14px 18px!important}
+.ring{width:88px!important;height:88px!important;flex:none}
+.ring .time{font-size:21px!important;letter-spacing:-.02em!important}
+.ring .what{display:none!important}
+.ringbox .prep.row{margin:0!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.ringbox .prep.row label.f{font-size:12px;gap:3px}
+.ringbox .prep.row select{min-height:38px;padding:6px 8px;font-size:14px}
+.ringbox .chips.prep{grid-column:2;margin:0!important;gap:6px;align-items:center}
+.ringbox .chips.prep button{min-height:32px;padding:4px 10px;font-size:13px}
+.ringbox>.row:not(.prep){grid-column:3;grid-row:1 / span 2;display:flex;flex-direction:column;gap:6px;min-width:136px}
+.ringbox>.row:not(.prep) button{min-height:42px!important;font-size:15px!important;padding:6px 14px!important;width:100%}
+.ringbox .msg{grid-column:1 / -1;margin:0!important;font-size:14px;text-align:left!important;min-height:0!important}
+.ringbox .msg:empty{display:none}
+@media(max-width:740px){
+  .ringbox{grid-template-columns:76px minmax(0,1fr)!important;gap:10px 12px!important}
+  .ring{width:76px!important;height:76px!important}
+  .ring .time{font-size:18px!important}
+  .ringbox .prep.row{grid-template-columns:1fr}
+  .ringbox .chips.prep{grid-column:1 / -1}
+  .ringbox>.row:not(.prep){grid-column:1 / -1;grid-row:auto;flex-direction:row}
+}
+
+/* Tuck Checklist + Distrações + Dúvidas into a clean collapsible Support Drawer */
+.study-tools{grid-area:tools;display:grid;gap:12px}
+.tools-acc{border:2px solid var(--edge);box-shadow:4px 4px 0 var(--edge);border-radius:18px;background:var(--panel);padding:14px 18px}
+.tools-acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.tools-acc>summary::-webkit-details-marker{display:none}
+.tools-acc>summary::after{content:'▾';font-size:18px;transition:transform .2s}
+.tools-acc[open]>summary::after{transform:rotate(180deg)}
+.tools-acc[open]>summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}
+.tools-grid .panel{box-shadow:none!important;border-width:1.5px!important;border-color:var(--line)!important;padding:14px!important}
+
+/* Collapsible "Antes de começar" */
 .prep-acc{border:0;margin:0}
-.prep-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:19px;padding:2px 0}
+.prep-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:17px;padding:2px 0}
 .prep-acc summary::-webkit-details-marker{display:none}
-.prep-acc summary .prep-pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:20px;background:var(--grid2);color:var(--ink);border:1.5px solid var(--edge)}
+.prep-acc summary .prep-pill{font-size:12px;font-weight:800;padding:2px 9px;border-radius:20px;background:var(--grid2);color:var(--ink);border:1.5px solid var(--edge)}
 .prep-acc summary .prep-pill.ready{background:var(--lime);color:#13214f}
 .prep-acc[open] summary{margin-bottom:10px}
-.prep-acc summary::after{content:'▾';font-size:16px;margin-left:4px;transition:transform .2s}
+.prep-acc summary::after{content:'▾';font-size:15px;margin-left:4px;transition:transform .2s}
 .prep-acc[open] summary::after{transform:rotate(180deg)}
 
-/* === MODO FOCO (Distraction-Free Study Mode) === */
+/* === MODO FOCO ECRÃ INTEIRO === */
 .zen-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--panel);border-bottom:3px solid var(--edge);box-shadow:0 4px 0 rgba(19,33,79,.12)}
 body.zen-focus .zen-bar{display:flex}
-body.zen-focus .nav,body.zen-focus .hero,body.zen-focus .mission,body.zen-focus .side,body.zen-focus .ask,body.zen-focus .ringbox{display:none!important}
-body.zen-focus .focus{display:block!important;max-width:860px;margin:0 auto!important}
+body.zen-focus .nav,body.zen-focus .hero,body.zen-focus #estudarHome,body.zen-focus .study-topbar,body.zen-focus .ringbox,body.zen-focus .study-tools{display:none!important}
+body.zen-focus .focus{display:grid!important;max-width:860px;margin:0 auto!important}
 body.zen-focus .lesson{width:100%;padding:clamp(18px,3vw,30px)}
-body.zen-focus .band{padding-top:18px}
+body.zen-focus .band{padding-top:16px!important}
 .zen-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.zen-clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--hero);color:#fff;padding:4px 14px;border-radius:12px;border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge)}
+.zen-clock{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--hero);color:#fff;padding:4px 14px;border-radius:12px;border:2px solid var(--edge);box-shadow:2px 2px 0 var(--edge)}
 .zen-clock.brk{background:var(--ok)}
 .zen-meta{display:grid;gap:1px}
 .zen-meta b{font-size:15px;line-height:1.2}
@@ -364,10 +471,7 @@ body.zen-focus .band{padding-top:18px}
 .zen-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .zen-acts button{flex:none;min-height:38px;padding:6px 12px;font-size:14px}
 .zen-park{display:flex;gap:6px;align-items:center}
-.zen-park input{min-height:38px;padding:5px 10px;font-size:14px;width:210px;max-width:46vw;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
-
-/* Fix contrast of 0-min goal ring in hero stats box */
-.pstats svg circle:first-child{stroke:var(--line)}
+.zen-park input{min-height:38px;padding:5px 10px;font-size:14px;width:200px;max-width:46vw;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
 
 /* === INTERACTIVE LESSON LABS === */
 .lab-box{margin:0 0 18px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--hero) 6%,var(--panel));border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
@@ -442,6 +546,17 @@ body.zen-focus .band{padding-top:18px}
 .sim-diag{display:grid;gap:8px;width:100%;text-align:left;margin-top:8px}
 .sim-diag-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--grid2);font-size:14px}
 
+/* === ACCORDION SUBJECT CARDS IN PROGRESSO (no 76-checkbox wall!) === */
+details.subj{padding:16px!important}
+details.subj>summary{list-style:none;cursor:pointer;display:grid;gap:8px}
+details.subj>summary::-webkit-details-marker{display:none}
+details.subj>summary .subj-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.subj>summary h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+details.subj>summary .subj-cnt{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}
+details.subj>summary .subj-chev{font-size:15px;color:var(--soft);transition:transform .2s;margin-left:4px}
+details.subj[open]>summary .subj-chev{transform:rotate(180deg)}
+details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--line)}
+
 /* === PARENT PIN GATE === */
 .pin-gate{max-width:440px;margin:28px auto;text-align:center;display:grid;gap:14px;justify-items:center}
 .pin-dots{display:flex;gap:12px;justify-content:center;margin:4px 0}
@@ -451,7 +566,7 @@ body.zen-focus .band{padding-top:18px}
 .pin-pad{display:grid;grid-template-columns:repeat(3,minmax(86px,1fr));gap:10px;justify-content:center;width:100%;max-width:300px}
 .pin-pad button{min-height:54px;font-size:22px;font-weight:800;border-radius:14px;padding:6px}
 .pin-pad button.small{font-size:14px;font-weight:700}
-.pais-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;background:color-mix(in srgb,var(--lime) 25%,var(--panel))}
+.pais-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:4px;background:color-mix(in srgb,var(--lime) 25%,var(--panel))}
 .pais-bar b{font-size:16px}
 
 /* === REWARDS STORE & PARENT SETTINGS === */
@@ -461,7 +576,7 @@ body.zen-focus .band{padding-top:18px}
 .rew-card h3{margin:0;font-size:18px}
 .rew-cost{font-size:15px;font-weight:800;color:var(--hero)}
 .rew-reqs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.rew-reqs li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--grid2);font-size:15px}
+.rew-reqs li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--grid2);font-size:15px}
 .cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .wa-btn{background:#25d366!important;color:#0b2e13!important;border-color:var(--edge)!important}
 
@@ -483,7 +598,6 @@ body.zen-focus .band{padding-top:18px}
   <button type="button" data-v="progresso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Progresso</button>
   <button type="button" data-v="pais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 2 4 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pais</button>
   <div class="nav-utils">
-    <button type="button" class="nav-util focus-btn" id="btnZen" title="Entrar em Modo Foco sem distrações">🎯 <span class="u-lbl">Modo Foco</span></button>
     <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
     <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
   </div>
@@ -525,10 +639,37 @@ body.zen-focus .band{padding-top:18px}
   </div>
 </div></section>
 
-<section class="band" data-view="estudar"><div class="wrap">
-  <div class="panel mission hideable" id="mission"></div>
+<section class="band" data-view="estudar"><div class="wrap estudar-wrap">
+  <div id="estudarHome">
+    <div class="home-welcome" id="homeWelcome">
+      <p><b>Como funciona:</b> 1. Carrega em <b>Começar</b> na Missão de hoje · 2. Segue <b>Ler → Lembrar → Testar</b> · 3. Ganha pontos para trocar por recompensas!</p>
+      <button type="button" class="small" id="btnHideWelcome">Entendi ✓</button>
+    </div>
+    <div class="panel mission hideable" id="mission"></div>
+    <div class="panel quick-pick">
+      <h3>Queres estudar outra matéria?</h3>
+      <div class="quick-pick-row">
+        <label class="f">Disciplina<select id="homeSub"></select></label>
+        <label class="f">Tema<select id="homeTopic"></select></label>
+        <button type="button" class="go" id="btnOpenLesson" style="min-height:46px;font-size:16px">Abrir lição →</button>
+      </div>
+      <div class="quick-links">
+        <button type="button" class="small" id="btnQuickFc">🃏 Rever Flashcards</button>
+        <button type="button" class="small" id="btnQuickCal">📅 Ver próximos testes</button>
+        <button type="button" class="small" id="btnQuickDuv">❓ Caderno de dúvidas</button>
+      </div>
+    </div>
+  </div>
 
   <div class="focus">
+    <div class="study-topbar" style="grid-column:1/-1">
+      <div class="study-topbar-left">
+        <button type="button" class="small" id="btnBackHome">← Voltar ao início</button>
+      </div>
+      <div class="study-topbar-right">
+        <button type="button" class="small hl" id="btnZen">🎯 Ecrã inteiro (Foco)</button>
+      </div>
+    </div>
     <div class="panel ringbox">
       <div class="ring">
         <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -558,6 +699,10 @@ body.zen-focus .band{padding-top:18px}
       <div id="lBody"></div>
     </div>
 
+    <div class="study-tools">
+      <details class="tools-acc" id="toolsAcc">
+        <summary><span>🧰 Ferramentas de apoio <span class="note" style="font-weight:500">(Checklist · Distrações · Tirar dúvidas)</span></span></summary>
+        <div class="tools-grid">
     <div class="panel side">
       <details class="prep prep-acc">
         <summary><span>Antes de começar</span><span class="prep-pill" id="prepPill">0/4 prontos</span></summary>
@@ -580,10 +725,20 @@ body.zen-focus .band{padding-top:18px}
       <ul class="duv" id="duvList"></ul>
       <div class="row" id="duvBtns" style="margin-top:8px"><button type="button" class="small" id="duvCopy" style="flex:none">Copiar dúvidas para enviar</button><span class="note" id="duvMsg" role="status"></span></div>
     </div>
+        </div>
+      </details>
+    </div>
   </div>
 </div></section>
 
-<section class="band hideable" id="minitestes" data-view="testes"><div class="wrap">
+<div class="subtabs-wrap" id="subtabsTestes" data-view="testes" hidden>
+  <div class="subtabs" role="tablist" aria-label="Secções de Testes">
+    <button type="button" role="tab" data-st="testes:mt" aria-selected="true">📝 Mini-testes</button>
+    <button type="button" role="tab" data-st="testes:fc" aria-selected="false">🃏 Flashcards <span class="st-badge" id="fcTabBadge">112</span></button>
+    <button type="button" role="tab" data-st="testes:cal" aria-selected="false">📅 Calendário & Simulador</button>
+  </div>
+</div>
+<section class="band hideable" id="minitestes" data-view="testes" data-subview="testes:mt"><div class="wrap">
   <h2>Mini-testes</h2>
   <p class="lead">Perguntas corrigidas na hora, com explicação. As que falhas voltam mais vezes até as acertares. Cada resposta certa dá 2 pontos; tudo certo dá mais 5 (até 80 pontos por dia).</p>
   <div class="row mttop" id="mtTop"></div>
@@ -606,7 +761,7 @@ body.zen-focus .band{padding-top:18px}
 <section class="band" id="paisGate" hidden><div class="wrap">
   <div class="panel pin-gate">
     <h2 style="margin:0">Área dos Pais protegida</h2>
-    <p class="note" style="margin:0">Introduz o PIN de 4 algarismos para editar sumários do GIAE, notas, plano semanal e aprovar recompensas.</p>
+    <p class="note" style="margin:0">Introduz o PIN de 4 algarismos para ver o resumo, atualizar sumários do GIAE e aprovar recompensas.</p>
     <p class="note" id="pinHint" style="margin:0;background:var(--hl);color:var(--hlink);padding:4px 12px;border-radius:10px;font-weight:700">PIN inicial: 1234 (podes mudá-lo nas Definições lá dentro)</p>
     <div class="pin-dots" id="pinDots"></div>
     <p class="note" id="pinMsg" role="status" style="margin:0;color:var(--red);min-height:20px"></p>
@@ -622,11 +777,19 @@ body.zen-focus .band{padding-top:18px}
 <section class="band" id="paisBar" hidden style="padding-bottom:0"><div class="wrap">
   <div class="panel pais-bar">
     <div><b>🔓 Área dos Pais desbloqueada</b> <span class="note" id="paisBarBadge" style="margin-left:8px"></span></div>
-    <button type="button" class="small red" id="btnLockPais">🔒 Bloquear área dos pais</button>
+    <button type="button" class="small red" id="btnLockPais">🔒 Bloquear</button>
   </div>
 </div></section>
 
-<section class="band hideable" id="aulas" data-view="pais"><div class="wrap">
+<div class="subtabs-wrap" id="subtabsPais" hidden>
+  <div class="subtabs" role="tablist" aria-label="Secções dos Pais">
+    <button type="button" role="tab" data-st="pais:res" aria-selected="true">📈 Resumo & Plano</button>
+    <button type="button" role="tab" data-st="pais:giae" aria-selected="false">🏫 Aulas & GIAE</button>
+    <button type="button" role="tab" data-st="pais:cfg" aria-selected="false">⚙️ Recompensas & Definições</button>
+  </div>
+</div>
+
+<section class="band hideable" id="aulas" data-view="pais" data-subview="pais:giae"><div class="wrap">
   <h2>Nas aulas agora</h2>
   <p class="lead">Indica o que cada professor está a dar. Esses temas passam à frente: no tema sugerido ao abrir a app, nos mini-testes e no resumo semanal. A nota do 1.º período é escrita aqui e fica só neste telemóvel; as disciplinas mais fracas ficam assinaladas.</p>
   <p class="note" id="escUpd" style="margin-top:8px"></p>
@@ -641,7 +804,7 @@ body.zen-focus .band{padding-top:18px}
   </details>
 </div></section>
 
-<section class="band hideable" id="testes" data-view="testes"><div class="wrap">
+<section class="band hideable" id="testes" data-view="testes" data-subview="testes:cal"><div class="wrap">
   <h2>Próximos testes</h2>
   <p class="lead">Datas do GIAE. Quando o professor disser o que sai, carrega em Marcar matéria: a app mostra o que já dominas e o que falta. Nos 10 dias antes de cada teste, essa matéria passa à frente.</p>
   <div class="tests" id="tests"></div>
@@ -662,9 +825,9 @@ body.zen-focus .band{padding-top:18px}
 
 <div hidden><div id="cardFilter"></div><div id="card"></div><button id="btnShow"></button><button id="btnKnew"></button><button id="btnNot"></button></div>
 
-<section class="band hideable" id="flashcardsSec" data-view="testes"><div class="wrap">
+<section class="band hideable" id="flashcardsSec" data-view="testes" data-subview="testes:fc"><div class="wrap">
   <h2>Cartões de memória (Repetição Espaçada)</h2>
-  <p class="lead">Tenta responder de cabeça antes de virar o cartão. O algoritmo SM-2 agenda automaticamente os cartões que te custam mais para voltarem mais cedo.</p>
+  <p class="lead">Tenta responder de cabeça antes de virar o cartão. O algoritmo SM-2 agenda automaticamente os cartões mais difíceis para voltarem mais cedo.</p>
   <div class="fc-wrap">
     <div class="fc-top">
       <div class="chips" id="fcFilter"></div>
@@ -688,7 +851,14 @@ body.zen-focus .band{padding-top:18px}
     </details>
   </div>
 </div></section>
-<section class="band hideable" data-view="progresso"><div class="wrap two">
+<div class="subtabs-wrap" id="subtabsProgresso" data-view="progresso" hidden>
+  <div class="subtabs" role="tablist" aria-label="Secções de Progresso">
+    <button type="button" role="tab" data-st="progresso:res" aria-selected="true">📊 Resumo & Medalhas</button>
+    <button type="button" role="tab" data-st="progresso:mat" aria-selected="false">📚 Programa 9.º ano</button>
+    <button type="button" role="tab" data-st="progresso:rew" aria-selected="false">🎁 Recompensas & Cópia</button>
+  </div>
+</div>
+<section class="band hideable" id="progBackup" data-view="progresso" data-subview="progresso:rew"><div class="wrap" style="max-width:760px">
   <div class="panel bk">
     <h2 style="font-size:22px">Cópia de segurança</h2>
     <p class="note" id="bkInfo"></p>
@@ -706,7 +876,9 @@ body.zen-focus .band{padding-top:18px}
       <p class="note" id="bkLoadMsg" role="status"></p>
     </details>
   </div>
-  <div>
+</div></section>
+<section class="band hideable" id="progResumo" data-view="progresso" data-subview="progresso:res"><div class="wrap" style="max-width:860px">
+  <div class="panel">
     <h2>Os teus dias de estudo</h2>
     <p class="lead">Últimas 4 semanas. Cada quadrado é um dia.</p>
     <div class="heat" id="heat"></div>
@@ -716,7 +888,7 @@ body.zen-focus .band{padding-top:18px}
   </div>
 </div></section>
 
-<section class="band hideable" id="semana" data-view="pais"><div class="wrap">
+<section class="band hideable" id="semana" data-view="pais" data-subview="pais:res"><div class="wrap">
   <div class="wkhead"><div><h2>Resumo da semana</h2><p class="lead" id="wkRange"></p></div>
     <div class="wknav"><button type="button" class="small" id="wkPrev" aria-label="Semana anterior">‹ Anterior</button><button type="button" class="small" id="wkNext" aria-label="Semana seguinte">Seguinte ›</button></div></div>
   <div class="wkgrid">
@@ -735,7 +907,7 @@ body.zen-focus .band{padding-top:18px}
   </div>
 </div></section>
 
-<section class="band hideable" data-view="progresso"><div class="wrap">
+<section class="band hideable" id="progBadges" data-view="progresso" data-subview="progresso:res"><div class="wrap">
   <h2>Conquistas</h2>
   <p class="lead">Medalhas que ganhas com sessões, dias seguidos e matéria dominada.</p>
   <div class="badges" id="badges"></div>
@@ -743,13 +915,13 @@ body.zen-focus .band{padding-top:18px}
 
 <div class="cele" id="cele" hidden><canvas id="conf"></canvas><div class="panel celecard" role="dialog" aria-live="polite"><div class="big" id="celePts">+35</div><p id="celeMsg"></p><div id="celeExtra"></div><button class="go" id="celeOk" type="button">Fazer a pausa</button></div></div>
 
-<section class="band hideable" data-view="pais"><div class="wrap">
+<section class="band hideable" id="paisPlano" data-view="pais" data-subview="pais:res"><div class="wrap">
   <h2>Plano da semana</h2>
   <p class="lead">Duas matérias por dia, mais 10 minutos de revisão do que deste na aula. Português e Matemática têm prova final, por isso aparecem mais vezes. Podes trocar. Nos 10 dias antes de um teste aparece um aviso amarelo: nesses dias, começa por essa matéria.</p>
   <div class="week" id="week"></div>
 </div></section>
 
-<section class="band hideable" id="paisCfgSec" data-view="pais"><div class="wrap">
+<section class="band hideable" id="paisCfgSec" data-view="pais" data-subview="pais:cfg"><div class="wrap">
   <h2>Recompensas e Definições dos Pais</h2>
   <p class="lead">Aprova os pedidos do Simão, cria prémios personalizados, ajusta a meta diária de estudo e altera o PIN de proteção.</p>
   <div class="cfg-grid">
@@ -781,15 +953,15 @@ body.zen-focus .band{padding-top:18px}
   </div>
 </div></section>
 
-<section class="band hideable" id="recompensasSec" data-view="progresso"><div class="wrap">
+<section class="band hideable" id="recompensasSec" data-view="progresso" data-subview="progresso:rew" style="padding-bottom:0"><div class="wrap">
   <h2>Recompensas</h2>
   <p class="lead">Troca os pontos que ganhaste por prémios combinados com os pais. O teu nível e as tuas medalhas nunca descem!</p>
   <div id="rewStudent"></div>
 </div></section>
 
-<section class="band hideable" data-view="progresso"><div class="wrap">
+<section class="band hideable" id="progMaterias" data-view="progresso" data-subview="progresso:mat"><div class="wrap">
   <h2>Matérias do 9.º ano</h2>
-  <p class="lead">Marca um tema quando o conseguires explicar sem olhar para o caderno. "Estudar" abre-o no temporizador. Os temas com <em class="p1">1.º P</em> costumam ser dados no 1.º período: revê esses primeiro.</p>
+  <p class="lead">Carrega numa disciplina para abrir os temas. Marca o que já dominas ou carrega em «Estudar» para abrir a lição.</p>
   <div class="subj-filter" id="subjFilter"></div>
   <div class="subjects" id="subjects"></div>
   <p class="note" style="margin-top:20px">Temas baseados nas Aprendizagens Essenciais do 9.º ano (DGE). A marcação do 1.º período é uma estimativa habitual. A ordem e o detalhe podem variar na Escola Pintor José de Brito: confirma com as planificações dos professores e o calendário de testes. <span class="sync" id="sync"></span></p>
@@ -1931,7 +2103,7 @@ function labHtml(key) {
   return `<div class="lab-box" data-lab="${key}"><div class="lab-head"><b>🧪 ${esc(lab.title)}</b><span class="lab-badge">Interativo</span></div><div class="lab-inner">${lab.render(labState[key])}</div></div>`;
 }
 
-/* === Estudo do Simão v2 — Core Enhancements Module === */
+/* === Estudo do Simão v2.5 — Core Enhancements & Zero-Confusion Navigation === */
 
 const DEF_REWARDS = [
   { id: 1, t: 'Escolher o filme de sexta-feira', pts: 120 },
@@ -1981,6 +2153,134 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
+/* === 0. ZERO-CONFUSION NAVIGATION: ESTUDAR HOME/STUDY + SUB-TABS === */
+let estudarMode = 'home'; // 'home' | 'study'
+const subTabs = { testes: 'mt', progresso: 'res', pais: 'res' };
+
+function setEstudarMode(mode, scroll = true) {
+  estudarMode = mode === 'study' ? 'study' : 'home';
+  document.body.classList.toggle('estudar-home', estudarMode === 'home');
+  document.body.classList.toggle('estudar-study', estudarMode === 'study');
+  if (estudarMode === 'home' && zenOn) setZen(false);
+  if (scroll) window.scrollTo(0, 0);
+}
+
+function applySubTabs() {
+  // Show sub-tab bars only on their active parent view
+  if ($('subtabsTestes')) $('subtabsTestes').hidden = view !== 'testes';
+  if ($('subtabsProgresso')) $('subtabsProgresso').hidden = view !== 'progresso';
+  if ($('subtabsPais')) $('subtabsPais').hidden = view !== 'pais' || !paisUnlocked;
+
+  // Toggle every section with data-subview
+  document.querySelectorAll('[data-subview]').forEach(sec => {
+    const [parent, sub] = sec.dataset.subview.split(':');
+    if (parent !== view) { sec.hidden = true; return; }
+    if (parent === 'pais' && !paisUnlocked) { sec.hidden = true; return; }
+    sec.hidden = subTabs[parent] !== sub;
+  });
+
+  // Update aria-selected on sub-tab buttons
+  document.querySelectorAll('[data-st]').forEach(btn => {
+    const [parent, sub] = btn.dataset.st.split(':');
+    btn.setAttribute('aria-selected', subTabs[parent] === sub ? 'true' : 'false');
+  });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-st]');
+  if (!b) return;
+  const [parent, sub] = b.dataset.st.split(':');
+  subTabs[parent] = sub;
+  applySubTabs();
+  if (parent === 'testes' && sub === 'fc') renderFlashcards(false);
+  if (parent === 'progresso' && sub === 'rew') renderRewardsStudent();
+  if (parent === 'pais' && sub === 'cfg' && paisUnlocked) renderPaisConfig();
+});
+
+/* Welcome guide dismissal */
+if ($('homeWelcome')) {
+  if (localStorage.getItem('estudo-simao-welcome') === '1') $('homeWelcome').hidden = true;
+  if ($('btnHideWelcome')) $('btnHideWelcome').onclick = () => {
+    $('homeWelcome').hidden = true;
+    localStorage.setItem('estudo-simao-welcome', '1');
+  };
+}
+
+/* Home quick subject/topic picker synced with selSub / selTopic */
+function syncHomePickers() {
+  if (!$('homeSub') || !$('homeTopic')) return;
+  $('homeSub').innerHTML = SUBJ.map(s => `<option value="${s.id}">${esc(s.n)}</option>`).join('');
+  $('homeSub').value = selSub.value || 'mat';
+  fillHomeTopics();
+}
+function fillHomeTopics() {
+  if (!$('homeSub') || !$('homeTopic')) return;
+  const s = subOf($('homeSub').value);
+  if (!s) return;
+  $('homeTopic').innerHTML = s.t.map((t, i) => `<option value="${i}">${esc(t)}${s.p1.includes(i) ? ' · 1.º P' : ''}${curOf(s.id, i) ? ' · na aula' : ''}</option>`).join('') + '<option value="r">Revisão / TPC</option>';
+  if ($('homeSub').value === selSub.value && selTopic.value) $('homeTopic').value = selTopic.value;
+}
+if ($('homeSub')) $('homeSub').onchange = fillHomeTopics;
+if ($('btnOpenLesson')) $('btnOpenLesson').onclick = () => {
+  if (run) { setEstudarMode('study'); return; }
+  selSub.value = $('homeSub').value;
+  fillTopics();
+  selTopic.value = $('homeTopic').value;
+  newTopic();
+  setEstudarMode('study');
+};
+if ($('btnBackHome')) $('btnBackHome').onclick = () => {
+  if (run && !breakMode) {
+    showToast('Termina ou faz pausa na sessão antes de sair (ou usa o Modo Foco).');
+    return;
+  }
+  setEstudarMode('home');
+};
+if ($('btnQuickFc')) $('btnQuickFc').onclick = () => {
+  subTabs.testes = 'fc';
+  showView('testes');
+  renderFlashcards(false);
+};
+if ($('btnQuickCal')) $('btnQuickCal').onclick = () => {
+  subTabs.testes = 'cal';
+  showView('testes');
+};
+if ($('btnQuickDuv')) $('btnQuickDuv').onclick = () => {
+  setEstudarMode('study', false);
+  if ($('toolsAcc')) $('toolsAcc').open = true;
+  setTimeout(() => $('duvidas') && $('duvidas').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+
+/* Quando se carrega em "Começar" na Missão ou "Estudar" noutros separadores -> abrir Study View! */
+const _origGoStudy = goStudy;
+goStudy = function() {
+  showView('estudar', false);
+  setEstudarMode('study', true);
+};
+const _origMissionClick = $('mission').onclick;
+$('mission').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || !MS || run) return;
+  if (b.dataset.ms === '1') {
+    selSub.value = MS.ms.s; fillTopics(); selTopic.value = String(MS.ms.i); newTopic();
+    dur = 25; renderDurs();
+    setEstudarMode('study', true);
+    start();
+  } else {
+    startQuiz(MS.q2.k, MS.q2.a);
+  }
+};
+const _origStart = start;
+start = function() {
+  setEstudarMode('study', false);
+  _origStart();
+};
+const _origRestoreRun = restoreRun;
+restoreRun = function(st) {
+  _origRestoreRun(st);
+  if (run) setEstudarMode('study', false);
+};
+
 /* === 1. TEMA CLARO/ESCURO + SOM + PWA === */
 let soundMuted = localStorage.getItem('estudo-simao-mute') === '1';
 const _origBeep = beep;
@@ -2007,7 +2307,6 @@ if ($('btnTheme')) {
   };
 }
 
-/* PWA registration + install prompt */
 let deferredInstall = null;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2027,11 +2326,14 @@ if ($('btnInstall')) {
   };
 }
 
-/* === 2. MODO FOCO REAL + "ANTES DE COMEÇAR" COMPACTO === */
+/* === 2. MODO FOCO ECRÃ INTEIRO === */
 let zenOn = false;
 function setZen(on) {
   zenOn = !!on;
-  if (zenOn && view !== 'estudar') showView('estudar', false);
+  if (zenOn) {
+    if (view !== 'estudar') showView('estudar', false);
+    setEstudarMode('study', false);
+  }
   document.body.classList.toggle('zen-focus', zenOn);
   syncZenBar();
   if (zenOn) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2073,7 +2375,6 @@ if ($('zenParkForm')) $('zenParkForm').onsubmit = e => {
   showToast('Anotado para a pausa! Volta ao estudo.');
 };
 
-/* Sincronizar Zen Bar sempre que o relógio/UI muda */
 const _origSetClock = setClock;
 setClock = function(sec) { _origSetClock(sec); if ($('zenClock')) $('zenClock').textContent = $('clock').textContent; };
 const _origRunUI = runUI;
@@ -2081,7 +2382,6 @@ runUI = function() { _origRunUI(); syncZenBar(); };
 const _origReset = reset;
 reset = function() { _origReset(); syncZenBar(); };
 
-/* Atualizar badge do "Antes de começar" compacto */
 function syncPrepPill() {
   const pill = $('prepPill');
   if (!pill) return;
@@ -2102,7 +2402,6 @@ renderLesson = function() {
   if (!s || tv === 'r') return;
   const ti = +tv;
   const body = $('lBody');
-  // Passo 1 (Ler): injetar Laboratório Interativo se existir para este tema
   if (lTab === 0 && LABS[s.id + '-' + ti]) {
     const tmp = document.createElement('div');
     tmp.innerHTML = labHtml(s.id + '-' + ti);
@@ -2114,7 +2413,6 @@ renderLesson = function() {
       else body.prepend(tmp.firstElementChild);
     }
   }
-  // Passo 2 (Lembrar): botão rápido para abrir os Flashcards SM-2 desta disciplina
   if (lTab === 1) {
     const cnt = allCards().filter(c => c.s === s.id).length;
     if (cnt) {
@@ -2125,10 +2423,8 @@ renderLesson = function() {
       body.appendChild(cardCta);
     }
   }
-  // Passo 3 (Testar): Treino infinito para Físico-Química (GEN_FQ)
   if (lTab === 2 && s.id === 'fq' && GEN_FQ[ti]) {
-    const existingGen = body.querySelector('.gen-fq');
-    if (!existingGen) {
+    if (!body.querySelector('.gen-fq')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `<h3 class="lh" style="margin-top:16px">Treino infinito (Físico-Química)</h3><div class="work gen gen-fq">${genHtml()}</div>`;
       const qzcall = body.querySelector('.qzcall');
@@ -2138,7 +2434,6 @@ renderLesson = function() {
   }
 };
 
-/* Override genAct para suportar tanto Matemática (GEN) como Físico-Química (GEN_FQ) */
 const _origGenAct = genAct;
 genAct = function(g, i) {
   const sid = selSub.value;
@@ -2156,7 +2451,6 @@ genAct = function(g, i) {
   _origGenAct(g, i);
 };
 
-/* Interatividade em tempo real dos Laboratórios SVG + abrir flashcards */
 $('lBody').addEventListener('input', e => {
   const inp = e.target;
   if (!inp.dataset || !inp.dataset.lk) return;
@@ -2166,7 +2460,6 @@ $('lBody').addEventListener('input', e => {
   const val = parseFloat(inp.value);
   if (!labState[key]) labState[key] = Object.assign({}, LABS[key].init);
   labState[key][inp.dataset.lk] = (key.startsWith('mat-2') || key.startsWith('mat-4')) && inp.dataset.lk === 'a' && val === 0 ? 1 : val;
-  // Atualizar SVG e valores sem perder foco do slider
   const inner = box.querySelector('.lab-inner');
   const focusLk = inp.dataset.lk;
   inner.innerHTML = LABS[key].render(labState[key]);
@@ -2178,9 +2471,9 @@ $('lBody').addEventListener('click', e => {
   if (!b) return;
   if (zenOn) setZen(false);
   fcFilt = b.dataset.openfc;
-  showView('testes', false);
+  subTabs.testes = 'fc';
+  showView('testes', true);
   renderFlashcards(true);
-  setTimeout(() => $('flashcardsSec') && $('flashcardsSec').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 });
 
 /* === 4. FLASHCARDS 3D COM REPETIÇÃO ESPAÇADA REAL (SM-2) === */
@@ -2191,19 +2484,12 @@ function allCards() {
 }
 let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
-function srsOf(key) {
-  return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 };
-}
-function isCardDue(key) {
-  const st = srsOf(key);
-  return !st.due || st.due <= today();
-}
+function srsOf(key) { return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 }; }
+function isCardDue(key) { const st = srsOf(key); return !st.due || st.due <= today(); }
 function rateSM2(key, quality) {
-  // quality: 0=Não sabia, 1=Difícil, 2=Bom, 3=Fácil
   const st = Object.assign({ due: '', ivl: 0, ease: 2.5, reps: 0 }, srsOf(key));
-  if (quality === 0) {
-    st.reps = 0; st.ivl = 0; st.due = today();
-  } else {
+  if (quality === 0) { st.reps = 0; st.ivl = 0; st.due = today(); }
+  else {
     if (st.reps === 0) st.ivl = quality === 1 ? 1 : quality === 2 ? 3 : 6;
     else if (st.reps === 1) st.ivl = quality === 1 ? 2 : quality === 2 ? 6 : 10;
     else st.ivl = Math.max(1, Math.round(st.ivl * st.ease * (quality === 1 ? 0.8 : quality === 3 ? 1.3 : 1)));
@@ -2213,8 +2499,7 @@ function rateSM2(key, quality) {
   }
   S.srs[key] = st;
   if (quality >= 2 && capOk('fc', 2, 40)) S.xp += 2;
-  save();
-  renderStats();
+  save(); renderStats();
 }
 function pickNextFlashcard() {
   const pool = allCards().filter(c => fcFilt === 'all' || c.s === fcFilt);
@@ -2229,6 +2514,9 @@ function renderFlashcards(pickNew = false) {
   const sec = $('flashcardsSec');
   if (!sec) return;
   const cards = allCards();
+  const totalDue = cards.filter(c => isCardDue(c.key)).length;
+  if ($('fcTabBadge')) $('fcTabBadge').textContent = String(totalDue);
+
   const pool = cards.filter(c => fcFilt === 'all' || c.s === fcFilt);
   const dueCnt = pool.filter(c => isCardDue(c.key)).length;
   const masteredCnt = pool.filter(c => srsOf(c.key).reps >= 2).length;
@@ -2277,10 +2565,7 @@ if ($('fcStage')) $('fcStage').onclick = e => {
   if (del) {
     e.stopPropagation();
     S.myCards = (S.myCards || []).filter(c => c.id !== +del.dataset.fcdel);
-    save();
-    showToast('Cartão apagado.');
-    renderFlashcards(true);
-    return;
+    save(); showToast('Cartão apagado.'); renderFlashcards(true); return;
   }
   if (!fcCur) return;
   fcFlipped = !fcFlipped;
@@ -2303,16 +2588,13 @@ if ($('fcAddForm')) $('fcAddForm').onsubmit = e => {
   const q = $('fcQIn').value.trim(), a = $('fcAIn').value.trim(), s = $('fcSubIn').value;
   if (!q || !a) return;
   S.myCards.unshift({ id: Date.now(), s, q: q.slice(0, 220), a: a.slice(0, 320) });
-  save();
-  $('fcQIn').value = ''; $('fcAIn').value = '';
-  fcFilt = s;
-  renderFlashcards(true);
+  save(); $('fcQIn').value = ''; $('fcAIn').value = '';
+  fcFilt = s; renderFlashcards(true);
   showToast('Cartão próprio criado e adicionado à revisão!');
 };
 
-/* Atalhos de teclado para flashcards quando no separador Testes */
 document.addEventListener('keydown', e => {
-  if (view !== 'testes' || !$('quiz').hidden || !$('simModal').hidden) return;
+  if (view !== 'testes' || subTabs.testes !== 'fc' || !$('quiz').hidden || !$('simModal').hidden) return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
   if (e.code === 'Space' && fcCur) {
     e.preventDefault();
@@ -2371,7 +2653,6 @@ $('tests').addEventListener('click', e => {
   if (b.dataset.sim && !run) { startSim(b.dataset.sim); return; }
 });
 
-/* Substituir input de data por seletores PT (Dia / Mês / Ano + Hora) */
 const MESES_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 (function initPtDate() {
   if (!$('ptDay')) return;
@@ -2390,13 +2671,10 @@ $('tAdd').onsubmit = e => {
   const hora = ($('ptHour').value || '').trim().slice(0, 10);
   S.tx = S.tx || [];
   S.tx.push({ id: Date.now(), d: dStr, s: $('tSub').value, h: hora });
-  save();
-  $('ptHour').value = '';
+  save(); $('ptHour').value = '';
   $('tMsg').textContent = `Teste adicionado para ${dStr.slice(8)}/${dStr.slice(5, 7)}/${dStr.slice(0, 4)}.`;
   renderTests(); renderWeek();
 };
-/* Incluir hora personalizada nos testes manuais */
-const _origAllTestsAll = allTestsAll;
 allTestsAll = function() {
   return [...TESTS, ...(ESCOLA.tests || []).filter(t => !TESTS.some(x => x[0] === t[0] && x[1] === t[1]))]
     .map(t => ({ k: t[0] + t[1], d: t[0], s: t[1], h: t[2], n: t[3] || '' }))
@@ -2422,14 +2700,7 @@ function startSim(testKey) {
   const count = Math.min(12, pool.length);
   if (!count) { showToast('Sem perguntas disponíveis para este teste.'); return; }
   const items = pickQ(pool, count);
-  SIM = {
-    t, sub: s, items, i: 0,
-    ans: Array(count).fill(null),
-    flags: Array(count).fill(false),
-    done: false,
-    left: count * 75, // 15 min para 12 perguntas
-    startXp: S.xp
-  };
+  SIM = { t, sub: s, items, i: 0, ans: Array(count).fill(null), flags: Array(count).fill(false), done: false, left: count * 75, startXp: S.xp };
   $('simModal').hidden = false;
   document.body.style.overflow = 'hidden';
   clearInterval(simTick);
@@ -2443,27 +2714,20 @@ function startSim(testKey) {
 }
 function submitSim() {
   if (!SIM || SIM.done) return;
-  SIM.done = true;
-  clearInterval(simTick);
-  let correct = 0;
-  S.qw = S.qw || {};
+  SIM.done = true; clearInterval(simTick);
+  let correct = 0; S.qw = S.qw || {};
   SIM.items.forEach((it, idx) => {
     const picked = SIM.ans[idx];
     if (picked !== null && it.opts[picked] === it.ok) {
-      correct++;
-      if (capOk('q', 2, 80)) S.xp += 2;
-      delete S.qw[it.id];
-    } else {
-      S.qw[it.id] = (S.qw[it.id] || 0) + 1;
-    }
+      correct++; if (capOk('q', 2, 80)) S.xp += 2; delete S.qw[it.id];
+    } else { S.qw[it.id] = (S.qw[it.id] || 0) + 1; }
   });
   const n = SIM.items.length;
   if (correct === n && capOk('q', 5, 80)) S.xp += 5;
   S.qh = S.qh || [];
   S.qh.push({ id: Date.now(), d: today(), s: SIM.sub.id, l: `Simulação: ${SIM.t.n || SIM.sub.n}`, c: correct, n });
   S.qh = S.qh.slice(-150);
-  save();
-  renderAll();
+  save(); renderAll();
   if (Math.round(correct / n * 100) >= 70) confetti();
   renderSim();
 }
@@ -2475,9 +2739,7 @@ function renderSim() {
   if (M.done) {
     const n = M.items.length;
     const c = M.items.filter((it, idx) => M.ans[idx] !== null && it.opts[M.ans[idx]] === it.ok).length;
-    const pct = Math.round(c / n * 100);
-    const nv = nivelPT(pct);
-    // Diagnóstico por tema
+    const pct = Math.round(c / n * 100), nv = nivelPT(pct);
     const byTopic = {};
     M.items.forEach((it, idx) => {
       byTopic[it.ti] = byTopic[it.ti] || { ok: 0, tot: 0 };
@@ -2489,40 +2751,19 @@ function renderSim() {
       return `<div class="sim-diag-row"><span>${esc(M.sub.t[+ti])}</span><b style="color:${tp >= 50 ? 'var(--ok)' : 'var(--red)'}">${v.ok}/${v.tot} (${tp}%)</b><button type="button" class="small" data-simrev="${M.sub.id}-${ti}">Rever</button></div>`;
     }).join('');
     const wrongs = M.items.map((it, idx) => ({ it, idx })).filter(({ it, idx }) => M.ans[idx] === null || it.opts[M.ans[idx]] !== it.ok);
-    box.innerHTML = `
-      <div class="qzend">
-        <div class="qzscore ${pct >= 50 ? '' : 'low'}">${pct}%</div>
-        <div class="sim-grade ${nv.n < 3 ? 'low' : ''}">${esc(nv.txt)}</div>
-        <p>${c} de ${n} certas · +${S.xp - M.startXp} pontos</p>
-        <h3 class="lh" style="width:100%;text-align:left">Diagnóstico por tema</h3>
-        <div class="sim-diag">${diagHtml}</div>
-      </div>`
+    box.innerHTML = `<div class="qzend"><div class="qzscore ${pct >= 50 ? '' : 'low'}">${pct}%</div><div class="sim-grade ${nv.n < 3 ? 'low' : ''}">${esc(nv.txt)}</div><p>${c} de ${n} certas · +${S.xp - M.startXp} pontos</p><h3 class="lh" style="width:100%;text-align:left">Diagnóstico por tema</h3><div class="sim-diag">${diagHtml}</div></div>`
       + (wrongs.length ? `<h3 class="lh">Correção das perguntas erradas / por responder</h3>` + wrongs.map(({ it, idx }) => `<div class="qzrev"><b>${idx + 1}. ${esc(it.q)}</b><span class="note">Tua resposta: ${M.ans[idx] === null ? 'Sem resposta' : esc(it.opts[M.ans[idx]])}</span><span class="ans">Certo: ${esc(it.ok)}</span><span class="note">${esc(it.ex)}</span></div>`).join('') : '<p class="note">Zero erros! Estás super preparado para este teste.</p>')
       + `<div class="row" style="margin-top:14px"><button type="button" class="go" data-simact="close">Fechar simulação</button></div>`;
     return;
   }
-  const it = M.items[M.i];
-  const answered = M.ans.filter(x => x !== null).length;
+  const it = M.items[M.i], answered = M.ans.filter(x => x !== null).length;
   const dots = M.items.map((_, idx) => `<button type="button" class="sim-dot${idx === M.i ? ' cur' : M.ans[idx] !== null ? ' ans' : ''}${M.flags[idx] ? ' flg' : ''}" data-simgo="${idx}">${idx + 1}</button>`).join('');
-  box.innerHTML = `
-    <div class="sim-dots">${dots}</div>
-    <p class="note" style="margin:0 0 6px">Pergunta ${M.i + 1} de ${M.items.length} · ${answered} respondidas</p>
-    <span class="tag" style="background:${M.sub.c}">${esc(M.sub.t[it.ti])}</span>
-    <p class="qzq">${esc(it.q)}</p>
-    <div class="qzopts">${it.opts.map((o, j) => `<button type="button" class="qzo${M.ans[M.i] === j ? ' right' : ''}" data-simopt="${j}">${esc(o)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:14px;flex-wrap:wrap">
-      <button type="button" class="small" data-simact="prev" ${M.i === 0 ? 'disabled' : ''}>‹ Anterior</button>
-      <button type="button" class="small" data-simact="flag">${M.flags[M.i] ? '⚑ Marcada' : '⚐ Rever depois'}</button>
-      ${M.i + 1 < M.items.length ? '<button type="button" class="small go" data-simact="next">Seguinte ›</button>' : ''}
-      <button type="button" class="hl" data-simact="submit" style="margin-left:auto">Entregar teste (${answered}/${M.items.length})</button>
-    </div>`;
+  box.innerHTML = `<div class="sim-dots">${dots}</div><p class="note" style="margin:0 0 6px">Pergunta ${M.i + 1} de ${M.items.length} · ${answered} respondidas</p><span class="tag" style="background:${M.sub.c}">${esc(M.sub.t[it.ti])}</span><p class="qzq">${esc(it.q)}</p><div class="qzopts">${it.opts.map((o, j) => `<button type="button" class="qzo${M.ans[M.i] === j ? ' right' : ''}" data-simopt="${j}">${esc(o)}</button>`).join('')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small" data-simact="prev" ${M.i === 0 ? 'disabled' : ''}>‹ Anterior</button><button type="button" class="small" data-simact="flag">${M.flags[M.i] ? '⚑ Marcada' : '⚐ Rever depois'}</button>${M.i + 1 < M.items.length ? '<button type="button" class="small go" data-simact="next">Seguinte ›</button>' : ''}<button type="button" class="hl" data-simact="submit" style="margin-left:auto">Entregar teste (${answered}/${M.items.length})</button></div>`;
 }
 if ($('simModal')) $('simModal').onclick = e => {
   const b = e.target.closest('button');
   if (!b || !SIM) return;
-  if (b.id === 'simX' || b.dataset.simact === 'close') {
-    clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null; return;
-  }
+  if (b.id === 'simX' || b.dataset.simact === 'close') { clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null; return; }
   if (b.dataset.simgo !== undefined) { SIM.i = +b.dataset.simgo; renderSim(); return; }
   if (b.dataset.simopt !== undefined) { SIM.ans[SIM.i] = +b.dataset.simopt; renderSim(); return; }
   if (b.dataset.simact === 'prev' && SIM.i > 0) { SIM.i--; renderSim(); return; }
@@ -2532,11 +2773,11 @@ if ($('simModal')) $('simModal').onclick = e => {
   if (b.dataset.simrev) {
     const [sid, ti] = b.dataset.simrev.split('-');
     clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null;
-    if (!run) { showView('estudar', false); selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); document.querySelector('.lesson').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (!run) { selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); goStudy(); }
   }
 };
 
-/* === 6. META DIÁRIA CONFIGURÁVEL + LOJA DE RECOMPENSAS + FILTRO MATÉRIAS + JSON BACKUP === */
+/* === 6. META DIÁRIA + RECOMPENSAS + MATÉRIAS EM ACORDEÃO + JSON BACKUP === */
 function availPts() { return Math.max(0, (S.xp || 0) - (S.spentXp || 0)); }
 
 const _origRenderStats = renderStats;
@@ -2551,14 +2792,11 @@ renderStats = function() {
 function renderRewardsStudent() {
   const box = $('rewStudent');
   if (!box) return;
-  const bal = availPts();
-  const pending = (S.reqs || []).filter(r => r.st === 'pending');
-  box.innerHTML = `
-    <div class="rew-bal">⭐ ${bal} pontos disponíveis para trocar <span class="note" style="font-weight:500">(trocar não baixa o teu nível!)</span></div>
-    <div class="rew-grid">${(S.rewards || []).map(r => {
-      const ok = bal >= r.pts;
-      return `<div class="panel rew-card"><div><h3>${esc(r.t)}</h3><div class="rew-cost">${r.pts} pontos</div></div><button type="button" class="${ok ? 'hl' : 'small'}" data-reqrew="${r.id}" ${ok ? '' : 'disabled'}>${ok ? 'Pedir recompensa' : `Faltam ${r.pts - bal} pts`}</button></div>`;
-    }).join('')}</div>`
+  const bal = availPts(), pending = (S.reqs || []).filter(r => r.st === 'pending');
+  box.innerHTML = `<div class="rew-bal">⭐ ${bal} pontos disponíveis para trocar <span class="note" style="font-weight:500">(trocar não baixa o teu nível!)</span></div><div class="rew-grid">${(S.rewards || []).map(r => {
+    const ok = bal >= r.pts;
+    return `<div class="panel rew-card"><div><h3>${esc(r.t)}</h3><div class="rew-cost">${r.pts} pontos</div></div><button type="button" class="${ok ? 'hl' : 'small'}" data-reqrew="${r.id}" ${ok ? '' : 'disabled'}>${ok ? 'Pedir recompensa' : `Faltam ${r.pts - bal} pts`}</button></div>`;
+  }).join('')}</div>`
     + (pending.length ? `<h3 class="lh">Pedidos a aguardar aprovação dos pais</h3><ul class="rew-reqs">${pending.map(p => `<li><span><b>${esc(p.t)}</b> (${p.pts} pts · pedido em ${p.d.slice(8)}/${p.d.slice(5, 7)})</span><span class="cd soon">Pendente</span></li>`).join('')}</ul>` : '');
 }
 if ($('rewStudent')) $('rewStudent').onclick = e => {
@@ -2567,31 +2805,39 @@ if ($('rewStudent')) $('rewStudent').onclick = e => {
   const r = (S.rewards || []).find(x => x.id === +b.dataset.reqrew);
   if (!r || availPts() < r.pts) return;
   S.reqs.unshift({ id: Date.now(), rid: r.id, t: r.t, pts: r.pts, d: today(), st: 'pending' });
-  save();
-  showToast(`Pedido enviado aos pais: "${r.t}"!`);
+  save(); showToast(`Pedido enviado aos pais: "${r.t}"!`);
   renderRewardsStudent(); renderPaisConfig();
 };
 
-/* Filtro em "Matérias do 9.º ano" */
+/* Matérias do 9.º ano em cartões acordeão limpos (collapsed by default!) */
 let subjFilt = 'all';
-const _origRenderSubjects = renderSubjects;
+const openSubjs = new Set();
 renderSubjects = function() {
-  _origRenderSubjects();
-  if (!$('subjFilter')) return;
-  $('subjFilter').innerHTML = [['all', 'Todos os temas'], ['p1', 'Só 1.º P'], ['todo', 'Por dominar'], ['done', 'Dominados']]
-    .map(([k, lbl]) => `<button type="button" data-sf="${k}" aria-pressed="${k === subjFilt}">${lbl}</button>`).join('');
-  document.querySelectorAll('#subjects .subj').forEach((card, sIdx) => {
-    const s = SUBJ[sIdx];
-    let visibleItems = 0;
-    card.querySelectorAll('.topics li').forEach((li, tIdx) => {
-      const isDone = !!S.done[s.id + tIdx], isP1 = s.p1.includes(tIdx);
-      const show = subjFilt === 'all' || (subjFilt === 'p1' && isP1) || (subjFilt === 'todo' && !isDone) || (subjFilt === 'done' && isDone);
-      li.hidden = !show;
-      if (show) visibleItems++;
-    });
-    card.hidden = visibleItems === 0;
-  });
+  if ($('subjFilter')) {
+    $('subjFilter').innerHTML = [['all', 'Todos os temas'], ['p1', 'Só 1.º P'], ['todo', 'Por dominar'], ['done', 'Dominados']]
+      .map(([k, lbl]) => `<button type="button" data-sf="${k}" aria-pressed="${k === subjFilt}">${lbl}</button>`).join('');
+  }
+  $('subjects').innerHTML = SUBJ.map(s => {
+    const n = s.t.filter((_, i) => S.done[s.id + i]).length, p = Math.round(n / s.t.length * 100);
+    const items = s.t.map((t, i) => ({ t, i, done: !!S.done[s.id + i], p1: s.p1.includes(i) }))
+      .filter(x => subjFilt === 'all' || (subjFilt === 'p1' && x.p1) || (subjFilt === 'todo' && !x.done) || (subjFilt === 'done' && x.done));
+    if (!items.length) return '';
+    const isOpen = openSubjs.has(s.id) || subjFilt !== 'all';
+    return `<details class="panel subj" style="--c:${s.c}" data-sid="${s.id}" ${isOpen ? 'open' : ''}>
+      <summary>
+        <div class="subj-hd"><h3>${esc(s.n)}</h3><span class="subj-cnt">${n} de ${s.t.length} <span class="subj-chev">▾</span></span></div>
+        <div class="bar"><i style="width:${p}%"></i></div>
+      </summary>
+      <ul class="topics">${items.map(x => `<li class="${x.done ? 'ok' : ''}"><input type="checkbox" id="tp-${s.id}-${x.i}" data-k="${s.id + x.i}" ${x.done ? 'checked' : ''}><span>${esc(x.t)}${x.p1 ? ' <em class="p1">1.º P</em>' : ''}${curOf(s.id, x.i) ? ' <em class="p1 aulab">na aula</em>' : ''}</span><button type="button" data-s="${s.id}" data-i="${x.i}">Estudar</button></li>`).join('')}</ul>
+    </details>`;
+  }).join('') || '<p class="note">Nenhum tema corresponde a este filtro.</p>';
 };
+$('subjects').addEventListener('toggle', e => {
+  const d = e.target;
+  if (d && d.dataset && d.dataset.sid) {
+    if (d.open) openSubjs.add(d.dataset.sid); else openSubjs.delete(d.dataset.sid);
+  }
+}, true);
 if ($('subjFilter')) $('subjFilter').onclick = e => {
   const b = e.target.closest('button[data-sf]');
   if (!b) return;
@@ -2599,58 +2845,43 @@ if ($('subjFilter')) $('subjFilter').onclick = e => {
   renderSubjects();
 };
 
-/* Exportar / Importar cópia em ficheiro .json */
 if ($('bkJsonExp')) $('bkJsonExp').onclick = () => {
   S.bk = today(); save(); renderBk();
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `estudo-simao-${today()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  showToast('Ficheiro de cópia guardado!');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `estudo-simao-${today()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500); showToast('Ficheiro de cópia guardado!');
 };
 if ($('bkJsonImp')) $('bkJsonImp').onchange = async e => {
-  const f = e.target.files && e.target.files[0];
-  if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
   try {
     const data = JSON.parse(await f.text());
     if (!data || typeof data !== 'object' || !('xp' in data)) throw 0;
-    S = merge(data, S);
-    ensureV2State();
-    save(); renderAll();
+    S = merge(data, S); ensureV2State(); save(); renderAll();
     showToast('Progresso restaurado a partir do ficheiro!');
-  } catch (err) {
-    showToast('Ficheiro inválido. Escolhe uma cópia do Estudo do Simão.');
-  }
+  } catch (err) { showToast('Ficheiro inválido. Escolhe uma cópia do Estudo do Simão.'); }
   e.target.value = '';
 };
 
 /* === 7. ÁREA DOS PAIS PROTEGIDA POR PIN + WHATSAPP + GIAE + RECOMPENSAS === */
 let paisUnlocked = false, pinEntry = '';
 function syncPaisLock() {
-  const gate = $('paisGate');
-  const bar = $('paisBar');
+  const gate = $('paisGate'), bar = $('paisBar');
   if (!gate) return;
   const isPais = view === 'pais';
-  document.querySelectorAll('section[data-view="pais"]').forEach(sec => {
-    sec.hidden = !isPais || !paisUnlocked;
-  });
   gate.hidden = !isPais || paisUnlocked;
   if (bar) bar.hidden = !isPais || !paisUnlocked;
   if (isPais && !paisUnlocked) renderPinDots();
+  applySubTabs();
 }
 function renderPinDots(err = false) {
-  const d = $('pinDots');
-  if (!d) return;
+  const d = $('pinDots'); if (!d) return;
   d.classList.toggle('err', err);
   d.innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < pinEntry.length ? 'on' : ''}"></i>`).join('');
   if ($('pinHint')) $('pinHint').hidden = S.pin !== '1234';
 }
 function pushPinDigit(dig) {
   if (pinEntry.length >= 4) return;
-  pinEntry += dig;
-  renderPinDots(false);
+  pinEntry += dig; renderPinDots(false);
   if (pinEntry.length === 4) {
     if (pinEntry === String(S.pin)) {
       paisUnlocked = true; pinEntry = '';
@@ -2664,8 +2895,7 @@ function pushPinDigit(dig) {
   }
 }
 if ($('pinPad')) $('pinPad').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.d) pushPinDigit(b.dataset.d);
   else if (b.dataset.act === 'clr') { pinEntry = ''; renderPinDots(false); if ($('pinMsg')) $('pinMsg').textContent = ''; }
   else if (b.dataset.act === 'bk') { pinEntry = pinEntry.slice(0, -1); renderPinDots(false); }
@@ -2676,28 +2906,27 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { pinEntry = pinEntry.slice(0, -1); renderPinDots(false); }
 });
 if ($('btnLockPais')) $('btnLockPais').onclick = () => {
-  paisUnlocked = false; pinEntry = '';
-  syncPaisLock();
-  showToast('Área dos Pais bloqueada.');
+  paisUnlocked = false; pinEntry = ''; syncPaisLock(); showToast('Área dos Pais bloqueada.');
 };
 
-/* Interceptar showView para aplicar o bloqueio PIN na aba Pais */
 const _origShowView = showView;
 showView = function(v, scroll = true) {
   _origShowView(v, scroll);
   syncPaisLock();
+  if (v === 'estudar') {
+    document.body.classList.toggle('estudar-home', estudarMode === 'home');
+    document.body.classList.toggle('estudar-study', estudarMode === 'study');
+    if (estudarMode === 'home') syncHomePickers();
+  }
   if (v === 'testes') renderFlashcards(false);
   if (v === 'progresso') renderRewardsStudent();
   if (v === 'pais' && paisUnlocked) renderPaisConfig();
 };
 
-/* WhatsApp 1-clique no Resumo da semana */
 if ($('wkWa')) $('wkWa').onclick = () => {
-  const txt = $('wkText').textContent || '';
-  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  window.open('https://wa.me/?text=' + encodeURIComponent($('wkText').textContent || ''), '_blank', 'noopener');
 };
 
-/* GIAE Parser Melhorado: Exemplo de teste + Confirmar todos */
 if ($('sumDemo')) $('sumDemo').onclick = () => {
   $('sumIn').value = [
     'Matemática: Resolução de equações do 2.º grau completas com a fórmula resolvente e binómio discriminante.',
@@ -2711,9 +2940,7 @@ $('sumGo').onclick = () => {
   _origSumGo();
   if (aRes && aRes.length > 1) {
     const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'go';
-    allBtn.style.marginTop = '10px';
+    allBtn.type = 'button'; allBtn.className = 'go'; allBtn.style.marginTop = '10px';
     allBtn.textContent = `Confirmar todos (${aRes.length} disciplinas)`;
     allBtn.onclick = () => {
       S.cur = S.cur || {};
@@ -2726,50 +2953,31 @@ $('sumGo').onclick = () => {
   }
 };
 
-/* Painel dos Pais: Recompensas, Pedidos, Meta Diária e PIN */
 function renderPaisConfig() {
   if (!$('paisReqs')) return;
   const pend = (S.reqs || []).filter(r => r.st === 'pending');
   const hist = (S.reqs || []).filter(r => r.st !== 'pending').slice(0, 5);
   $('paisBarBadge').textContent = pend.length ? `${pend.length} pedido(s) de recompensa por aprovar` : 'Tudo atualizado';
-  $('paisReqs').innerHTML = pend.length ? pend.map(p => `
-    <li>
-      <span><b>${esc(p.t)}</b> · ${p.pts} pts (${p.d.slice(8)}/${p.d.slice(5, 7)})</span>
-      <span style="display:flex;gap:6px">
-        <button type="button" class="small hl" data-appreq="${p.id}">Aprovar</button>
-        <button type="button" class="small red" data-rejreq="${p.id}">Recusar</button>
-      </span>
-    </li>`).join('')
+  $('paisReqs').innerHTML = pend.length ? pend.map(p => `<li><span><b>${esc(p.t)}</b> · ${p.pts} pts (${p.d.slice(8)}/${p.d.slice(5, 7)})</span><span style="display:flex;gap:6px"><button type="button" class="small hl" data-appreq="${p.id}">Aprovar</button><button type="button" class="small red" data-rejreq="${p.id}">Recusar</button></span></li>`).join('')
     : '<li><span class="note">Sem pedidos pendentes do Simão.</span></li>';
-  if (hist.length) {
-    $('paisReqs').innerHTML += hist.map(p => `<li><span>${esc(p.t)} (${p.pts} pts)</span><span class="cd${p.st === 'ok' ? '' : ' now'}">${p.st === 'ok' ? 'Aprovado ✓' : 'Recusado'}</span></li>`).join('');
-  }
-  $('paisRewList').innerHTML = (S.rewards || []).map(r => `
-    <li><span><b>${esc(r.t)}</b> — ${r.pts} pts</span><button type="button" class="small red" data-delrew="${r.id}">Apagar</button></li>`).join('');
+  if (hist.length) $('paisReqs').innerHTML += hist.map(p => `<li><span>${esc(p.t)} (${p.pts} pts)</span><span class="cd${p.st === 'ok' ? '' : ' now'}">${p.st === 'ok' ? 'Aprovado ✓' : 'Recusado'}</span></li>`).join('');
+  $('paisRewList').innerHTML = (S.rewards || []).map(r => `<li><span><b>${esc(r.t)}</b> — ${r.pts} pts</span><button type="button" class="small red" data-delrew="${r.id}">Apagar</button></li>`).join('');
   if ($('cfgGoal')) $('cfgGoal').value = String(S.goal || 45);
   if ($('cfgGoalVal')) $('cfgGoalVal').textContent = `${S.goal || 45} min/dia`;
 }
 if ($('paisReqs')) $('paisReqs').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.appreq) {
-    const req = S.reqs.find(x => x.id === +b.dataset.appreq);
-    if (!req || req.st !== 'pending') return;
-    req.st = 'ok';
-    S.spentXp = (S.spentXp || 0) + req.pts;
-    save(); renderPaisConfig(); renderRewardsStudent();
-    showToast(`Recompensa aprovada: "${req.t}"!`);
+    const req = S.reqs.find(x => x.id === +b.dataset.appreq); if (!req || req.st !== 'pending') return;
+    req.st = 'ok'; S.spentXp = (S.spentXp || 0) + req.pts;
+    save(); renderPaisConfig(); renderRewardsStudent(); showToast(`Recompensa aprovada: "${req.t}"!`);
   } else if (b.dataset.rejreq) {
-    const req = S.reqs.find(x => x.id === +b.dataset.rejreq);
-    if (!req) return;
-    req.st = 'no';
-    save(); renderPaisConfig(); renderRewardsStudent();
-    showToast('Pedido recusado (pontos devolvidos).');
+    const req = S.reqs.find(x => x.id === +b.dataset.rejreq); if (!req) return;
+    req.st = 'no'; save(); renderPaisConfig(); renderRewardsStudent(); showToast('Pedido recusado.');
   }
 };
 if ($('paisRewList')) $('paisRewList').onclick = e => {
-  const b = e.target.closest('button[data-delrew]');
-  if (!b) return;
+  const b = e.target.closest('button[data-delrew]'); if (!b) return;
   S.rewards = (S.rewards || []).filter(r => r.id !== +b.dataset.delrew);
   save(); renderPaisConfig(); renderRewardsStudent();
 };
@@ -2779,36 +2987,32 @@ if ($('rewAddForm')) $('rewAddForm').onsubmit = e => {
   if (!t || !pts || pts < 10) return;
   S.rewards.push({ id: Date.now(), t: t.slice(0, 80), pts });
   $('rewTitleIn').value = ''; $('rewPtsIn').value = '';
-  save(); renderPaisConfig(); renderRewardsStudent();
-  showToast('Recompensa adicionada!');
+  save(); renderPaisConfig(); renderRewardsStudent(); showToast('Recompensa adicionada!');
 };
 if ($('cfgGoal')) $('cfgGoal').oninput = e => {
-  S.goal = +e.target.value;
-  $('cfgGoalVal').textContent = `${S.goal} min/dia`;
-  save(); renderStats();
+  S.goal = +e.target.value; $('cfgGoalVal').textContent = `${S.goal} min/dia`; save(); renderStats();
 };
 if ($('pinChangeForm')) $('pinChangeForm').onsubmit = e => {
   e.preventDefault();
   const np = ($('pinNewIn').value || '').trim();
   if (!/^\d{4}$/.test(np)) { $('pinChMsg').textContent = 'O PIN deve ter exatamente 4 algarismos.'; return; }
-  S.pin = np;
-  $('pinNewIn').value = '';
-  save();
-  $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!';
-  showToast('Novo PIN guardado.');
+  S.pin = np; $('pinNewIn').value = ''; save();
+  $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!'; showToast('Novo PIN guardado.');
 };
 
-/* Incluir renders v2 no renderAll() */
+/* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
   ensureV2State();
   _origRenderAll();
+  syncHomePickers();
   renderFlashcards(false);
   renderRewardsStudent();
   if (paisUnlocked) renderPaisConfig();
   syncPaisLock();
   syncZenBar();
 };
+setEstudarMode('home', false);
 
 
 /* arranque: sugere a matéria de hoje */

@@ -1,4 +1,4 @@
-/* === Estudo do Simão v2 — Core Enhancements Module === */
+/* === Estudo do Simão v2.5 — Core Enhancements & Zero-Confusion Navigation === */
 
 const DEF_REWARDS = [
   { id: 1, t: 'Escolher o filme de sexta-feira', pts: 120 },
@@ -48,6 +48,134 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
+/* === 0. ZERO-CONFUSION NAVIGATION: ESTUDAR HOME/STUDY + SUB-TABS === */
+let estudarMode = 'home'; // 'home' | 'study'
+const subTabs = { testes: 'mt', progresso: 'res', pais: 'res' };
+
+function setEstudarMode(mode, scroll = true) {
+  estudarMode = mode === 'study' ? 'study' : 'home';
+  document.body.classList.toggle('estudar-home', estudarMode === 'home');
+  document.body.classList.toggle('estudar-study', estudarMode === 'study');
+  if (estudarMode === 'home' && zenOn) setZen(false);
+  if (scroll) window.scrollTo(0, 0);
+}
+
+function applySubTabs() {
+  // Show sub-tab bars only on their active parent view
+  if ($('subtabsTestes')) $('subtabsTestes').hidden = view !== 'testes';
+  if ($('subtabsProgresso')) $('subtabsProgresso').hidden = view !== 'progresso';
+  if ($('subtabsPais')) $('subtabsPais').hidden = view !== 'pais' || !paisUnlocked;
+
+  // Toggle every section with data-subview
+  document.querySelectorAll('[data-subview]').forEach(sec => {
+    const [parent, sub] = sec.dataset.subview.split(':');
+    if (parent !== view) { sec.hidden = true; return; }
+    if (parent === 'pais' && !paisUnlocked) { sec.hidden = true; return; }
+    sec.hidden = subTabs[parent] !== sub;
+  });
+
+  // Update aria-selected on sub-tab buttons
+  document.querySelectorAll('[data-st]').forEach(btn => {
+    const [parent, sub] = btn.dataset.st.split(':');
+    btn.setAttribute('aria-selected', subTabs[parent] === sub ? 'true' : 'false');
+  });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-st]');
+  if (!b) return;
+  const [parent, sub] = b.dataset.st.split(':');
+  subTabs[parent] = sub;
+  applySubTabs();
+  if (parent === 'testes' && sub === 'fc') renderFlashcards(false);
+  if (parent === 'progresso' && sub === 'rew') renderRewardsStudent();
+  if (parent === 'pais' && sub === 'cfg' && paisUnlocked) renderPaisConfig();
+});
+
+/* Welcome guide dismissal */
+if ($('homeWelcome')) {
+  if (localStorage.getItem('estudo-simao-welcome') === '1') $('homeWelcome').hidden = true;
+  if ($('btnHideWelcome')) $('btnHideWelcome').onclick = () => {
+    $('homeWelcome').hidden = true;
+    localStorage.setItem('estudo-simao-welcome', '1');
+  };
+}
+
+/* Home quick subject/topic picker synced with selSub / selTopic */
+function syncHomePickers() {
+  if (!$('homeSub') || !$('homeTopic')) return;
+  $('homeSub').innerHTML = SUBJ.map(s => `<option value="${s.id}">${esc(s.n)}</option>`).join('');
+  $('homeSub').value = selSub.value || 'mat';
+  fillHomeTopics();
+}
+function fillHomeTopics() {
+  if (!$('homeSub') || !$('homeTopic')) return;
+  const s = subOf($('homeSub').value);
+  if (!s) return;
+  $('homeTopic').innerHTML = s.t.map((t, i) => `<option value="${i}">${esc(t)}${s.p1.includes(i) ? ' · 1.º P' : ''}${curOf(s.id, i) ? ' · na aula' : ''}</option>`).join('') + '<option value="r">Revisão / TPC</option>';
+  if ($('homeSub').value === selSub.value && selTopic.value) $('homeTopic').value = selTopic.value;
+}
+if ($('homeSub')) $('homeSub').onchange = fillHomeTopics;
+if ($('btnOpenLesson')) $('btnOpenLesson').onclick = () => {
+  if (run) { setEstudarMode('study'); return; }
+  selSub.value = $('homeSub').value;
+  fillTopics();
+  selTopic.value = $('homeTopic').value;
+  newTopic();
+  setEstudarMode('study');
+};
+if ($('btnBackHome')) $('btnBackHome').onclick = () => {
+  if (run && !breakMode) {
+    showToast('Termina ou faz pausa na sessão antes de sair (ou usa o Modo Foco).');
+    return;
+  }
+  setEstudarMode('home');
+};
+if ($('btnQuickFc')) $('btnQuickFc').onclick = () => {
+  subTabs.testes = 'fc';
+  showView('testes');
+  renderFlashcards(false);
+};
+if ($('btnQuickCal')) $('btnQuickCal').onclick = () => {
+  subTabs.testes = 'cal';
+  showView('testes');
+};
+if ($('btnQuickDuv')) $('btnQuickDuv').onclick = () => {
+  setEstudarMode('study', false);
+  if ($('toolsAcc')) $('toolsAcc').open = true;
+  setTimeout(() => $('duvidas') && $('duvidas').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+
+/* Quando se carrega em "Começar" na Missão ou "Estudar" noutros separadores -> abrir Study View! */
+const _origGoStudy = goStudy;
+goStudy = function() {
+  showView('estudar', false);
+  setEstudarMode('study', true);
+};
+const _origMissionClick = $('mission').onclick;
+$('mission').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || !MS || run) return;
+  if (b.dataset.ms === '1') {
+    selSub.value = MS.ms.s; fillTopics(); selTopic.value = String(MS.ms.i); newTopic();
+    dur = 25; renderDurs();
+    setEstudarMode('study', true);
+    start();
+  } else {
+    startQuiz(MS.q2.k, MS.q2.a);
+  }
+};
+const _origStart = start;
+start = function() {
+  setEstudarMode('study', false);
+  _origStart();
+};
+const _origRestoreRun = restoreRun;
+restoreRun = function(st) {
+  _origRestoreRun(st);
+  if (run) setEstudarMode('study', false);
+};
+
 /* === 1. TEMA CLARO/ESCURO + SOM + PWA === */
 let soundMuted = localStorage.getItem('estudo-simao-mute') === '1';
 const _origBeep = beep;
@@ -74,7 +202,6 @@ if ($('btnTheme')) {
   };
 }
 
-/* PWA registration + install prompt */
 let deferredInstall = null;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -94,11 +221,14 @@ if ($('btnInstall')) {
   };
 }
 
-/* === 2. MODO FOCO REAL + "ANTES DE COMEÇAR" COMPACTO === */
+/* === 2. MODO FOCO ECRÃ INTEIRO === */
 let zenOn = false;
 function setZen(on) {
   zenOn = !!on;
-  if (zenOn && view !== 'estudar') showView('estudar', false);
+  if (zenOn) {
+    if (view !== 'estudar') showView('estudar', false);
+    setEstudarMode('study', false);
+  }
   document.body.classList.toggle('zen-focus', zenOn);
   syncZenBar();
   if (zenOn) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,7 +270,6 @@ if ($('zenParkForm')) $('zenParkForm').onsubmit = e => {
   showToast('Anotado para a pausa! Volta ao estudo.');
 };
 
-/* Sincronizar Zen Bar sempre que o relógio/UI muda */
 const _origSetClock = setClock;
 setClock = function(sec) { _origSetClock(sec); if ($('zenClock')) $('zenClock').textContent = $('clock').textContent; };
 const _origRunUI = runUI;
@@ -148,7 +277,6 @@ runUI = function() { _origRunUI(); syncZenBar(); };
 const _origReset = reset;
 reset = function() { _origReset(); syncZenBar(); };
 
-/* Atualizar badge do "Antes de começar" compacto */
 function syncPrepPill() {
   const pill = $('prepPill');
   if (!pill) return;
@@ -169,7 +297,6 @@ renderLesson = function() {
   if (!s || tv === 'r') return;
   const ti = +tv;
   const body = $('lBody');
-  // Passo 1 (Ler): injetar Laboratório Interativo se existir para este tema
   if (lTab === 0 && LABS[s.id + '-' + ti]) {
     const tmp = document.createElement('div');
     tmp.innerHTML = labHtml(s.id + '-' + ti);
@@ -181,7 +308,6 @@ renderLesson = function() {
       else body.prepend(tmp.firstElementChild);
     }
   }
-  // Passo 2 (Lembrar): botão rápido para abrir os Flashcards SM-2 desta disciplina
   if (lTab === 1) {
     const cnt = allCards().filter(c => c.s === s.id).length;
     if (cnt) {
@@ -192,10 +318,8 @@ renderLesson = function() {
       body.appendChild(cardCta);
     }
   }
-  // Passo 3 (Testar): Treino infinito para Físico-Química (GEN_FQ)
   if (lTab === 2 && s.id === 'fq' && GEN_FQ[ti]) {
-    const existingGen = body.querySelector('.gen-fq');
-    if (!existingGen) {
+    if (!body.querySelector('.gen-fq')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `<h3 class="lh" style="margin-top:16px">Treino infinito (Físico-Química)</h3><div class="work gen gen-fq">${genHtml()}</div>`;
       const qzcall = body.querySelector('.qzcall');
@@ -205,7 +329,6 @@ renderLesson = function() {
   }
 };
 
-/* Override genAct para suportar tanto Matemática (GEN) como Físico-Química (GEN_FQ) */
 const _origGenAct = genAct;
 genAct = function(g, i) {
   const sid = selSub.value;
@@ -223,7 +346,6 @@ genAct = function(g, i) {
   _origGenAct(g, i);
 };
 
-/* Interatividade em tempo real dos Laboratórios SVG + abrir flashcards */
 $('lBody').addEventListener('input', e => {
   const inp = e.target;
   if (!inp.dataset || !inp.dataset.lk) return;
@@ -233,7 +355,6 @@ $('lBody').addEventListener('input', e => {
   const val = parseFloat(inp.value);
   if (!labState[key]) labState[key] = Object.assign({}, LABS[key].init);
   labState[key][inp.dataset.lk] = (key.startsWith('mat-2') || key.startsWith('mat-4')) && inp.dataset.lk === 'a' && val === 0 ? 1 : val;
-  // Atualizar SVG e valores sem perder foco do slider
   const inner = box.querySelector('.lab-inner');
   const focusLk = inp.dataset.lk;
   inner.innerHTML = LABS[key].render(labState[key]);
@@ -245,9 +366,9 @@ $('lBody').addEventListener('click', e => {
   if (!b) return;
   if (zenOn) setZen(false);
   fcFilt = b.dataset.openfc;
-  showView('testes', false);
+  subTabs.testes = 'fc';
+  showView('testes', true);
   renderFlashcards(true);
-  setTimeout(() => $('flashcardsSec') && $('flashcardsSec').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 });
 
 /* === 4. FLASHCARDS 3D COM REPETIÇÃO ESPAÇADA REAL (SM-2) === */
@@ -258,19 +379,12 @@ function allCards() {
 }
 let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
-function srsOf(key) {
-  return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 };
-}
-function isCardDue(key) {
-  const st = srsOf(key);
-  return !st.due || st.due <= today();
-}
+function srsOf(key) { return (S.srs && S.srs[key]) || { due: '', ivl: 0, ease: 2.5, reps: 0 }; }
+function isCardDue(key) { const st = srsOf(key); return !st.due || st.due <= today(); }
 function rateSM2(key, quality) {
-  // quality: 0=Não sabia, 1=Difícil, 2=Bom, 3=Fácil
   const st = Object.assign({ due: '', ivl: 0, ease: 2.5, reps: 0 }, srsOf(key));
-  if (quality === 0) {
-    st.reps = 0; st.ivl = 0; st.due = today();
-  } else {
+  if (quality === 0) { st.reps = 0; st.ivl = 0; st.due = today(); }
+  else {
     if (st.reps === 0) st.ivl = quality === 1 ? 1 : quality === 2 ? 3 : 6;
     else if (st.reps === 1) st.ivl = quality === 1 ? 2 : quality === 2 ? 6 : 10;
     else st.ivl = Math.max(1, Math.round(st.ivl * st.ease * (quality === 1 ? 0.8 : quality === 3 ? 1.3 : 1)));
@@ -280,8 +394,7 @@ function rateSM2(key, quality) {
   }
   S.srs[key] = st;
   if (quality >= 2 && capOk('fc', 2, 40)) S.xp += 2;
-  save();
-  renderStats();
+  save(); renderStats();
 }
 function pickNextFlashcard() {
   const pool = allCards().filter(c => fcFilt === 'all' || c.s === fcFilt);
@@ -296,6 +409,9 @@ function renderFlashcards(pickNew = false) {
   const sec = $('flashcardsSec');
   if (!sec) return;
   const cards = allCards();
+  const totalDue = cards.filter(c => isCardDue(c.key)).length;
+  if ($('fcTabBadge')) $('fcTabBadge').textContent = String(totalDue);
+
   const pool = cards.filter(c => fcFilt === 'all' || c.s === fcFilt);
   const dueCnt = pool.filter(c => isCardDue(c.key)).length;
   const masteredCnt = pool.filter(c => srsOf(c.key).reps >= 2).length;
@@ -344,10 +460,7 @@ if ($('fcStage')) $('fcStage').onclick = e => {
   if (del) {
     e.stopPropagation();
     S.myCards = (S.myCards || []).filter(c => c.id !== +del.dataset.fcdel);
-    save();
-    showToast('Cartão apagado.');
-    renderFlashcards(true);
-    return;
+    save(); showToast('Cartão apagado.'); renderFlashcards(true); return;
   }
   if (!fcCur) return;
   fcFlipped = !fcFlipped;
@@ -370,16 +483,13 @@ if ($('fcAddForm')) $('fcAddForm').onsubmit = e => {
   const q = $('fcQIn').value.trim(), a = $('fcAIn').value.trim(), s = $('fcSubIn').value;
   if (!q || !a) return;
   S.myCards.unshift({ id: Date.now(), s, q: q.slice(0, 220), a: a.slice(0, 320) });
-  save();
-  $('fcQIn').value = ''; $('fcAIn').value = '';
-  fcFilt = s;
-  renderFlashcards(true);
+  save(); $('fcQIn').value = ''; $('fcAIn').value = '';
+  fcFilt = s; renderFlashcards(true);
   showToast('Cartão próprio criado e adicionado à revisão!');
 };
 
-/* Atalhos de teclado para flashcards quando no separador Testes */
 document.addEventListener('keydown', e => {
-  if (view !== 'testes' || !$('quiz').hidden || !$('simModal').hidden) return;
+  if (view !== 'testes' || subTabs.testes !== 'fc' || !$('quiz').hidden || !$('simModal').hidden) return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
   if (e.code === 'Space' && fcCur) {
     e.preventDefault();
@@ -438,7 +548,6 @@ $('tests').addEventListener('click', e => {
   if (b.dataset.sim && !run) { startSim(b.dataset.sim); return; }
 });
 
-/* Substituir input de data por seletores PT (Dia / Mês / Ano + Hora) */
 const MESES_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 (function initPtDate() {
   if (!$('ptDay')) return;
@@ -457,13 +566,10 @@ $('tAdd').onsubmit = e => {
   const hora = ($('ptHour').value || '').trim().slice(0, 10);
   S.tx = S.tx || [];
   S.tx.push({ id: Date.now(), d: dStr, s: $('tSub').value, h: hora });
-  save();
-  $('ptHour').value = '';
+  save(); $('ptHour').value = '';
   $('tMsg').textContent = `Teste adicionado para ${dStr.slice(8)}/${dStr.slice(5, 7)}/${dStr.slice(0, 4)}.`;
   renderTests(); renderWeek();
 };
-/* Incluir hora personalizada nos testes manuais */
-const _origAllTestsAll = allTestsAll;
 allTestsAll = function() {
   return [...TESTS, ...(ESCOLA.tests || []).filter(t => !TESTS.some(x => x[0] === t[0] && x[1] === t[1]))]
     .map(t => ({ k: t[0] + t[1], d: t[0], s: t[1], h: t[2], n: t[3] || '' }))
@@ -489,14 +595,7 @@ function startSim(testKey) {
   const count = Math.min(12, pool.length);
   if (!count) { showToast('Sem perguntas disponíveis para este teste.'); return; }
   const items = pickQ(pool, count);
-  SIM = {
-    t, sub: s, items, i: 0,
-    ans: Array(count).fill(null),
-    flags: Array(count).fill(false),
-    done: false,
-    left: count * 75, // 15 min para 12 perguntas
-    startXp: S.xp
-  };
+  SIM = { t, sub: s, items, i: 0, ans: Array(count).fill(null), flags: Array(count).fill(false), done: false, left: count * 75, startXp: S.xp };
   $('simModal').hidden = false;
   document.body.style.overflow = 'hidden';
   clearInterval(simTick);
@@ -510,27 +609,20 @@ function startSim(testKey) {
 }
 function submitSim() {
   if (!SIM || SIM.done) return;
-  SIM.done = true;
-  clearInterval(simTick);
-  let correct = 0;
-  S.qw = S.qw || {};
+  SIM.done = true; clearInterval(simTick);
+  let correct = 0; S.qw = S.qw || {};
   SIM.items.forEach((it, idx) => {
     const picked = SIM.ans[idx];
     if (picked !== null && it.opts[picked] === it.ok) {
-      correct++;
-      if (capOk('q', 2, 80)) S.xp += 2;
-      delete S.qw[it.id];
-    } else {
-      S.qw[it.id] = (S.qw[it.id] || 0) + 1;
-    }
+      correct++; if (capOk('q', 2, 80)) S.xp += 2; delete S.qw[it.id];
+    } else { S.qw[it.id] = (S.qw[it.id] || 0) + 1; }
   });
   const n = SIM.items.length;
   if (correct === n && capOk('q', 5, 80)) S.xp += 5;
   S.qh = S.qh || [];
   S.qh.push({ id: Date.now(), d: today(), s: SIM.sub.id, l: `Simulação: ${SIM.t.n || SIM.sub.n}`, c: correct, n });
   S.qh = S.qh.slice(-150);
-  save();
-  renderAll();
+  save(); renderAll();
   if (Math.round(correct / n * 100) >= 70) confetti();
   renderSim();
 }
@@ -542,9 +634,7 @@ function renderSim() {
   if (M.done) {
     const n = M.items.length;
     const c = M.items.filter((it, idx) => M.ans[idx] !== null && it.opts[M.ans[idx]] === it.ok).length;
-    const pct = Math.round(c / n * 100);
-    const nv = nivelPT(pct);
-    // Diagnóstico por tema
+    const pct = Math.round(c / n * 100), nv = nivelPT(pct);
     const byTopic = {};
     M.items.forEach((it, idx) => {
       byTopic[it.ti] = byTopic[it.ti] || { ok: 0, tot: 0 };
@@ -556,40 +646,19 @@ function renderSim() {
       return `<div class="sim-diag-row"><span>${esc(M.sub.t[+ti])}</span><b style="color:${tp >= 50 ? 'var(--ok)' : 'var(--red)'}">${v.ok}/${v.tot} (${tp}%)</b><button type="button" class="small" data-simrev="${M.sub.id}-${ti}">Rever</button></div>`;
     }).join('');
     const wrongs = M.items.map((it, idx) => ({ it, idx })).filter(({ it, idx }) => M.ans[idx] === null || it.opts[M.ans[idx]] !== it.ok);
-    box.innerHTML = `
-      <div class="qzend">
-        <div class="qzscore ${pct >= 50 ? '' : 'low'}">${pct}%</div>
-        <div class="sim-grade ${nv.n < 3 ? 'low' : ''}">${esc(nv.txt)}</div>
-        <p>${c} de ${n} certas · +${S.xp - M.startXp} pontos</p>
-        <h3 class="lh" style="width:100%;text-align:left">Diagnóstico por tema</h3>
-        <div class="sim-diag">${diagHtml}</div>
-      </div>`
+    box.innerHTML = `<div class="qzend"><div class="qzscore ${pct >= 50 ? '' : 'low'}">${pct}%</div><div class="sim-grade ${nv.n < 3 ? 'low' : ''}">${esc(nv.txt)}</div><p>${c} de ${n} certas · +${S.xp - M.startXp} pontos</p><h3 class="lh" style="width:100%;text-align:left">Diagnóstico por tema</h3><div class="sim-diag">${diagHtml}</div></div>`
       + (wrongs.length ? `<h3 class="lh">Correção das perguntas erradas / por responder</h3>` + wrongs.map(({ it, idx }) => `<div class="qzrev"><b>${idx + 1}. ${esc(it.q)}</b><span class="note">Tua resposta: ${M.ans[idx] === null ? 'Sem resposta' : esc(it.opts[M.ans[idx]])}</span><span class="ans">Certo: ${esc(it.ok)}</span><span class="note">${esc(it.ex)}</span></div>`).join('') : '<p class="note">Zero erros! Estás super preparado para este teste.</p>')
       + `<div class="row" style="margin-top:14px"><button type="button" class="go" data-simact="close">Fechar simulação</button></div>`;
     return;
   }
-  const it = M.items[M.i];
-  const answered = M.ans.filter(x => x !== null).length;
+  const it = M.items[M.i], answered = M.ans.filter(x => x !== null).length;
   const dots = M.items.map((_, idx) => `<button type="button" class="sim-dot${idx === M.i ? ' cur' : M.ans[idx] !== null ? ' ans' : ''}${M.flags[idx] ? ' flg' : ''}" data-simgo="${idx}">${idx + 1}</button>`).join('');
-  box.innerHTML = `
-    <div class="sim-dots">${dots}</div>
-    <p class="note" style="margin:0 0 6px">Pergunta ${M.i + 1} de ${M.items.length} · ${answered} respondidas</p>
-    <span class="tag" style="background:${M.sub.c}">${esc(M.sub.t[it.ti])}</span>
-    <p class="qzq">${esc(it.q)}</p>
-    <div class="qzopts">${it.opts.map((o, j) => `<button type="button" class="qzo${M.ans[M.i] === j ? ' right' : ''}" data-simopt="${j}">${esc(o)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:14px;flex-wrap:wrap">
-      <button type="button" class="small" data-simact="prev" ${M.i === 0 ? 'disabled' : ''}>‹ Anterior</button>
-      <button type="button" class="small" data-simact="flag">${M.flags[M.i] ? '⚑ Marcada' : '⚐ Rever depois'}</button>
-      ${M.i + 1 < M.items.length ? '<button type="button" class="small go" data-simact="next">Seguinte ›</button>' : ''}
-      <button type="button" class="hl" data-simact="submit" style="margin-left:auto">Entregar teste (${answered}/${M.items.length})</button>
-    </div>`;
+  box.innerHTML = `<div class="sim-dots">${dots}</div><p class="note" style="margin:0 0 6px">Pergunta ${M.i + 1} de ${M.items.length} · ${answered} respondidas</p><span class="tag" style="background:${M.sub.c}">${esc(M.sub.t[it.ti])}</span><p class="qzq">${esc(it.q)}</p><div class="qzopts">${it.opts.map((o, j) => `<button type="button" class="qzo${M.ans[M.i] === j ? ' right' : ''}" data-simopt="${j}">${esc(o)}</button>`).join('')}</div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small" data-simact="prev" ${M.i === 0 ? 'disabled' : ''}>‹ Anterior</button><button type="button" class="small" data-simact="flag">${M.flags[M.i] ? '⚑ Marcada' : '⚐ Rever depois'}</button>${M.i + 1 < M.items.length ? '<button type="button" class="small go" data-simact="next">Seguinte ›</button>' : ''}<button type="button" class="hl" data-simact="submit" style="margin-left:auto">Entregar teste (${answered}/${M.items.length})</button></div>`;
 }
 if ($('simModal')) $('simModal').onclick = e => {
   const b = e.target.closest('button');
   if (!b || !SIM) return;
-  if (b.id === 'simX' || b.dataset.simact === 'close') {
-    clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null; return;
-  }
+  if (b.id === 'simX' || b.dataset.simact === 'close') { clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null; return; }
   if (b.dataset.simgo !== undefined) { SIM.i = +b.dataset.simgo; renderSim(); return; }
   if (b.dataset.simopt !== undefined) { SIM.ans[SIM.i] = +b.dataset.simopt; renderSim(); return; }
   if (b.dataset.simact === 'prev' && SIM.i > 0) { SIM.i--; renderSim(); return; }
@@ -599,11 +668,11 @@ if ($('simModal')) $('simModal').onclick = e => {
   if (b.dataset.simrev) {
     const [sid, ti] = b.dataset.simrev.split('-');
     clearInterval(simTick); $('simModal').hidden = true; document.body.style.overflow = ''; SIM = null;
-    if (!run) { showView('estudar', false); selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); document.querySelector('.lesson').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (!run) { selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); goStudy(); }
   }
 };
 
-/* === 6. META DIÁRIA CONFIGURÁVEL + LOJA DE RECOMPENSAS + FILTRO MATÉRIAS + JSON BACKUP === */
+/* === 6. META DIÁRIA + RECOMPENSAS + MATÉRIAS EM ACORDEÃO + JSON BACKUP === */
 function availPts() { return Math.max(0, (S.xp || 0) - (S.spentXp || 0)); }
 
 const _origRenderStats = renderStats;
@@ -618,14 +687,11 @@ renderStats = function() {
 function renderRewardsStudent() {
   const box = $('rewStudent');
   if (!box) return;
-  const bal = availPts();
-  const pending = (S.reqs || []).filter(r => r.st === 'pending');
-  box.innerHTML = `
-    <div class="rew-bal">⭐ ${bal} pontos disponíveis para trocar <span class="note" style="font-weight:500">(trocar não baixa o teu nível!)</span></div>
-    <div class="rew-grid">${(S.rewards || []).map(r => {
-      const ok = bal >= r.pts;
-      return `<div class="panel rew-card"><div><h3>${esc(r.t)}</h3><div class="rew-cost">${r.pts} pontos</div></div><button type="button" class="${ok ? 'hl' : 'small'}" data-reqrew="${r.id}" ${ok ? '' : 'disabled'}>${ok ? 'Pedir recompensa' : `Faltam ${r.pts - bal} pts`}</button></div>`;
-    }).join('')}</div>`
+  const bal = availPts(), pending = (S.reqs || []).filter(r => r.st === 'pending');
+  box.innerHTML = `<div class="rew-bal">⭐ ${bal} pontos disponíveis para trocar <span class="note" style="font-weight:500">(trocar não baixa o teu nível!)</span></div><div class="rew-grid">${(S.rewards || []).map(r => {
+    const ok = bal >= r.pts;
+    return `<div class="panel rew-card"><div><h3>${esc(r.t)}</h3><div class="rew-cost">${r.pts} pontos</div></div><button type="button" class="${ok ? 'hl' : 'small'}" data-reqrew="${r.id}" ${ok ? '' : 'disabled'}>${ok ? 'Pedir recompensa' : `Faltam ${r.pts - bal} pts`}</button></div>`;
+  }).join('')}</div>`
     + (pending.length ? `<h3 class="lh">Pedidos a aguardar aprovação dos pais</h3><ul class="rew-reqs">${pending.map(p => `<li><span><b>${esc(p.t)}</b> (${p.pts} pts · pedido em ${p.d.slice(8)}/${p.d.slice(5, 7)})</span><span class="cd soon">Pendente</span></li>`).join('')}</ul>` : '');
 }
 if ($('rewStudent')) $('rewStudent').onclick = e => {
@@ -634,31 +700,39 @@ if ($('rewStudent')) $('rewStudent').onclick = e => {
   const r = (S.rewards || []).find(x => x.id === +b.dataset.reqrew);
   if (!r || availPts() < r.pts) return;
   S.reqs.unshift({ id: Date.now(), rid: r.id, t: r.t, pts: r.pts, d: today(), st: 'pending' });
-  save();
-  showToast(`Pedido enviado aos pais: "${r.t}"!`);
+  save(); showToast(`Pedido enviado aos pais: "${r.t}"!`);
   renderRewardsStudent(); renderPaisConfig();
 };
 
-/* Filtro em "Matérias do 9.º ano" */
+/* Matérias do 9.º ano em cartões acordeão limpos (collapsed by default!) */
 let subjFilt = 'all';
-const _origRenderSubjects = renderSubjects;
+const openSubjs = new Set();
 renderSubjects = function() {
-  _origRenderSubjects();
-  if (!$('subjFilter')) return;
-  $('subjFilter').innerHTML = [['all', 'Todos os temas'], ['p1', 'Só 1.º P'], ['todo', 'Por dominar'], ['done', 'Dominados']]
-    .map(([k, lbl]) => `<button type="button" data-sf="${k}" aria-pressed="${k === subjFilt}">${lbl}</button>`).join('');
-  document.querySelectorAll('#subjects .subj').forEach((card, sIdx) => {
-    const s = SUBJ[sIdx];
-    let visibleItems = 0;
-    card.querySelectorAll('.topics li').forEach((li, tIdx) => {
-      const isDone = !!S.done[s.id + tIdx], isP1 = s.p1.includes(tIdx);
-      const show = subjFilt === 'all' || (subjFilt === 'p1' && isP1) || (subjFilt === 'todo' && !isDone) || (subjFilt === 'done' && isDone);
-      li.hidden = !show;
-      if (show) visibleItems++;
-    });
-    card.hidden = visibleItems === 0;
-  });
+  if ($('subjFilter')) {
+    $('subjFilter').innerHTML = [['all', 'Todos os temas'], ['p1', 'Só 1.º P'], ['todo', 'Por dominar'], ['done', 'Dominados']]
+      .map(([k, lbl]) => `<button type="button" data-sf="${k}" aria-pressed="${k === subjFilt}">${lbl}</button>`).join('');
+  }
+  $('subjects').innerHTML = SUBJ.map(s => {
+    const n = s.t.filter((_, i) => S.done[s.id + i]).length, p = Math.round(n / s.t.length * 100);
+    const items = s.t.map((t, i) => ({ t, i, done: !!S.done[s.id + i], p1: s.p1.includes(i) }))
+      .filter(x => subjFilt === 'all' || (subjFilt === 'p1' && x.p1) || (subjFilt === 'todo' && !x.done) || (subjFilt === 'done' && x.done));
+    if (!items.length) return '';
+    const isOpen = openSubjs.has(s.id) || subjFilt !== 'all';
+    return `<details class="panel subj" style="--c:${s.c}" data-sid="${s.id}" ${isOpen ? 'open' : ''}>
+      <summary>
+        <div class="subj-hd"><h3>${esc(s.n)}</h3><span class="subj-cnt">${n} de ${s.t.length} <span class="subj-chev">▾</span></span></div>
+        <div class="bar"><i style="width:${p}%"></i></div>
+      </summary>
+      <ul class="topics">${items.map(x => `<li class="${x.done ? 'ok' : ''}"><input type="checkbox" id="tp-${s.id}-${x.i}" data-k="${s.id + x.i}" ${x.done ? 'checked' : ''}><span>${esc(x.t)}${x.p1 ? ' <em class="p1">1.º P</em>' : ''}${curOf(s.id, x.i) ? ' <em class="p1 aulab">na aula</em>' : ''}</span><button type="button" data-s="${s.id}" data-i="${x.i}">Estudar</button></li>`).join('')}</ul>
+    </details>`;
+  }).join('') || '<p class="note">Nenhum tema corresponde a este filtro.</p>';
 };
+$('subjects').addEventListener('toggle', e => {
+  const d = e.target;
+  if (d && d.dataset && d.dataset.sid) {
+    if (d.open) openSubjs.add(d.dataset.sid); else openSubjs.delete(d.dataset.sid);
+  }
+}, true);
 if ($('subjFilter')) $('subjFilter').onclick = e => {
   const b = e.target.closest('button[data-sf]');
   if (!b) return;
@@ -666,58 +740,43 @@ if ($('subjFilter')) $('subjFilter').onclick = e => {
   renderSubjects();
 };
 
-/* Exportar / Importar cópia em ficheiro .json */
 if ($('bkJsonExp')) $('bkJsonExp').onclick = () => {
   S.bk = today(); save(); renderBk();
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `estudo-simao-${today()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  showToast('Ficheiro de cópia guardado!');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `estudo-simao-${today()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500); showToast('Ficheiro de cópia guardado!');
 };
 if ($('bkJsonImp')) $('bkJsonImp').onchange = async e => {
-  const f = e.target.files && e.target.files[0];
-  if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
   try {
     const data = JSON.parse(await f.text());
     if (!data || typeof data !== 'object' || !('xp' in data)) throw 0;
-    S = merge(data, S);
-    ensureV2State();
-    save(); renderAll();
+    S = merge(data, S); ensureV2State(); save(); renderAll();
     showToast('Progresso restaurado a partir do ficheiro!');
-  } catch (err) {
-    showToast('Ficheiro inválido. Escolhe uma cópia do Estudo do Simão.');
-  }
+  } catch (err) { showToast('Ficheiro inválido. Escolhe uma cópia do Estudo do Simão.'); }
   e.target.value = '';
 };
 
 /* === 7. ÁREA DOS PAIS PROTEGIDA POR PIN + WHATSAPP + GIAE + RECOMPENSAS === */
 let paisUnlocked = false, pinEntry = '';
 function syncPaisLock() {
-  const gate = $('paisGate');
-  const bar = $('paisBar');
+  const gate = $('paisGate'), bar = $('paisBar');
   if (!gate) return;
   const isPais = view === 'pais';
-  document.querySelectorAll('section[data-view="pais"]').forEach(sec => {
-    sec.hidden = !isPais || !paisUnlocked;
-  });
   gate.hidden = !isPais || paisUnlocked;
   if (bar) bar.hidden = !isPais || !paisUnlocked;
   if (isPais && !paisUnlocked) renderPinDots();
+  applySubTabs();
 }
 function renderPinDots(err = false) {
-  const d = $('pinDots');
-  if (!d) return;
+  const d = $('pinDots'); if (!d) return;
   d.classList.toggle('err', err);
   d.innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < pinEntry.length ? 'on' : ''}"></i>`).join('');
   if ($('pinHint')) $('pinHint').hidden = S.pin !== '1234';
 }
 function pushPinDigit(dig) {
   if (pinEntry.length >= 4) return;
-  pinEntry += dig;
-  renderPinDots(false);
+  pinEntry += dig; renderPinDots(false);
   if (pinEntry.length === 4) {
     if (pinEntry === String(S.pin)) {
       paisUnlocked = true; pinEntry = '';
@@ -731,8 +790,7 @@ function pushPinDigit(dig) {
   }
 }
 if ($('pinPad')) $('pinPad').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.d) pushPinDigit(b.dataset.d);
   else if (b.dataset.act === 'clr') { pinEntry = ''; renderPinDots(false); if ($('pinMsg')) $('pinMsg').textContent = ''; }
   else if (b.dataset.act === 'bk') { pinEntry = pinEntry.slice(0, -1); renderPinDots(false); }
@@ -743,28 +801,27 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { pinEntry = pinEntry.slice(0, -1); renderPinDots(false); }
 });
 if ($('btnLockPais')) $('btnLockPais').onclick = () => {
-  paisUnlocked = false; pinEntry = '';
-  syncPaisLock();
-  showToast('Área dos Pais bloqueada.');
+  paisUnlocked = false; pinEntry = ''; syncPaisLock(); showToast('Área dos Pais bloqueada.');
 };
 
-/* Interceptar showView para aplicar o bloqueio PIN na aba Pais */
 const _origShowView = showView;
 showView = function(v, scroll = true) {
   _origShowView(v, scroll);
   syncPaisLock();
+  if (v === 'estudar') {
+    document.body.classList.toggle('estudar-home', estudarMode === 'home');
+    document.body.classList.toggle('estudar-study', estudarMode === 'study');
+    if (estudarMode === 'home') syncHomePickers();
+  }
   if (v === 'testes') renderFlashcards(false);
   if (v === 'progresso') renderRewardsStudent();
   if (v === 'pais' && paisUnlocked) renderPaisConfig();
 };
 
-/* WhatsApp 1-clique no Resumo da semana */
 if ($('wkWa')) $('wkWa').onclick = () => {
-  const txt = $('wkText').textContent || '';
-  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  window.open('https://wa.me/?text=' + encodeURIComponent($('wkText').textContent || ''), '_blank', 'noopener');
 };
 
-/* GIAE Parser Melhorado: Exemplo de teste + Confirmar todos */
 if ($('sumDemo')) $('sumDemo').onclick = () => {
   $('sumIn').value = [
     'Matemática: Resolução de equações do 2.º grau completas com a fórmula resolvente e binómio discriminante.',
@@ -778,9 +835,7 @@ $('sumGo').onclick = () => {
   _origSumGo();
   if (aRes && aRes.length > 1) {
     const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'go';
-    allBtn.style.marginTop = '10px';
+    allBtn.type = 'button'; allBtn.className = 'go'; allBtn.style.marginTop = '10px';
     allBtn.textContent = `Confirmar todos (${aRes.length} disciplinas)`;
     allBtn.onclick = () => {
       S.cur = S.cur || {};
@@ -793,50 +848,31 @@ $('sumGo').onclick = () => {
   }
 };
 
-/* Painel dos Pais: Recompensas, Pedidos, Meta Diária e PIN */
 function renderPaisConfig() {
   if (!$('paisReqs')) return;
   const pend = (S.reqs || []).filter(r => r.st === 'pending');
   const hist = (S.reqs || []).filter(r => r.st !== 'pending').slice(0, 5);
   $('paisBarBadge').textContent = pend.length ? `${pend.length} pedido(s) de recompensa por aprovar` : 'Tudo atualizado';
-  $('paisReqs').innerHTML = pend.length ? pend.map(p => `
-    <li>
-      <span><b>${esc(p.t)}</b> · ${p.pts} pts (${p.d.slice(8)}/${p.d.slice(5, 7)})</span>
-      <span style="display:flex;gap:6px">
-        <button type="button" class="small hl" data-appreq="${p.id}">Aprovar</button>
-        <button type="button" class="small red" data-rejreq="${p.id}">Recusar</button>
-      </span>
-    </li>`).join('')
+  $('paisReqs').innerHTML = pend.length ? pend.map(p => `<li><span><b>${esc(p.t)}</b> · ${p.pts} pts (${p.d.slice(8)}/${p.d.slice(5, 7)})</span><span style="display:flex;gap:6px"><button type="button" class="small hl" data-appreq="${p.id}">Aprovar</button><button type="button" class="small red" data-rejreq="${p.id}">Recusar</button></span></li>`).join('')
     : '<li><span class="note">Sem pedidos pendentes do Simão.</span></li>';
-  if (hist.length) {
-    $('paisReqs').innerHTML += hist.map(p => `<li><span>${esc(p.t)} (${p.pts} pts)</span><span class="cd${p.st === 'ok' ? '' : ' now'}">${p.st === 'ok' ? 'Aprovado ✓' : 'Recusado'}</span></li>`).join('');
-  }
-  $('paisRewList').innerHTML = (S.rewards || []).map(r => `
-    <li><span><b>${esc(r.t)}</b> — ${r.pts} pts</span><button type="button" class="small red" data-delrew="${r.id}">Apagar</button></li>`).join('');
+  if (hist.length) $('paisReqs').innerHTML += hist.map(p => `<li><span>${esc(p.t)} (${p.pts} pts)</span><span class="cd${p.st === 'ok' ? '' : ' now'}">${p.st === 'ok' ? 'Aprovado ✓' : 'Recusado'}</span></li>`).join('');
+  $('paisRewList').innerHTML = (S.rewards || []).map(r => `<li><span><b>${esc(r.t)}</b> — ${r.pts} pts</span><button type="button" class="small red" data-delrew="${r.id}">Apagar</button></li>`).join('');
   if ($('cfgGoal')) $('cfgGoal').value = String(S.goal || 45);
   if ($('cfgGoalVal')) $('cfgGoalVal').textContent = `${S.goal || 45} min/dia`;
 }
 if ($('paisReqs')) $('paisReqs').onclick = e => {
-  const b = e.target.closest('button');
-  if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.appreq) {
-    const req = S.reqs.find(x => x.id === +b.dataset.appreq);
-    if (!req || req.st !== 'pending') return;
-    req.st = 'ok';
-    S.spentXp = (S.spentXp || 0) + req.pts;
-    save(); renderPaisConfig(); renderRewardsStudent();
-    showToast(`Recompensa aprovada: "${req.t}"!`);
+    const req = S.reqs.find(x => x.id === +b.dataset.appreq); if (!req || req.st !== 'pending') return;
+    req.st = 'ok'; S.spentXp = (S.spentXp || 0) + req.pts;
+    save(); renderPaisConfig(); renderRewardsStudent(); showToast(`Recompensa aprovada: "${req.t}"!`);
   } else if (b.dataset.rejreq) {
-    const req = S.reqs.find(x => x.id === +b.dataset.rejreq);
-    if (!req) return;
-    req.st = 'no';
-    save(); renderPaisConfig(); renderRewardsStudent();
-    showToast('Pedido recusado (pontos devolvidos).');
+    const req = S.reqs.find(x => x.id === +b.dataset.rejreq); if (!req) return;
+    req.st = 'no'; save(); renderPaisConfig(); renderRewardsStudent(); showToast('Pedido recusado.');
   }
 };
 if ($('paisRewList')) $('paisRewList').onclick = e => {
-  const b = e.target.closest('button[data-delrew]');
-  if (!b) return;
+  const b = e.target.closest('button[data-delrew]'); if (!b) return;
   S.rewards = (S.rewards || []).filter(r => r.id !== +b.dataset.delrew);
   save(); renderPaisConfig(); renderRewardsStudent();
 };
@@ -846,33 +882,29 @@ if ($('rewAddForm')) $('rewAddForm').onsubmit = e => {
   if (!t || !pts || pts < 10) return;
   S.rewards.push({ id: Date.now(), t: t.slice(0, 80), pts });
   $('rewTitleIn').value = ''; $('rewPtsIn').value = '';
-  save(); renderPaisConfig(); renderRewardsStudent();
-  showToast('Recompensa adicionada!');
+  save(); renderPaisConfig(); renderRewardsStudent(); showToast('Recompensa adicionada!');
 };
 if ($('cfgGoal')) $('cfgGoal').oninput = e => {
-  S.goal = +e.target.value;
-  $('cfgGoalVal').textContent = `${S.goal} min/dia`;
-  save(); renderStats();
+  S.goal = +e.target.value; $('cfgGoalVal').textContent = `${S.goal} min/dia`; save(); renderStats();
 };
 if ($('pinChangeForm')) $('pinChangeForm').onsubmit = e => {
   e.preventDefault();
   const np = ($('pinNewIn').value || '').trim();
   if (!/^\d{4}$/.test(np)) { $('pinChMsg').textContent = 'O PIN deve ter exatamente 4 algarismos.'; return; }
-  S.pin = np;
-  $('pinNewIn').value = '';
-  save();
-  $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!';
-  showToast('Novo PIN guardado.');
+  S.pin = np; $('pinNewIn').value = ''; save();
+  $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!'; showToast('Novo PIN guardado.');
 };
 
-/* Incluir renders v2 no renderAll() */
+/* Override renderAll para manter Home pickers e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
   ensureV2State();
   _origRenderAll();
+  syncHomePickers();
   renderFlashcards(false);
   renderRewardsStudent();
   if (paisUnlocked) renderPaisConfig();
   syncPaisLock();
   syncZenBar();
 };
+setEstudarMode('home', false);
