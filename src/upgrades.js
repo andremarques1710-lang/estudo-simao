@@ -1648,7 +1648,7 @@ function renderCloudSync() {
       : '☁️ Sincronização automática (Cloud)';
     const btns = u
       ? `<button type="button" class="small hl" data-cloud="push">Sincronizar agora</button><button type="button" class="small red" data-cloud="out">Terminar sessão</button>`
-      : `<button type="button" class="go" data-cloud="in" style="min-height:44px;font-size:15px">☁️ Entrar com Google (Sincronizar)</button>`;
+      : `<button type="button" class="go" data-cloud="in" style="min-height:44px;font-size:15px">☁️ Entrar com Google (Sincronizar)</button>${st === 'error' ? '<button type="button" class="small" data-cloud="redir">Tentar sem popup</button>' : ''}`;
     box.innerHTML = `
       <div class="panel cloud-card${cls}">
         <div class="cloud-top"><b><i class="cloud-dot"></i>${title}</b></div>
@@ -1659,6 +1659,8 @@ function renderCloudSync() {
   if (paisMini) {
     if (u) {
       paisMini.innerHTML = `<span class="cd" style="background:var(--lime);color:#13214f">☁️ Cloud ativa</span>`;
+    } else if (st === 'connecting') {
+      paisMini.innerHTML = `<span class="cd soon">☁️ A ligar...</span>`;
     } else {
       paisMini.innerHTML = `<button type="button" class="small go" data-cloud="in">☁️ Ligar Cloud</button>`;
     }
@@ -1668,8 +1670,9 @@ function renderCloudSync() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-cloud]');
   if (!b) return;
-  if (!window.__cloudSync) { showToast('Sincronização indisponível sem internet.'); return; }
+  if (!window.__cloudSync) { showToast('A carregar Firebase... tenta novamente em 2 segundos (verifica a internet).'); return; }
   if (b.dataset.cloud === 'in') window.__cloudSync.signIn();
+  else if (b.dataset.cloud === 'redir') window.__cloudSync.signInRedirect();
   else if (b.dataset.cloud === 'out') window.__cloudSync.signOut();
   else if (b.dataset.cloud === 'push') { window.__cloudSync.pushNow(); showToast('A sincronizar com a cloud...'); }
 });
@@ -1691,10 +1694,22 @@ window.__estudoApp = {
     showToast('☁️ Atualizado em tempo real!');
   },
   onCloudStatus: (info) => {
+    const prev = cloudSt.status;
     cloudSt = info;
-    if (info.status === 'synced') setSync('Sincronizado em tempo real na cloud.');
-    else if (info.status === 'offline') setSync('Offline — guardado neste aparelho.');
-    else setSync('Guardado neste aparelho (entra com Google para sincronizar).');
+    if (info.status === 'synced') {
+      setSync('Sincronizado em tempo real na cloud.');
+      if (prev !== 'synced') showToast('☁️ Sincronizado na cloud com sucesso!');
+    } else if (info.status === 'error') {
+      setSync(info.detail || 'Erro na cloud.');
+      showToast('⚠️ ' + (info.detail || 'Erro na ligação à cloud.'));
+      if ($('paisBarBadge') && view === 'pais') $('paisBarBadge').textContent = '⚠️ ' + (info.detail || 'Erro Cloud');
+    } else if (info.status === 'connecting') {
+      showToast('☁️ ' + (info.detail || 'A abrir login Google...'));
+    } else if (info.status === 'offline') {
+      setSync('Offline — guardado neste aparelho.');
+    } else {
+      setSync('Guardado neste aparelho (entra com Google para sincronizar).');
+    }
     renderCloudSync();
   }
 };

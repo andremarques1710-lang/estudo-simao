@@ -126,8 +126,13 @@ try {
   }
 
   // Tratar regresso de signInWithRedirect (telemóveis/PWA)
-  getRedirectResult(auth).catch((err) => {
-    if (err && err.code) console.warn('Redirect sign-in note:', err.code);
+  getRedirectResult(auth).then((res) => {
+    if (res && res.user) notifyUI('synced', 'Sessão iniciada com ' + (res.user.email || 'Google') + '!');
+  }).catch((err) => {
+    if (err && err.code) {
+      console.error('Redirect sign-in error:', err);
+      notifyUI('error', 'Erro no login Google (' + err.code + ').');
+    }
   });
 
   onAuthStateChanged(auth, (user) => {
@@ -143,22 +148,33 @@ try {
   });
 
   window.__cloudSync = {
-    async signIn() {
-      notifyUI('connecting', 'A abrir login Google...');
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        const code = (err && err.code) || '';
+    signIn() {
+      notifyUI('connecting', 'A abrir janela de login Google...');
+      // Chamar signInWithPopup diretamente no clique (sem await antes) para o telemóvel não bloquear o popup
+      signInWithPopup(auth, provider).catch((err) => {
+        console.error('Firebase signInWithPopup error:', err);
+        const code = (err && err.code) || 'erro';
         if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          await signInWithRedirect(auth, provider);
+          notifyUI('connecting', 'Popup bloqueado — a redirecionar para o login Google...');
+          signInWithRedirect(auth, provider).catch((e2) => {
+            notifyUI('error', 'Não deu para abrir login Google (' + ((e2 && e2.code) || 'erro') + ').');
+          });
         } else if (code === 'auth/unauthorized-domain') {
-          notifyUI('error', 'Domínio não autorizado — adiciona andremarques1710-lang.github.io em Firebase → Authentication → Definições → Domínios autorizados.');
-        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-          notifyUI('error', 'Não foi possível iniciar sessão (' + (code || 'erro') + ').');
+          notifyUI('error', 'Falta autorizar o domínio «andremarques1710-lang.github.io» em Firebase → Authentication → Configurações → Domínios autorizados.');
+        } else if (code === 'auth/operation-not-allowed') {
+          notifyUI('error', 'Falta ativar o provedor Google em Firebase → Authentication → Método de login → Google → Ativar.');
+        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          notifyUI('signed_out', 'Janela de login fechada antes de concluir.');
         } else {
-          notifyUI('signed_out', 'Início de sessão cancelado.');
+          notifyUI('error', 'Erro no login Google (' + code + '). Tenta abrir no Chrome/Safari fora da app ou verifica o Firebase.');
         }
-      }
+      });
+    },
+    signInRedirect() {
+      notifyUI('connecting', 'A redirecionar para o login Google...');
+      signInWithRedirect(auth, provider).catch((err) => {
+        notifyUI('error', 'Erro no redirecionamento (' + ((err && err.code) || 'erro') + ').');
+      });
     },
     async signOut() {
       if (unsubSnap) { unsubSnap(); unsubSnap = null; }

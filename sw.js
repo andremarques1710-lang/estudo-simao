@@ -1,4 +1,4 @@
-const CACHE = 'estudo-simao-v3-3';
+const CACHE = 'estudo-simao-v3-4';
 const ASSETS = [
   './',
   './index.html',
