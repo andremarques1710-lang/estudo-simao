@@ -6,7 +6,7 @@
 /* === 1. COMPACT TOP NAV (desktop) & 4-ACROSS BOTTOM BAR (mobile) === */
 body{position:relative}
 @media(min-width:701px){
-  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 136px 8px max(4vw,14px)}
+  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 235px 8px max(4vw,14px)}
   .nav>button[data-v]{flex:0 1 148px;min-height:42px;font-size:15px}
   .nav-utils{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9px);right:max(2vw,12px);z-index:35;display:flex;gap:6px;align-items:center}
 }
@@ -21,7 +21,7 @@ body.zen-focus .nav-utils{display:none!important}
   .nav-utils{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;gap:4px;background:var(--panel);padding:3px;border:2px solid var(--edge);border-radius:12px;box-shadow:2px 2px 0 var(--edge)}
   .nav-util{min-width:34px!important;min-height:32px!important;padding:4px 6px!important;border-width:0!important;box-shadow:none!important}
   .nav-util span.u-lbl{display:none}
-  .hero .hi,.hero h1{padding-right:52px}
+  .hero .hi,.hero h1{padding-right:94px}
 }
 
 /* === 2. COMPACT HERO STRIP (calm, half height, zero clutter) === */
@@ -61,7 +61,7 @@ body.zen-focus .nav-utils{display:none!important}
 .subtabs .st-badge{font-size:12px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--hl);color:var(--hlink)}
 .subtabs button[aria-selected=true] .st-badge{background:var(--lime);color:#13214f}
 @media(max-width:700px){
-  .subtabs-wrap{padding:12px 58px 0 max(4vw,14px)}
+  .subtabs-wrap{padding:12px 96px 0 max(4vw,14px)}
   .subtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .subtabs::-webkit-scrollbar{display:none}
   .subtabs button{font-size:13.5px;padding:6px 12px;min-height:38px}

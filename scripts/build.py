@@ -17,11 +17,15 @@ html = base
 old_head = '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>'
 new_head = (
     '<title>Estudo do Simão — 9.º Ano</title>'
-    '<meta name="description" content="App de estudo gamificada para o 9.º ano: missão diária clara, lições interativas, Pomodoro, flashcards SM-2, simulador de testes, GIAE e área dos pais.">'
+    '<meta name="description" content="App de estudo gamificada para o 9.º ano: missão diária inteligente, lições interativas, Pomodoro, flashcards SM-2, simulador de testes, GIAE e área dos pais.">'
     '<meta name="theme-color" content="#2f45ff">'
+    '<meta name="mobile-web-app-capable" content="yes">'
     '<meta name="apple-mobile-web-app-capable" content="yes">'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
     '<meta name="apple-mobile-web-app-title" content="Estudo Simão">'
     '<link rel="manifest" href="./manifest.webmanifest">'
+    '<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">'
+    '<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">'
     '<link rel="icon" href="./icon.svg" type="image/svg+xml">'
     '<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>'
     '</head><body>'
@@ -40,9 +44,13 @@ assert nav_end_marker in html, "Could not locate </nav>"
 nav_insert = '''</button>
 </nav>
 <div class="nav-utils" id="navUtils">
+  <button type="button" class="nav-util pwa-btn" id="btnInstall" title="Instalar como app no telemóvel ou computador">📲 <span class="u-lbl">Instalar</span></button>
   <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
-  <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
 </div>
+<div class="quiz" id="installModal" hidden><div class="panel qzcard" role="dialog" aria-modal="true" aria-labelledby="instTitle" style="max-width:460px">
+  <div class="qzhead"><b id="instTitle">📲 Instalar o Estudo do Simão</b><button type="button" id="instX" class="small">Fechar</button></div>
+  <div id="instBody"></div>
+</div></div>
 
 <div class="zen-bar" id="zenBar" aria-label="Barra do Modo Foco">
   <div class="zen-left">

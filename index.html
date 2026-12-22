@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Estudo do Simão — 9.º Ano</title><meta name="description" content="App de estudo gamificada para o 9.º ano: missão diária clara, lições interativas, Pomodoro, flashcards SM-2, simulador de testes, GIAE e área dos pais."><meta name="theme-color" content="#2f45ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Estudo Simão"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Estudo do Simão — 9.º Ano</title><meta name="description" content="App de estudo gamificada para o 9.º ano: missão diária inteligente, lições interativas, Pomodoro, flashcards SM-2, simulador de testes, GIAE e área dos pais."><meta name="theme-color" content="#2f45ff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Estudo Simão"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="icon" href="./icon.svg" type="image/svg+xml"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Estudo do Simão</title>
 <meta name="claude:search" content="Uma app de estudo para um aluno do 9.º ano em Portugal: separadores Estudar, Testes, Progresso e Pais; missão do dia; cópia de segurança do progresso; lições com esquemas, exemplos resolvidos e exercícios, mini-testes de escolha múltipla corrigidos na hora, temporizador de foco tipo pomodoro, cartões de pergunta e resposta, lista de matérias para marcar como dominadas, o que está a ser dado nas aulas (a partir dos sumários colados do GIAE), próximos testes com contagem decrescente e a matéria de cada um, plano semanal com avisos de revisão, resumo semanal para os pais e caderno de dúvidas. Tem aspeto de jogo, com nível, pontos, medalhas e confettis, sobre papel quadriculado azul. Também conhecida como planner de estudo, study timer ou flashcards.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -329,7 +329,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 /* === 1. COMPACT TOP NAV (desktop) & 4-ACROSS BOTTOM BAR (mobile) === */
 body{position:relative}
 @media(min-width:701px){
-  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 136px 8px max(4vw,14px)}
+  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 235px 8px max(4vw,14px)}
   .nav>button[data-v]{flex:0 1 148px;min-height:42px;font-size:15px}
   .nav-utils{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9px);right:max(2vw,12px);z-index:35;display:flex;gap:6px;align-items:center}
 }
@@ -344,7 +344,7 @@ body.zen-focus .nav-utils{display:none!important}
   .nav-utils{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;gap:4px;background:var(--panel);padding:3px;border:2px solid var(--edge);border-radius:12px;box-shadow:2px 2px 0 var(--edge)}
   .nav-util{min-width:34px!important;min-height:32px!important;padding:4px 6px!important;border-width:0!important;box-shadow:none!important}
   .nav-util span.u-lbl{display:none}
-  .hero .hi,.hero h1{padding-right:52px}
+  .hero .hi,.hero h1{padding-right:94px}
 }
 
 /* === 2. COMPACT HERO STRIP (calm, half height, zero clutter) === */
@@ -384,7 +384,7 @@ body.zen-focus .nav-utils{display:none!important}
 .subtabs .st-badge{font-size:12px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--hl);color:var(--hlink)}
 .subtabs button[aria-selected=true] .st-badge{background:var(--lime);color:#13214f}
 @media(max-width:700px){
-  .subtabs-wrap{padding:12px 58px 0 max(4vw,14px)}
+  .subtabs-wrap{padding:12px 96px 0 max(4vw,14px)}
   .subtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .subtabs::-webkit-scrollbar{display:none}
   .subtabs button{font-size:13.5px;padding:6px 12px;min-height:38px}
@@ -647,9 +647,13 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
   <button type="button" data-v="pais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 2 4 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pais</button>
 </nav>
 <div class="nav-utils" id="navUtils">
+  <button type="button" class="nav-util pwa-btn" id="btnInstall" title="Instalar como app no telemóvel ou computador">📲 <span class="u-lbl">Instalar</span></button>
   <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
-  <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
 </div>
+<div class="quiz" id="installModal" hidden><div class="panel qzcard" role="dialog" aria-modal="true" aria-labelledby="instTitle" style="max-width:460px">
+  <div class="qzhead"><b id="instTitle">📲 Instalar o Estudo do Simão</b><button type="button" id="instX" class="small">Fechar</button></div>
+  <div id="instBody"></div>
+</div></div>
 
 <div class="zen-bar" id="zenBar" aria-label="Barra do Modo Foco">
   <div class="zen-left">
@@ -2370,23 +2374,74 @@ if ($('btnTheme')) {
 }
 
 let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+function syncInstallBtn() {
+  if (!$('btnInstall')) return;
+  $('btnInstall').hidden = isStandalone();
+}
+syncInstallBtn();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredInstall = e;
-  if ($('btnInstall')) $('btnInstall').hidden = false;
+  syncInstallBtn();
 });
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  if ($('btnInstall')) $('btnInstall').hidden = true;
+  if ($('installModal')) $('installModal').hidden = true;
+  showToast('App instalada com sucesso! 🎉');
+});
+function openInstallGuide() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const steps = isIOS ? `
+    <p style="margin:0 0 8px">No <b>iPhone ou iPad (Safari)</b> instala-se em 3 toques:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Certifica-te de que abriste este link no <b>Safari</b>.</li>
+      <li>Toca no botão <b>Partilhar</b> (quadrado com seta para cima <code>□↑</code> na barra em baixo).</li>
+      <li>Desliza e toca em <b>«Adicionar ao ecrã principal»</b> → <b>Adicionar</b>.</li>
+    </ol>`
+    : isAndroid ? `
+    <p style="margin:0 0 8px">No <b>Android (Chrome / Edge)</b> instala-se em 2 toques:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Toca nos <b>3 pontinhos (⋮)</b> no canto superior direito do Chrome.</li>
+      <li>Escolhe <b>«Instalar aplicação»</b> ou <b>«Adicionar ao ecrã principal»</b> → <b>Instalar</b>.</li>
+    </ol>`
+    : `
+    <p style="margin:0 0 8px">No <b>Computador (Chrome / Edge)</b>:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Clica no ícone de <b>Instalar app</b> no lado direito da barra de endereço (ou no menu <code>⋮</code> → <i>Instalar Estudo do Simão</i>).</li>
+    </ol>`;
+  $('instBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <img src="./icon-192.png" alt="Ícone Estudo do Simão" style="width:56px;height:56px;border-radius:14px;border:2px solid var(--edge)">
+      <div><b>Estudo do Simão — 9.º Ano</b><div class="note">Abre em ecrã inteiro e funciona mesmo sem internet.</div></div>
+    </div>
+    ${steps}
+    <p class="note" style="margin:0">Depois de instalada, fica com o ícone <b>9º</b> no ecrã inicial como qualquer outra app!</p>`;
+  $('installModal').hidden = false;
+}
 if ($('btnInstall')) {
   $('btnInstall').onclick = async () => {
-    if (!deferredInstall) return;
-    deferredInstall.prompt();
-    const res = await deferredInstall.userChoice.catch(() => null);
-    if (res && res.outcome === 'accepted') $('btnInstall').hidden = true;
-    deferredInstall = null;
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      const res = await deferredInstall.userChoice.catch(() => null);
+      if (res && res.outcome === 'accepted') {
+        $('btnInstall').hidden = true;
+        showToast('A instalar o Estudo do Simão...');
+      }
+      deferredInstall = null;
+      return;
+    }
+    openInstallGuide();
   };
 }
+if ($('instX')) $('instX').onclick = () => { $('installModal').hidden = true; };
+if ($('installModal')) $('installModal').onclick = e => { if (e.target === $('installModal')) $('installModal').hidden = true; };
 
 /* === 2. MODO FOCO ECRÃ INTEIRO === */
 let zenOn = false;

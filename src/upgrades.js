@@ -216,23 +216,74 @@ if ($('btnTheme')) {
 }
 
 let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+function syncInstallBtn() {
+  if (!$('btnInstall')) return;
+  $('btnInstall').hidden = isStandalone();
+}
+syncInstallBtn();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredInstall = e;
-  if ($('btnInstall')) $('btnInstall').hidden = false;
+  syncInstallBtn();
 });
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  if ($('btnInstall')) $('btnInstall').hidden = true;
+  if ($('installModal')) $('installModal').hidden = true;
+  showToast('App instalada com sucesso! 🎉');
+});
+function openInstallGuide() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const steps = isIOS ? `
+    <p style="margin:0 0 8px">No <b>iPhone ou iPad (Safari)</b> instala-se em 3 toques:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Certifica-te de que abriste este link no <b>Safari</b>.</li>
+      <li>Toca no botão <b>Partilhar</b> (quadrado com seta para cima <code>□↑</code> na barra em baixo).</li>
+      <li>Desliza e toca em <b>«Adicionar ao ecrã principal»</b> → <b>Adicionar</b>.</li>
+    </ol>`
+    : isAndroid ? `
+    <p style="margin:0 0 8px">No <b>Android (Chrome / Edge)</b> instala-se em 2 toques:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Toca nos <b>3 pontinhos (⋮)</b> no canto superior direito do Chrome.</li>
+      <li>Escolhe <b>«Instalar aplicação»</b> ou <b>«Adicionar ao ecrã principal»</b> → <b>Instalar</b>.</li>
+    </ol>`
+    : `
+    <p style="margin:0 0 8px">No <b>Computador (Chrome / Edge)</b>:</p>
+    <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:6px">
+      <li>Clica no ícone de <b>Instalar app</b> no lado direito da barra de endereço (ou no menu <code>⋮</code> → <i>Instalar Estudo do Simão</i>).</li>
+    </ol>`;
+  $('instBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <img src="./icon-192.png" alt="Ícone Estudo do Simão" style="width:56px;height:56px;border-radius:14px;border:2px solid var(--edge)">
+      <div><b>Estudo do Simão — 9.º Ano</b><div class="note">Abre em ecrã inteiro e funciona mesmo sem internet.</div></div>
+    </div>
+    ${steps}
+    <p class="note" style="margin:0">Depois de instalada, fica com o ícone <b>9º</b> no ecrã inicial como qualquer outra app!</p>`;
+  $('installModal').hidden = false;
+}
 if ($('btnInstall')) {
   $('btnInstall').onclick = async () => {
-    if (!deferredInstall) return;
-    deferredInstall.prompt();
-    const res = await deferredInstall.userChoice.catch(() => null);
-    if (res && res.outcome === 'accepted') $('btnInstall').hidden = true;
-    deferredInstall = null;
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      const res = await deferredInstall.userChoice.catch(() => null);
+      if (res && res.outcome === 'accepted') {
+        $('btnInstall').hidden = true;
+        showToast('A instalar o Estudo do Simão...');
+      }
+      deferredInstall = null;
+      return;
+    }
+    openInstallGuide();
   };
 }
+if ($('instX')) $('instX').onclick = () => { $('installModal').hidden = true; };
+if ($('installModal')) $('installModal').onclick = e => { if (e.target === $('installModal')) $('installModal').hidden = true; };
 
 /* === 2. MODO FOCO ECRÃ INTEIRO === */
 let zenOn = false;
