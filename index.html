@@ -841,6 +841,9 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .tb-foot{justify-content:space-between!important;align-items:center;flex-wrap:wrap;gap:10px}
 .tb-chap-nav{display:flex;gap:8px;align-items:center}
 .tb-chap-nav button{flex:none;min-height:40px!important;padding:6px 12px!important;font-size:14px!important}
+.tb-res-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1.5px solid var(--line)}
+.tb-res-head b{font-size:17.5px;color:var(--ink)}
+.tb-res-head button{flex:none;min-height:34px!important;padding:4px 10px!important;font-size:13px!important}
 
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
@@ -2677,9 +2680,9 @@ function labHtml(key) {
 /* === Estudo do Simão v4.0 — Simples, Claro & Só Matéria Já Dada === */
 if (typeof VIEWS !== 'undefined' && !VIEWS.includes('materia')) VIEWS.splice(1, 0, 'materia');
 if (typeof STEPS !== 'undefined' && STEPS.length >= 3) {
-  STEPS[0] = ['Ler', 'Lê com calma um ponto de cada vez. Tenta explicar por palavras tuas.', 0];
-  STEPS[1] = ['Lembrar', 'O resumo está tapado. Escreve ou diz em voz alta o que te lembras e depois confirma.', .45];
-  STEPS[2] = ['Praticar', 'Testa o que aprendeste com perguntas rápidas e exercícios.', .75];
+  STEPS[0] = ['Manual', 'Lê o capítulo com calma.', 0];
+  STEPS[1] = ['Resumo', 'Relembra os pontos essenciais num olhar.', .45];
+  STEPS[2] = ['Praticar', 'Testa o que aprendeste com perguntas e exercícios.', .75];
 }
 
 const DEF_REWARDS = [
@@ -3076,8 +3079,9 @@ function syncPrepPill() {
 $('checklist').addEventListener('change', syncPrepPill);
 syncPrepPill();
 
-/* === 3. APRESENTAÇÃO TIPO LIVRO ESCOLAR (MANUAL COMPLETO POR DEFEITO) + LABORATÓRIOS + FQ === */
+/* === 3. APRESENTAÇÃO TIPO LIVRO ESCOLAR (1. MANUAL · 2. RESUMO · 3. PRATICAR) === */
 if (typeof lMode !== 'undefined') lMode = 'full';
+let resumoHidden = false;
 const _origRenderLesson = renderLesson;
 renderLesson = function() {
   _origRenderLesson();
@@ -3093,8 +3097,7 @@ renderLesson = function() {
   const body = $('lBody');
   if ($('lSub')) $('lSub').textContent = `${s.n} · Capítulo ${chNum} de ${s.t.length}`;
 
-  if (lTab === 0 && d && lMode === 'full') {
-    const modeSwitch = `<div class="tb-mode chips" style="margin-bottom:16px"><button type="button" data-m="full" aria-pressed="true">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="false">📝 Só resumo</button></div>`;
+  if (lTab === 0 && d) {
     const figHtml = FIG[s.id + '-' + ti] ? `<figure class="fig2 tb-fig"><div class="tb-fig-lbl">Esquema do capítulo</div>${FIG[s.id + '-' + ti]()}</figure>` : '';
     const labBlock = LABS[s.id + '-' + ti] ? labHtml(s.id + '-' + ti) : '';
     const secsHtml = d.s.map((x, idx) => {
@@ -3117,44 +3120,41 @@ renderLesson = function() {
       : '';
     const prevBtn = ti > 0 ? `<button type="button" class="small" data-chap="${ti - 1}">← Cap. ${ti}</button>` : '<span></span>';
     const nextChapBtn = ti + 1 < s.t.length ? `<button type="button" class="small" data-chap="${ti + 1}">Cap. ${ti + 2} →</button>` : '<span></span>';
-    body.innerHTML = modeSwitch
-      + `<div class="tb-chapter">${secsHtml}</div>`
+    body.innerHTML = `<div class="tb-chapter">${secsHtml}</div>`
       + fixarHtml + worksHtml + warnHtml
-      + `<div class="lesson-next-bar tb-foot"><div class="tb-chap-nav">${prevBtn}${nextChapBtn}</div><button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button></div>`;
+      + `<div class="lesson-next-bar tb-foot"><div class="tb-chap-nav">${prevBtn}${nextChapBtn}</div><button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Resumo →</button></div>`;
     return;
   }
 
   if (lTab === 0) {
-    // Modo resumo rápido
-    const chips = body.querySelector('.chips');
-    if (chips) chips.innerHTML = `<button type="button" data-m="full" aria-pressed="false">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="true">📝 Só resumo</button>`;
-    if (LABS[s.id + '-' + ti]) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = labHtml(s.id + '-' + ti);
-      const fig = body.querySelector('figure.fig2');
-      if (fig) fig.insertAdjacentElement('afterend', tmp.firstElementChild);
-      else if (chips) chips.insertAdjacentElement('afterend', tmp.firstElementChild);
-      else body.prepend(tmp.firstElementChild);
-    }
     const nextBar = document.createElement('div');
     nextBar.className = 'lesson-next-bar';
-    nextBar.innerHTML = `<button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button>`;
+    nextBar.innerHTML = `<button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Resumo →</button>`;
     body.appendChild(nextBar);
+    return;
   }
+
   if (lTab === 1) {
     const cnt = allCards().filter(c => c.s === s.id).length;
-    if (cnt) {
-      const cardCta = document.createElement('div');
-      cardCta.className = 'work gen';
-      cardCta.style.marginTop = '14px';
-      cardCta.innerHTML = `<b>🃏 Cartões rápidos de ${esc(s.n)} (${cnt} cartões)</b><p class="note" style="margin:4px 0 10px">Tenta responder de cabeça e vira o cartão para confirmar.</p><button type="button" class="hl" data-openfc="${s.id}">Abrir cartões</button>`;
-      body.appendChild(cardCta);
-    }
-    const nextBar = document.createElement('div');
-    nextBar.className = 'lesson-next-bar';
-    nextBar.innerHTML = `<button type="button" class="go" data-nexttab="2">Passo seguinte: 3. Praticar →</button>`;
-    body.appendChild(nextBar);
+    const cardCtaHtml = cnt
+      ? `<div class="work gen" style="margin-top:16px"><b>🃏 Cartões rápidos de ${esc(s.n)} (${cnt} cartões)</b><p class="note" style="margin:4px 0 10px">Tenta responder de cabeça e vira o cartão para confirmar.</p><button type="button" class="hl" data-openfc="${s.id}">Abrir cartões</button></div>`
+      : '';
+    const resContent = resumoHidden
+      ? `<div class="cover" style="margin-top:10px"><b>Resumo tapado</b><span>Tenta dizer em voz alta o que te lembras sobre <b>${esc(s.t[ti])}</b> e depois volta a mostrar.</span><button type="button" class="hl" data-rescov="0">👁️ Mostrar resumo</button></div>`
+      : `${r && r[0] ? `<ol class="pts" style="margin-top:8px">${r[0].map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}`
+        + `${r && r[1] ? `<div class="ex"><b>💡 Exemplo-chave</b><br>${esc(r[1])}</div>` : ''}`
+        + `${d && d.e && d.e.length ? `<aside class="tb-box tb-warn"><div class="tb-box-h">⚠️ Não esquecer no teste</div><ul class="bad">${d.e.map(x => `<li>${esc(x)}</li>`).join('')}</ul></aside>` : ''}`;
+    body.innerHTML = `
+      <div class="tb-res-head">
+        <b>📌 Resumo para relembrar</b>
+        <button type="button" class="small" data-rescov="${resumoHidden ? '0' : '1'}">${resumoHidden ? '👁️ Mostrar resumo' : '🙈 Tapar para testar'}</button>
+      </div>
+      ${resContent}
+      ${cardCtaHtml}
+      <div class="lesson-next-bar"><button type="button" class="go" data-nexttab="2">Passo seguinte: 3. Praticar →</button></div>`;
+    return;
   }
+
   if (lTab === 2 && s.id === 'fq' && GEN_FQ[ti]) {
     if (!body.querySelector('.gen-fq')) {
       const wrap = document.createElement('div');
@@ -3199,6 +3199,12 @@ $('lBody').addEventListener('input', e => {
   if (again) again.focus();
 });
 $('lBody').addEventListener('click', e => {
+  const rc = e.target.closest('button[data-rescov]');
+  if (rc) {
+    resumoHidden = rc.dataset.rescov === '1';
+    renderLesson();
+    return;
+  }
   const wall = e.target.closest('button[data-wall]');
   if (wall) {
     const idx = +wall.dataset.wall;
@@ -4144,13 +4150,13 @@ if ($('btnLessonTts')) {
     if (tv === 'r') { showToast('Escolhe um tema para ouvir.'); return; }
     const ti = +tv, r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
     let parts = [subOf(sid).t[ti] + '.'];
-    if (lTab === 0 && d && lMode === 'full') parts = parts.concat(d.s.map(x => `${x[0]}. ${x[1]}`));
-    else if (r) parts = parts.concat(r[0]);
+    if (lTab === 0 && d) parts = parts.concat(d.s.map(x => `${x[0]}. ${x[1]}`));
+    else if (r) parts = parts.concat(r[0], r[1] ? ['Exemplo:', r[1]] : []);
     speakText(parts.join(' '), sid, $('btnLessonTts'));
   };
 }
 const _origNewTopic = newTopic;
-newTopic = function() { stopSpeech(); _origNewTopic(); };
+newTopic = function() { stopSpeech(); resumoHidden = false; _origNewTopic(); };
 
 /* === 10. DESAFIOS DA SEMANA & ESCUDO DE SEQUÊNCIA (1/SEMANA) === */
 const _origStreak = streak;

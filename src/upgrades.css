@@ -518,6 +518,9 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .tb-foot{justify-content:space-between!important;align-items:center;flex-wrap:wrap;gap:10px}
 .tb-chap-nav{display:flex;gap:8px;align-items:center}
 .tb-chap-nav button{flex:none;min-height:40px!important;padding:6px 12px!important;font-size:14px!important}
+.tb-res-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1.5px solid var(--line)}
+.tb-res-head b{font-size:17.5px;color:var(--ink)}
+.tb-res-head button{flex:none;min-height:34px!important;padding:4px 10px!important;font-size:13px!important}
 
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
