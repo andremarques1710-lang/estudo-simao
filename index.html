@@ -750,8 +750,21 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 /* === 16. SEPARADOR «MATÉRIA JÁ DADA» & LIÇÃO LIMPA (ZERO TEXTO MISTURADO) === */
 #lTip{display:none!important}
 .ringbox .prep.row{display:none!important}
-.ringbox .chips.prep{grid-column:2!important;grid-row:1!important}
-.ringbox>.row:not(.prep){grid-row:1!important}
+.ringbox .chips.prep{grid-column:2;grid-row:1;flex-wrap:wrap}
+.ringbox>.row:not(.prep){grid-column:3;grid-row:1}
+@media(max-width:740px){
+  .ringbox{grid-template-columns:76px minmax(0,1fr)!important;align-items:center!important}
+  .ringbox .ring{grid-column:1;grid-row:1}
+  .ringbox .chips.prep{grid-column:2!important;grid-row:1!important;gap:5px!important}
+  .ringbox .chips.prep span{width:100%;font-size:12.5px!important}
+  .ringbox>.row:not(.prep){grid-column:1 / -1!important;grid-row:2!important;flex-direction:row!important}
+}
+@media(max-width:520px){
+  .tabs{gap:6px!important}
+  .tabs button{font-size:13px!important;padding:8px 4px!important;gap:4px!important;min-width:0!important;justify-content:center}
+  .tabs .n{width:20px!important;height:20px!important;font-size:12px!important;flex:none}
+  .tb-mode button{padding:6px 10px!important;font-size:13.5px!important;min-height:38px!important}
+}
 .lesson-next-bar{margin-top:20px;padding-top:14px;border-top:1.5px dashed var(--line);display:flex;justify-content:flex-end}
 .lesson-next-bar button{min-height:46px;font-size:15.5px;padding:8px 18px}
 
@@ -793,6 +806,41 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .mat-custom-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .mat-custom-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--grid2);font-size:14px}
 .mat-custom-list button{min-height:28px!important;padding:2px 9px!important;font-size:14px!important}
+
+/* === 17. APRESENTAÇÃO TIPO LIVRO ESCOLAR (MANUAL ESCOLAR DIGITAL) === */
+.lesson{border-top:7px solid var(--subc,var(--hero))!important;padding:clamp(18px,3.2vw,30px)!important}
+.lesson #lTitle{font-size:clamp(22px,3vw,29px)!important;line-height:1.2;margin-bottom:10px}
+.tb-mode{margin-top:4px}
+.tb-chapter{display:grid;gap:0}
+.tb-sec{padding:14px 0;border-bottom:1.5px solid var(--line)}
+.tb-sec:first-child{padding-top:4px}
+.tb-sec:last-child{border-bottom:0;padding-bottom:6px}
+.tb-sh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px!important;font-size:18.5px!important;line-height:1.3;color:var(--ink)}
+.tb-num{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:2px 9px;border-radius:8px;background:var(--subc,var(--hero));color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.02em}
+.tb-p{margin:0!important;font-size:16.5px!important;line-height:1.75!important;color:var(--ink)}
+
+.tb-fig{margin:14px 0!important;background:var(--panel)!important;border:2px solid var(--edge)!important;box-shadow:3px 3px 0 var(--edge)}
+.tb-fig-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--subc,var(--hero));margin-bottom:8px}
+
+.tb-box{margin-top:16px;padding:15px 17px;border-radius:14px;border:2px solid var(--edge);display:grid;gap:10px}
+.tb-box-h{font-size:15.5px;font-weight:800;letter-spacing:.01em;color:var(--ink);display:flex;align-items:center;gap:6px}
+.tb-fixar{background:color-mix(in srgb,var(--subc,var(--hero)) 8%,var(--panel));border-left:6px solid var(--subc,var(--hero))}
+.tb-fix-list{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15.5px;line-height:1.55}
+.tb-fix-list li::marker{color:var(--subc,var(--hero));font-weight:800}
+
+.tb-works{background:color-mix(in srgb,var(--hero) 5%,var(--panel));border-left:6px solid var(--hero)}
+.tb-ex{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.tb-ex-q{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15.5px;line-height:1.4}
+.tb-ex-n{font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--grid2);border:1px solid var(--edge);color:var(--blue);white-space:nowrap}
+.tb-ex-steps{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;font-size:15px;line-height:1.55}
+.tb-ex-ans{margin-top:4px;padding:7px 11px;border-radius:10px;background:color-mix(in srgb,var(--lime) 34%,var(--panel));border:1.5px solid var(--ok);color:var(--ok);font-weight:800;font-size:15px}
+
+.tb-warn{background:color-mix(in srgb,var(--hl) 36%,var(--panel));border-left:6px solid var(--red)}
+.tb-warn .bad{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.5}
+
+.tb-foot{justify-content:space-between!important;align-items:center;flex-wrap:wrap;gap:10px}
+.tb-chap-nav{display:flex;gap:8px;align-items:center}
+.tb-chap-nav button{flex:none;min-height:40px!important;padding:6px 12px!important;font-size:14px!important}
 
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
@@ -3028,28 +3076,66 @@ function syncPrepPill() {
 $('checklist').addEventListener('change', syncPrepPill);
 syncPrepPill();
 
-/* === 3. LIÇÕES CLARAS: RESUMO RÁPIDO POR DEFEITO + PASSO SEGUINTE + LABORATÓRIOS + FQ === */
-if (typeof lMode !== 'undefined') lMode = 'quick';
+/* === 3. APRESENTAÇÃO TIPO LIVRO ESCOLAR (MANUAL COMPLETO POR DEFEITO) + LABORATÓRIOS + FQ === */
+if (typeof lMode !== 'undefined') lMode = 'full';
 const _origRenderLesson = renderLesson;
 renderLesson = function() {
   _origRenderLesson();
   const s = subOf(selSub.value), tv = selTopic.value;
   syncZenBar();
+  const lessonEl = document.querySelector('.lesson');
+  if (lessonEl && s) lessonEl.style.setProperty('--subc', s.c);
   if (!s || tv === 'r') return;
   const ti = +tv;
+  const chNum = ti + 1;
+  const r = (R[s.id] || [])[ti];
+  const d = (D[s.id] || [])[ti];
   const body = $('lBody');
-  if (lTab === 0 && LABS[s.id + '-' + ti]) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = labHtml(s.id + '-' + ti);
-    const fig = body.querySelector('figure.fig2');
-    if (fig) fig.insertAdjacentElement('afterend', tmp.firstElementChild);
-    else {
-      const chips = body.querySelector('.chips');
-      if (chips) chips.insertAdjacentElement('afterend', tmp.firstElementChild);
+  if ($('lSub')) $('lSub').textContent = `${s.n} · Capítulo ${chNum} de ${s.t.length}`;
+
+  if (lTab === 0 && d && lMode === 'full') {
+    const modeSwitch = `<div class="tb-mode chips" style="margin-bottom:16px"><button type="button" data-m="full" aria-pressed="true">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="false">📝 Só resumo</button></div>`;
+    const figHtml = FIG[s.id + '-' + ti] ? `<figure class="fig2 tb-fig"><div class="tb-fig-lbl">Esquema do capítulo</div>${FIG[s.id + '-' + ti]()}</figure>` : '';
+    const labBlock = LABS[s.id + '-' + ti] ? labHtml(s.id + '-' + ti) : '';
+    const secsHtml = d.s.map((x, idx) => {
+      const sec = `<article class="tb-sec"><h3 class="tb-sh"><span class="tb-num">${chNum}.${idx + 1}</span><span>${esc(x[0])}</span></h3><p class="tb-p">${esc(x[1])}</p></article>`;
+      if (idx === 0 && (figHtml || labBlock)) return sec + figHtml + labBlock;
+      return sec;
+    }).join('');
+    const fixarHtml = (r && r[0] && r[0].length)
+      ? `<aside class="tb-box tb-fixar"><div class="tb-box-h">📌 Em resumo — Para fixar</div><ul class="tb-fix-list">${r[0].map(p => `<li>${esc(p)}</li>`).join('')}</ul></aside>`
+      : '';
+    const worksHtml = (d.w && d.w.length)
+      ? `<section class="tb-box tb-works"><div class="tb-box-h">✏️ Exemplos resolvidos</div>${d.w.map((w, i) => {
+          const n = wS[i] || 0;
+          const allShown = n >= w[1].length;
+          return `<div class="tb-ex"><div class="tb-ex-q"><span class="tb-ex-n">Exemplo ${i + 1}</span><b>${esc(w[0])}</b></div>${n > 0 ? `<ol class="tb-ex-steps">${w[1].slice(0, n).map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}${allShown ? `<div class="tb-ex-ans">✓ Resposta: ${esc(w[2])}</div>` : `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="small" data-w="${i}" style="flex:none">${n ? 'Próximo passo' : 'Ver passo a passo'}</button><button type="button" class="small" data-wall="${i}" style="flex:none">Ver resolução toda</button></div>`}</div>`;
+        }).join('')}</section>`
+      : '';
+    const warnHtml = (d.e && d.e.length)
+      ? `<aside class="tb-box tb-warn"><div class="tb-box-h">⚠️ Atenção — Erros a evitar</div><ul class="bad">${d.e.map(x => `<li>${esc(x)}</li>`).join('')}</ul></aside>`
+      : '';
+    const prevBtn = ti > 0 ? `<button type="button" class="small" data-chap="${ti - 1}">← Cap. ${ti}</button>` : '<span></span>';
+    const nextChapBtn = ti + 1 < s.t.length ? `<button type="button" class="small" data-chap="${ti + 1}">Cap. ${ti + 2} →</button>` : '<span></span>';
+    body.innerHTML = modeSwitch
+      + `<div class="tb-chapter">${secsHtml}</div>`
+      + fixarHtml + worksHtml + warnHtml
+      + `<div class="lesson-next-bar tb-foot"><div class="tb-chap-nav">${prevBtn}${nextChapBtn}</div><button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button></div>`;
+    return;
+  }
+
+  if (lTab === 0) {
+    // Modo resumo rápido
+    const chips = body.querySelector('.chips');
+    if (chips) chips.innerHTML = `<button type="button" data-m="full" aria-pressed="false">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="true">📝 Só resumo</button>`;
+    if (LABS[s.id + '-' + ti]) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = labHtml(s.id + '-' + ti);
+      const fig = body.querySelector('figure.fig2');
+      if (fig) fig.insertAdjacentElement('afterend', tmp.firstElementChild);
+      else if (chips) chips.insertAdjacentElement('afterend', tmp.firstElementChild);
       else body.prepend(tmp.firstElementChild);
     }
-  }
-  if (lTab === 0) {
     const nextBar = document.createElement('div');
     nextBar.className = 'lesson-next-bar';
     nextBar.innerHTML = `<button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button>`;
@@ -3113,6 +3199,21 @@ $('lBody').addEventListener('input', e => {
   if (again) again.focus();
 });
 $('lBody').addEventListener('click', e => {
+  const wall = e.target.closest('button[data-wall]');
+  if (wall) {
+    const idx = +wall.dataset.wall;
+    const d = (D[selSub.value] || [])[+selTopic.value];
+    if (d && d.w && d.w[idx]) { wS[idx] = d.w[idx][1].length; renderLesson(); }
+    return;
+  }
+  const chap = e.target.closest('button[data-chap]');
+  if (chap) {
+    if (run && !breakMode) { showToast('Termina ou faz pausa na sessão antes de mudar de capítulo.'); return; }
+    selTopic.value = chap.dataset.chap;
+    newTopic();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const nt = e.target.closest('button[data-nexttab]');
   if (nt) {
     lTab = +nt.dataset.nexttab;

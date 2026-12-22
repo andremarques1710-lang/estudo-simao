@@ -400,28 +400,66 @@ function syncPrepPill() {
 $('checklist').addEventListener('change', syncPrepPill);
 syncPrepPill();
 
-/* === 3. LIÇÕES CLARAS: RESUMO RÁPIDO POR DEFEITO + PASSO SEGUINTE + LABORATÓRIOS + FQ === */
-if (typeof lMode !== 'undefined') lMode = 'quick';
+/* === 3. APRESENTAÇÃO TIPO LIVRO ESCOLAR (MANUAL COMPLETO POR DEFEITO) + LABORATÓRIOS + FQ === */
+if (typeof lMode !== 'undefined') lMode = 'full';
 const _origRenderLesson = renderLesson;
 renderLesson = function() {
   _origRenderLesson();
   const s = subOf(selSub.value), tv = selTopic.value;
   syncZenBar();
+  const lessonEl = document.querySelector('.lesson');
+  if (lessonEl && s) lessonEl.style.setProperty('--subc', s.c);
   if (!s || tv === 'r') return;
   const ti = +tv;
+  const chNum = ti + 1;
+  const r = (R[s.id] || [])[ti];
+  const d = (D[s.id] || [])[ti];
   const body = $('lBody');
-  if (lTab === 0 && LABS[s.id + '-' + ti]) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = labHtml(s.id + '-' + ti);
-    const fig = body.querySelector('figure.fig2');
-    if (fig) fig.insertAdjacentElement('afterend', tmp.firstElementChild);
-    else {
-      const chips = body.querySelector('.chips');
-      if (chips) chips.insertAdjacentElement('afterend', tmp.firstElementChild);
+  if ($('lSub')) $('lSub').textContent = `${s.n} · Capítulo ${chNum} de ${s.t.length}`;
+
+  if (lTab === 0 && d && lMode === 'full') {
+    const modeSwitch = `<div class="tb-mode chips" style="margin-bottom:16px"><button type="button" data-m="full" aria-pressed="true">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="false">📝 Só resumo</button></div>`;
+    const figHtml = FIG[s.id + '-' + ti] ? `<figure class="fig2 tb-fig"><div class="tb-fig-lbl">Esquema do capítulo</div>${FIG[s.id + '-' + ti]()}</figure>` : '';
+    const labBlock = LABS[s.id + '-' + ti] ? labHtml(s.id + '-' + ti) : '';
+    const secsHtml = d.s.map((x, idx) => {
+      const sec = `<article class="tb-sec"><h3 class="tb-sh"><span class="tb-num">${chNum}.${idx + 1}</span><span>${esc(x[0])}</span></h3><p class="tb-p">${esc(x[1])}</p></article>`;
+      if (idx === 0 && (figHtml || labBlock)) return sec + figHtml + labBlock;
+      return sec;
+    }).join('');
+    const fixarHtml = (r && r[0] && r[0].length)
+      ? `<aside class="tb-box tb-fixar"><div class="tb-box-h">📌 Em resumo — Para fixar</div><ul class="tb-fix-list">${r[0].map(p => `<li>${esc(p)}</li>`).join('')}</ul></aside>`
+      : '';
+    const worksHtml = (d.w && d.w.length)
+      ? `<section class="tb-box tb-works"><div class="tb-box-h">✏️ Exemplos resolvidos</div>${d.w.map((w, i) => {
+          const n = wS[i] || 0;
+          const allShown = n >= w[1].length;
+          return `<div class="tb-ex"><div class="tb-ex-q"><span class="tb-ex-n">Exemplo ${i + 1}</span><b>${esc(w[0])}</b></div>${n > 0 ? `<ol class="tb-ex-steps">${w[1].slice(0, n).map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}${allShown ? `<div class="tb-ex-ans">✓ Resposta: ${esc(w[2])}</div>` : `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="small" data-w="${i}" style="flex:none">${n ? 'Próximo passo' : 'Ver passo a passo'}</button><button type="button" class="small" data-wall="${i}" style="flex:none">Ver resolução toda</button></div>`}</div>`;
+        }).join('')}</section>`
+      : '';
+    const warnHtml = (d.e && d.e.length)
+      ? `<aside class="tb-box tb-warn"><div class="tb-box-h">⚠️ Atenção — Erros a evitar</div><ul class="bad">${d.e.map(x => `<li>${esc(x)}</li>`).join('')}</ul></aside>`
+      : '';
+    const prevBtn = ti > 0 ? `<button type="button" class="small" data-chap="${ti - 1}">← Cap. ${ti}</button>` : '<span></span>';
+    const nextChapBtn = ti + 1 < s.t.length ? `<button type="button" class="small" data-chap="${ti + 1}">Cap. ${ti + 2} →</button>` : '<span></span>';
+    body.innerHTML = modeSwitch
+      + `<div class="tb-chapter">${secsHtml}</div>`
+      + fixarHtml + worksHtml + warnHtml
+      + `<div class="lesson-next-bar tb-foot"><div class="tb-chap-nav">${prevBtn}${nextChapBtn}</div><button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button></div>`;
+    return;
+  }
+
+  if (lTab === 0) {
+    // Modo resumo rápido
+    const chips = body.querySelector('.chips');
+    if (chips) chips.innerHTML = `<button type="button" data-m="full" aria-pressed="false">📖 Manual completo</button><button type="button" data-m="quick" aria-pressed="true">📝 Só resumo</button>`;
+    if (LABS[s.id + '-' + ti]) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = labHtml(s.id + '-' + ti);
+      const fig = body.querySelector('figure.fig2');
+      if (fig) fig.insertAdjacentElement('afterend', tmp.firstElementChild);
+      else if (chips) chips.insertAdjacentElement('afterend', tmp.firstElementChild);
       else body.prepend(tmp.firstElementChild);
     }
-  }
-  if (lTab === 0) {
     const nextBar = document.createElement('div');
     nextBar.className = 'lesson-next-bar';
     nextBar.innerHTML = `<button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button>`;
@@ -485,6 +523,21 @@ $('lBody').addEventListener('input', e => {
   if (again) again.focus();
 });
 $('lBody').addEventListener('click', e => {
+  const wall = e.target.closest('button[data-wall]');
+  if (wall) {
+    const idx = +wall.dataset.wall;
+    const d = (D[selSub.value] || [])[+selTopic.value];
+    if (d && d.w && d.w[idx]) { wS[idx] = d.w[idx][1].length; renderLesson(); }
+    return;
+  }
+  const chap = e.target.closest('button[data-chap]');
+  if (chap) {
+    if (run && !breakMode) { showToast('Termina ou faz pausa na sessão antes de mudar de capítulo.'); return; }
+    selTopic.value = chap.dataset.chap;
+    newTopic();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const nt = e.target.closest('button[data-nexttab]');
   if (nt) {
     lTab = +nt.dataset.nexttab;
