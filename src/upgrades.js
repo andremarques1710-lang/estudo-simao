@@ -895,40 +895,191 @@ if ($('pinChangeForm')) $('pinChangeForm').onsubmit = e => {
   $('pinChMsg').textContent = 'PIN dos Pais atualizado com sucesso!'; showToast('Novo PIN guardado.');
 };
 
-/* === 8. CRITÉRIO CLARO NA MISSÃO DE HOJE + MATÉRIA VISÍVEL NOS MINI-TESTES === */
+/* === 8. MOTOR INTELIGENTE DA MISSÃO DE HOJE (4 PRIORIDADES) + MATÉRIA VISÍVEL NOS MINI-TESTES === */
 const DIAS_FULL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+let msIdx = 0, msQueue = [];
+
+function buildMissionQueue() {
+  const q = [], seen = new Set();
+  const push = item => {
+    const k = item.s + '-' + item.i;
+    if (seen.has(k) || !subOf(item.s)) return;
+    seen.add(k);
+    q.push(item);
+  };
+  const dow = new Date().getDay(), diaNome = DIAS_FULL[dow];
+
+  // 1.ª Prioridade: Testes próximos (<= 14 dias)
+  const soonTests = allTests().filter(t => daysTo(t.d) <= 14);
+  soonTests.forEach(t => {
+    const s = subOf(t.s), sel = tmOf(t.k) || [], dd = daysTo(t.d);
+    const ti = sel.find(i => !S.done[t.s + i]) ?? (sel[0] !== undefined ? sel[0] : firstUndone(t.s));
+    push({
+      s: t.s, i: ti, p: 1, tag: '📅 Teste próximo',
+      why: `Teste de ${t.n || s.n} ${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'daqui a ' + dd + ' dias'} (${fmtD(t.d)})`
+    });
+  });
+
+  // 2.ª Prioridade: Temas com erros recentes nos mini-testes + Disciplinas com nota mais baixa no 1.º P (<= 3)
+  const errByTopic = {};
+  Object.entries(S.qw || {}).forEach(([qid, cnt]) => {
+    const parts = qid.split('-');
+    if (parts.length < 2) return;
+    const k = parts[0] + '-' + parts[1];
+    errByTopic[k] = (errByTopic[k] || 0) + (cnt || 1);
+  });
+  Object.entries(errByTopic)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .forEach(([k, cnt]) => {
+      const [sid, tiStr] = k.split('-'), ti = +tiStr;
+      if (subOf(sid) && subOf(sid).t[ti] !== undefined) {
+        push({
+          s: sid, i: ti, p: 2, tag: '🎯 Reforço (erros)',
+          why: `Erraste ${cnt} ${cnt === 1 ? 'pergunta' : 'perguntas'} deste tema nos mini-testes recentes`
+        });
+      }
+    });
+
+  const weakSubs = Object.entries(S.notas || {})
+    .filter(([sid, n]) => subOf(sid) && n >= 1 && n <= 3)
+    .sort((a, b) => a[1] - b[1]);
+  weakSubs.forEach(([sid, nota]) => {
+    const c = (S.cur || {})[sid];
+    const ti = (c && !S.done[sid + c.i]) ? c.i : firstUndone(sid);
+    push({
+      s: sid, i: ti, p: 2, tag: `🎯 Reforço (Nota ${nota})`,
+      why: `Tiveste nota ${nota} no 1.º Período a ${subOf(sid).n} — prioridade de recuperação`
+    });
+  });
+
+  // 3.ª Prioridade: O que estão a dar nas aulas agora (GIAE / Pais)
+  Object.entries(S.cur || {})
+    .sort((a, b) => (b[1].d || '').localeCompare(a[1].d || ''))
+    .forEach(([sid, c]) => {
+      if (!subOf(sid) || c.i === undefined) return;
+      if (S.done[sid + c.i]) return;
+      push({
+        s: sid, i: c.i, p: 3, tag: '🏫 Nas aulas agora',
+        why: `Matéria atual nas aulas${c.d ? ' (desde ' + c.d.slice(8) + '/' + c.d.slice(5, 7) + ')' : ''}`
+      });
+    });
+
+  // 4.ª Prioridade: Plano da semana (dia de hoje) + Provas Finais (Mat/Por)
+  const planToday = (S.plan[dow] || []).filter(Boolean);
+  planToday.forEach(sid => {
+    const c = (S.cur || {})[sid];
+    const ti = c ? c.i : firstUndone(sid);
+    const s = subOf(sid);
+    const temaMotivo = c ? 'tema atual das aulas' : s.p1.includes(ti) ? 'tema do 1.º P ainda por dominar' : 'próximo tema por dominar';
+    push({
+      s: sid, i: ti, p: 4, tag: `🗓️ Plano de ${diaNome}`,
+      why: `Disciplina do plano de ${diaNome} · ${temaMotivo}`
+    });
+  });
+
+  // Fallback para garantir sempre várias sugestões para o botão "Trocar sugestão"
+  ['mat', 'por', 'fq', 'cn', 'his', 'geo'].forEach(sid => {
+    push({
+      s: sid, i: firstUndone(sid), p: 4, tag: '📘 Sugestão de revisão',
+      why: sid === 'mat' || sid === 'por' ? `${subOf(sid).n} tem Prova Final no 9.º ano` : `Tema do programa ainda por dominar`
+    });
+  });
+
+  return {
+    queue: q.slice(0, 6),
+    diag: {
+      soonCount: soonTests.length,
+      errCount: Object.keys(errByTopic).length,
+      weakCount: weakSubs.length,
+      curCount: Object.keys(S.cur || {}).length,
+      diaNome,
+      planNames: planToday.map(id => subOf(id).n).join(' e ') || 'Descanso'
+    }
+  };
+}
 
 const _origRenderMission = renderMission;
 renderMission = function() {
-  _origRenderMission();
-  if (!MS || !$('mission')) return;
-  const dow = new Date().getDay(), diaNome = DIAS_FULL[dow];
-  const s = subOf(MS.ms.s), nt = allTests().find(t => daysTo(t.d) <= REV);
-  const c = (S.cur || {})[MS.ms.s];
-  let detailedWhy = '';
-  if (nt) {
-    const dd = daysTo(nt.d);
-    detailedWhy = `Prioridade 1 (teste próximo): tens teste de ${s.n} ${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'daqui a ' + dd + ' dias'}.`;
-  } else if ((S.plan[dow] || []).includes(MS.ms.s)) {
-    const temaMotivo = c && c.i === MS.ms.i ? 'tema marcado em «Nas aulas agora»' : s.p1.includes(MS.ms.i) ? '1.º tema do 1.º Período ainda por dominar' : 'próximo tema ainda por dominar';
-    detailedWhy = `Plano de ${diaNome} (${s.n}) · ${temaMotivo}.`;
-  } else if (c && c.i === MS.ms.i) {
-    detailedWhy = `Marcado em «Nas aulas agora» (GIAE).`;
-  } else {
-    detailedWhy = `Dia de descanso no plano — sugestão: ${s.n} (prova final).`;
+  const td = today(), { queue, diag } = buildMissionQueue();
+  msQueue = queue;
+  if (msIdx >= msQueue.length) msIdx = 0;
+  const ms = msQueue[msIdx] || { s: 'mat', i: 0, p: 4, tag: '📘 Sugestão', why: 'Matemática tem prova final' };
+
+  const nt = allTests().find(t => daysTo(t.d) <= 14);
+  const ne = Object.keys(S.qw || {}).length;
+  const dow = new Date().getDay(), plan = (S.plan[dow] || []).filter(Boolean);
+  let q2;
+  if (nt) q2 = { k: 'test', a: nt.k, t: `Mini-teste para o teste de ${subOf(nt.s).n}`, why: '10 perguntas da matéria do teste' };
+  else if (ne >= 3) q2 = { k: 'err', t: `Rever erros (${ne} perguntas)`, why: 'as perguntas que falhaste antes' };
+  else {
+    const sid = plan.find(x => x !== ms.s) || plan[1] || plan[0] || (ms.s === 'mat' ? 'por' : 'mat');
+    q2 = { k: 'sub', a: sid, t: `Mini-teste de ${subOf(sid).n}`, why: '10 perguntas corrigidas na hora' };
   }
-  const firstNote = $('mission').querySelector('.msteps li:first-child .note');
-  if (firstNote) {
-    firstNote.innerHTML = `Porquê: ${esc(detailedWhy)} <button type="button" class="ms-why-btn" id="btnMsWhy">Como é escolhida?</button>`;
-  }
+
+  const d1 = S.log.some(l => l.d === td && l.c), d2 = (S.qh || []).some(x => x.d === td);
+  if (d2) { const x = (S.qh || []).filter(x => x.d === td).pop(); q2 = { t: `${x.l}: ${x.c}/${x.n}`, why: 'feito hoje' }; }
+  if (d1 && d2 && S.md !== td) { S.md = td; S.xp += 10; save(); renderStats(); }
+
+  MS = { ms, q2 };
+  const s = subOf(ms.s);
+  const swapLabel = msQueue.length > 1 ? `↻ Trocar (${msIdx + 1}/${msQueue.length})` : '';
+
+  $('mission').innerHTML = `
+    <div class="mhead">
+      <b>Missão de hoje</b>
+      <span class="${d1 && d2 ? 'cd now ok2' : 'note'}">${d1 && d2 ? 'Cumprida! +10 pontos' : 'Faz as duas e ganha +10 pontos'}</span>
+    </div>
+    <ol class="msteps">
+      <li class="${d1 ? 'ok' : ''}">
+        <span class="mn">${d1 ? '✓' : '1'}</span>
+        <div>
+          <span class="ms-prio p${ms.p}">${esc(ms.tag)}</span>
+          <b>25 min de ${esc(s.n)}: ${esc(s.t[ms.i])}</b>
+          <span class="note">Porquê: ${esc(ms.why)}.</span>
+        </div>
+        ${d1 ? '' : `<div class="ms-acts"><button type="button" class="small ms-swap" data-ms="swap" title="Ver outra sugestão inteligente">${swapLabel}</button><button type="button" class="go" data-ms="1">Começar</button></div>`}
+      </li>
+      <li class="${d2 ? 'ok' : ''}">
+        <span class="mn">${d2 ? '✓' : '2'}</span>
+        <div>
+          <b>${esc(q2.t)}</b>
+          <span class="note">${esc(q2.why)}.</span>
+        </div>
+        ${d2 ? '' : '<button type="button" class="hl" data-ms="2">Fazer</button>'}
+      </li>
+    </ol>
+    <details class="ms-rules">
+      <summary>Como a app escolhe a lição de hoje? (ver critérios)</summary>
+      <ol>
+        <li class="${ms.p === 1 ? 'active' : ''}"><b>Teste próximo (≤ 14 dias):</b> ${diag.soonCount ? diag.soonCount + ' teste(s) encontrado(s) ✓' : 'nenhum teste nos próximos 14 dias'}</li>
+        <li class="${ms.p === 2 ? 'active' : ''}"><b>Notas mais baixas (1.º P ≤ 3) ou erros recentes:</b> ${diag.weakCount || diag.errCount ? `${diag.weakCount} disc. para reforçar · ${diag.errCount} tema(s) com erros ✓` : 'sem notas baixas nem erros registados (podes pôr notas em Pais → Aulas & GIAE)'}</li>
+        <li class="${ms.p === 3 ? 'active' : ''}"><b>O que estão a dar nas aulas (GIAE):</b> ${diag.curCount ? diag.curCount + ' disciplina(s) marcada(s) ✓' : 'ainda sem sumários do GIAE colados em Pais → Aulas & GIAE'}</li>
+        <li class="${ms.p === 4 ? 'active' : ''}"><b>Plano da semana (${esc(diag.diaNome)}):</b> ${esc(diag.planNames)} ${ms.p === 4 ? '✓ (critério ativo agora)' : ''}</li>
+      </ol>
+    </details>`;
 };
 
-$('mission').addEventListener('click', e => {
-  if (e.target && e.target.id === 'btnMsWhy') {
-    e.stopPropagation();
-    showToast('Ordem: 1.º Testes nos próximos 10 dias → 2.º Plano do dia da semana (Pais) → 3.º O que estão a dar nas aulas (GIAE).');
+$('mission').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || !MS) return;
+  if (b.dataset.ms === 'swap') {
+    if (msQueue.length > 1) {
+      msIdx = (msIdx + 1) % msQueue.length;
+      renderMission();
+    }
+    return;
   }
-});
+  if (run) return;
+  if (b.dataset.ms === '1') {
+    selSub.value = MS.ms.s; fillTopics(); selTopic.value = String(MS.ms.i); newTopic();
+    dur = 25; renderDurs();
+    setEstudarMode('study', true);
+    start();
+  } else if (b.dataset.ms === '2') {
+    startQuiz(MS.q2.k, MS.q2.a);
+  }
+};
 
 const _origRenderMT = renderMT;
 renderMT = function() {

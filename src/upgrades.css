@@ -88,7 +88,9 @@ body.zen-focus .nav-utils{display:none!important}
 .msteps button{min-height:46px!important;padding:8px 18px!important;font-size:16px!important;white-space:nowrap}
 @media(max-width:560px){
   .msteps li{grid-template-columns:36px minmax(0,1fr)!important}
-  .msteps li button{grid-column:1/-1;width:100%;margin-top:6px}
+  .msteps li>button{grid-column:1/-1;width:100%;margin-top:6px}
+  .msteps li .ms-acts{grid-column:1/-1;width:100%;margin-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .msteps li .ms-acts button{margin-top:0;width:100%}
 }
 
 /* === STUDY MODE LAYOUT (replaces the cluttered 2-column wall!) === */
@@ -287,6 +289,17 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
 .mt-topic-chip.done{background:color-mix(in srgb,var(--ok) 18%,var(--panel));border-color:var(--ok)}
 .mt-warn-box{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--hl) 40%,var(--panel));color:var(--hlink);font-weight:600}
 .ms-why-btn{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;min-height:0!important;font-size:13px!important;color:var(--blue)!important;text-decoration:underline;cursor:pointer;display:inline}
+.ms-prio{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:10px;border:1.5px solid var(--edge);margin-bottom:4px;width:fit-content}
+.ms-prio.p1{background:var(--red);color:#fff}
+.ms-prio.p2{background:var(--hl);color:var(--hlink)}
+.ms-prio.p3{background:var(--lime);color:#13214f}
+.ms-prio.p4{background:var(--panel);color:var(--ink)}
+.ms-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ms-acts button.ms-swap{min-height:46px!important;padding:6px 12px!important;font-size:14px!important;white-space:nowrap}
+.ms-rules{margin-top:4px;padding-top:8px;border-top:1.5px dashed var(--line);font-size:13.5px}
+.ms-rules summary{cursor:pointer;font-weight:700;color:var(--soft);font-size:13.5px}
+.ms-rules ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;color:var(--soft)}
+.ms-rules li.active{color:var(--ink);font-weight:700}
 
 /* === TOAST === */
 .v2-toast{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;border:2px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.25);transition:transform .22s ease,opacity .22s ease,visibility .22s ease;max-width:92vw;text-align:center}
