@@ -437,11 +437,32 @@ $('lBody').addEventListener('click', e => {
   renderFlashcards(true);
 });
 
-/* === 4. FLASHCARDS 3D COM REPETIÇÃO ESPAÇADA REAL (SM-2) === */
-function allCards() {
-  const base = CARDS.map((c, i) => ({ key: 'b' + i, s: c[0], q: c[1], a: c[2], custom: false }));
-  const mine = (S.myCards || []).map(c => ({ key: 'u' + c.id, id: c.id, s: c.s, q: c.q, a: c.a, custom: true }));
+/* === 4. FLASHCARDS 3D COM REPETIÇÃO ESPAÇADA REAL (SM-2) — SÓ MATÉRIA JÁ DADA POR DEFEITO === */
+function isTopicTaught(sid, ti) {
+  const s = subOf(sid);
+  if (!s || ti === undefined || ti === null || ti < 0) return true;
+  if (s.p1.includes(ti)) return true; // 1.º Período já concluído
+  if (S.done && S.done[sid + ti]) return true; // Marcado como dominado
+  const cur = (S.cur || {})[sid];
+  if (cur && cur.i !== undefined && ti <= cur.i) return true; // A dar nas aulas ou anterior
+  if ((ESCOLA.sum || {})[sid] && ESCOLA.sum[sid].some(x => x[2] === ti)) return true; // Sumários GIAE
+  if (allTestsAll().some(t => t.s === sid && (tmOf(t.k) || []).includes(ti))) return true; // Matéria de teste
+  const tName = s.t[ti];
+  if ((S.log || []).some(l => l.s === sid && l.t === tName)) return true; // Já estudado
+  return false;
+}
+function allCardsRaw() {
+  const base = CARDS.map((c, i) => {
+    const ti = c[3] !== undefined ? c[3] : (i < BASE_CARD_COUNT ? BASE_CARD_TI[i] : undefined);
+    return { key: 'b' + i, s: c[0], q: c[1], a: c[2], ti, custom: false };
+  });
+  const mine = (S.myCards || []).map(c => ({ key: 'u' + c.id, id: c.id, s: c.s, q: c.q, a: c.a, ti: null, custom: true }));
   return [...mine, ...base];
+}
+let fcScope = 'taught'; // 'taught' (só matéria já dada) | 'all' (todo o 9.º ano)
+function allCards() {
+  const raw = allCardsRaw();
+  return fcScope === 'all' ? raw : raw.filter(c => c.custom || isTopicTaught(c.s, c.ti));
 }
 let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
@@ -488,6 +509,8 @@ function pickNextFlashcard() {
 function renderFlashcards(pickNew = false) {
   const sec = $('flashcardsSec');
   if (!sec) return;
+  const raw = allCardsRaw();
+  const taughtCnt = raw.filter(c => c.custom || isTopicTaught(c.s, c.ti)).length;
   const cards = allCards();
   const totalDue = cards.filter(c => isCardDue(c.key)).length;
   if ($('fcTabBadge')) $('fcTabBadge').textContent = String(totalDue);
@@ -496,7 +519,11 @@ function renderFlashcards(pickNew = false) {
   const dueCnt = pool.filter(c => isCardDue(c.key)).length;
   const masteredCnt = pool.filter(c => srsOf(c.key).reps >= 2).length;
 
-  $('fcFilter').innerHTML = [['all', `Todas (${cards.length})`], ...SUBJ.map(s => {
+  $('fcFilter').innerHTML = `
+    <div class="chips" style="width:100%;margin-bottom:4px">
+      <button type="button" data-fcscope="taught" aria-pressed="${fcScope === 'taught'}">✅ Só matéria já dada (${taughtCnt})</button>
+      <button type="button" data-fcscope="all" aria-pressed="${fcScope === 'all'}">📚 Todo o 9.º ano (${raw.length})</button>
+    </div>` + [['all', `Todas (${cards.length})`], ...SUBJ.map(s => {
     const n = cards.filter(c => c.s === s.id).length;
     return [s.id, `${s.n} (${n})`];
   })].map(([id, lbl]) => `<button type="button" data-fcf="${id}" aria-pressed="${id === fcFilt}">${esc(lbl)}</button>`).join('');
@@ -516,14 +543,16 @@ function renderFlashcards(pickNew = false) {
       <div class="fc-goal-bar"><i style="width:${pct}%"></i></div>`;
   }
 
-  if (pickNew || !fcCur || (fcFilt !== 'all' && fcCur.s !== fcFilt)) pickNextFlashcard();
+  const stillInPool = fcCur && pool.some(c => c.key === fcCur.key);
+  if (pickNew || !stillInPool) pickNextFlashcard();
   if (!fcCur) {
-    $('fcStage').innerHTML = '<p class="note">Ainda sem cartões nesta disciplina. Cria um abaixo!</p>';
+    $('fcStage').innerHTML = '<p class="note">Ainda sem cartões de matéria dada nesta disciplina. Marca o tema em «Nas aulas agora» ou cria um cartão próprio abaixo!</p>';
     $('fcRates').hidden = true;
     return;
   }
   const s = subOf(fcCur.s);
   const st = srsOf(fcCur.key);
+  const topicTag = (fcCur.ti !== null && fcCur.ti !== undefined && s.t[fcCur.ti]) ? ' · ' + s.t[fcCur.ti] : '';
   const nextInfo = st.ivl > 0 ? `Próxima: ${st.due === today() ? 'hoje' : fmtD(st.due)}` : 'Novo cartão';
   $('fcStage').innerHTML = `
     <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fcCardEl" tabindex="0" role="button" aria-label="Virar cartão de memória">
@@ -531,7 +560,7 @@ function renderFlashcards(pickNew = false) {
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)}${fcCur.custom ? ' · Meu' : ''}</span>
         <span class="fc-meta">${esc(nextInfo)}</span>
         <div class="fc-q">${esc(fcCur.q)}</div>
-        <span class="fc-hint">Carrega no cartão (ou Espaço) para virar</span>
+        <span class="fc-hint">${esc(topicTag ? topicTag.slice(3) + ' · ' : '')}Carrega para virar</span>
         <button type="button" class="tts-btn fc-tts" data-fctts="q" title="Ouvir pergunta">🔊</button>
       </div>
       <div class="fc-face fc-back">
@@ -545,6 +574,8 @@ function renderFlashcards(pickNew = false) {
   $('fcRates').hidden = !fcFlipped;
 }
 if ($('fcFilter')) $('fcFilter').onclick = e => {
+  const sc = e.target.closest('button[data-fcscope]');
+  if (sc) { fcScope = sc.dataset.fcscope; renderFlashcards(true); return; }
   const b = e.target.closest('button[data-fcf]');
   if (!b) return;
   fcFilt = b.dataset.fcf;

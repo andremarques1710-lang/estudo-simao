@@ -1,64 +1,93 @@
 /* === Estudo do Simão v2 — Conteúdo Enriquecido, Geradores FQ e Laboratórios Interativos === */
 
-/* +55 flashcards extra para equilibrar todas as 9 disciplinas (>=10 cartões por disciplina) */
-const EXTRA_CARDS = [
-  // Físico-Química (+6 -> 12)
-  ['fq','Como se passa de km/h para m/s e de m/s para km/h?','De km/h para m/s divide-se por 3,6; de m/s para km/h multiplica-se por 3,6.'],
-  ['fq','O que indica uma reta horizontal num gráfico posição-tempo (x-t)?','Que o corpo está em repouso (posição constante, velocidade zero).'],
-  ['fq','Fórmula da aceleração média e unidade SI?','aₘ = Δv / Δt = (v_f − v_i) / Δt, em m/s².'],
-  ['fq','O que diz a 1.ª Lei de Newton (Lei da Inércia)?','Se a força resultante for nula, um corpo em repouso fica em repouso e um corpo em movimento mantém velocidade constante.'],
-  ['fq','Fórmula da Lei de Ohm e unidade da resistência?','U = R × I (ou R = U / I); a resistência mede-se em ohm (Ω).'],
-  ['fq','Diferença entre circuito em série e em paralelo?','Em série a corrente é igual em todo o circuito; em paralelo a tensão é igual em cada ramo e se uma lâmpada fundir as outras continuam acesas.'],
-  ['fq','Como se calcula o número de neutrões de um átomo?','N = A − Z (número de massa menos número atómico).'],
-  ['fq','O que é uma ligação covalente?','Partilha de pares de eletrões de valência entre átomos de não-metais.'],
-
-  // Ciências Naturais (+6 -> 12)
-  ['cn','Qual é a diferença entre esperança média de vida e anos de vida saudável?','Esperança média de vida é o total de anos esperados; anos de vida saudável são os vividos sem doença grave ou incapacidade.'],
-  ['cn','Onde ocorre a maior parte da absorção de nutrientes no sistema digestivo?','No intestino delgado, através das vilosidades intestinais.'],
-  ['cn','O que é a hematose pulmonar?','Troca gasosa nos alvéolos pulmonares: o O₂ passa para o sangue e o CO₂ sai do sangue para o ar expirado.'],
-  ['cn','Diferença entre artérias e veias?','Artérias levam sangue do coração para o corpo (paredes espessas); veias trazem sangue de volta ao coração (têm válvulas).'],
-  ['cn','Qual é a unidade funcional do rim?','O nefrónio, responsável pela filtração do sangue e formação da urina.'],
-  ['cn','Diferença entre resposta nervosa e resposta hormonal?','A nervosa é rápida e de curta duração (impulsos elétricos); a hormonal é mais lenta e duradoura (hormonas no sangue).'],
-
-  // História (+5 -> 12)
-  ['his','Em que data foi implantada a República em Portugal?','5 de outubro de 1910.'],
-  ['his','O que foi o Tratado de Versalhes (1919)?','O tratado que pôs fim à I Guerra Mundial e impôs pesadas indemnizações e perdas territoriais à Alemanha.'],
-  ['his','Quais foram os três pilares do Estado Novo de Salazar?','Autoritarismo (partido único), censura/PIDE e propaganda/corporativismo ("Deus, Pátria e Família").'],
-  ['his','O que foi o "Dia D" (6 de junho de 1944)?','O desembarque dos Aliados na Normandia, decisivo para libertar a Europa Ocidental do nazismo.'],
-  ['his','Em que ano aderiu Portugal à CEE (atual União Europeia)?','1 de janeiro de 1986.'],
-
-  // Geografia (+6 -> 11)
-  ['geo','Que três dimensões entram no cálculo do IDH?','Saúde (esperança de vida), Educação (anos de escolaridade) e Rendimento (RNB per capita).'],
-  ['geo','O que é o efeito de estufa?','Fenómeno natural em que gases da atmosfera retêm parte do calor emitido pela Terra; o excesso de CO₂ intensifica-o e aquece o planeta.'],
-  ['geo','Dá dois exemplos de riscos naturais (geológicos ou climáticos).','Sismos e vulcões (geológicos); ondas de calor, secas ou furacões (climáticos).'],
-  ['geo','O que significa a regra dos 3 R (ou 5 R) na sustentabilidade?','Reduzir, Reutilizar e Reciclar (mais Repensar e Recusar).'],
-  ['geo','Qual é a diferença entre PIB e PIB per capita?','PIB é a riqueza total produzida num país num ano; PIB per capita é o PIB dividido pelo número de habitantes.'],
-  ['geo','Porque é que as cheias em zonas urbanas são consideradas riscos mistos?','Porque juntam chuva intensa (natural) com impermeabilização do solo e construção em leitos de cheia (humano).'],
-
-  // Inglês (+6 -> 11)
-  ['ing','When do we use the 1st Conditional? Give an example.','Real/likely future situations: "If it rains, I will stay at home." (If + Present Simple, will + infinitive).'],
-  ['ing','Difference between "mustn\'t" and "don\'t have to"?','"Mustn\'t" = prohibition (proibido); "don\'t have to" = no obligation (não precisas).'],
-  ['ing','Reported speech: "I will call you tomorrow," he said.','He said (that) he would call me the next day / the following day.'],
-  ['ing','Passive voice: "Students use tablets every day."','Tablets are used by students every day.'],
-  ['ing','Which relative pronoun shows possession?','Whose (e.g. "The boy whose bike was stolen").'],
-  ['ing','Useful linkers for an opinion essay in English?','Firstly, Moreover / In addition, However / On the other hand, In conclusion.'],
-
-  // Espanhol (+6 -> 11)
-  ['le2','Diferencia entre pretérito indefinido e imperfecto?','Indefinido: ação pontual acabada (Ayer comí); Imperfecto: hábito ou descrição no passado (Antes comía todos los días).'],
-  ['le2','Pretérito imperfecto de "ir" e "ser" (yo)?','Iba (ir) e Era (ser) — dois dos três únicos irregulares do imperfecto (com ver: veía).'],
-  ['le2','Completa com ser ou estar: "Madrid ___ en España" / "Mi hermano ___ alto."','Madrid está en España (localização); Mi hermano es alto (característica).'],
-  ['le2','Condicional de "poder" e "hacer" (yo)?','Podría e Haría.'],
-  ['le2','Como se diz "pequeno-almoço", "almoço" e "jantar" em espanhol?','El desayuno, la comida (o el almuerzo) y la cena.'],
-  ['le2','Presente de "tener" (yo, tú, él)?','Tengo, tienes, tiene.'],
-
-  // TIC (+6 -> 10)
-  ['tic','O que é a autenticação de dois fatores (2FA)?','Uma segunda verificação além da palavra-passe (ex.: código por SMS ou app) para proteger a conta.'],
-  ['tic','Na folha de cálculo, qual a diferença entre referência relativa (A1) e absoluta ($A$1)?','A1 ajusta-se quando copias a fórmula; $A$1 fica fixa na mesma célula.'],
-  ['tic','Fórmula para calcular a média de B2 até B10 em português?','=MÉDIA(B2:B10)'],
-  ['tic','O que é um algoritmo na programação por blocos?','Uma sequência ordenada e finita de instruções para resolver um problema.'],
-  ['tic','O que significa a licença Creative Commons BY-NC?','Podes usar a obra indicando o autor (BY), mas sem fins comerciais (NC).'],
-  ['tic','Dá duas dicas para fazer uma boa apresentação multimédia.','Pouco texto por diapositivo (ideias-chave), alto contraste de cores e imagens nítidas sem poluição visual.']
+/* Mapeamento exato dos 69 cartões originais (CARDS) para o índice do tema (ti) no programa SUBJ */
+const BASE_CARD_TI = [
+  0,0,1,1,5,4,0,0,0,1,1,1,3,6,5, // por (0..14)
+  2,2,0,5,7,6,3,2,1,1,5,5,7,8,0,4, // mat (15..30)
+  5,2,4,7,8,6, // fq (31..36)
+  2,1,3,4,5,5, // cn (37..42)
+  1,2,4,5,9,10,7, // his (43..49)
+  1,0,4,5,6, // geo (50..54)
+  0,1,2,3,2, // ing (55..59)
+  1,2,2,4,5, // le2 (60..64)
+  0,0,2,1 // tic (65..68)
 ];
+
+/* Cartões extra (cada entrada: [subId, pergunta, resposta, topicIndex]) */
+const EXTRA_CARDS = [
+  // Português (reforço 1.º P)
+  ['por','Quais são os elementos essenciais de um texto narrativo?','Ação, personagens, espaço, tempo e narrador.',2],
+  ['por','Como se distingue complemento direto de complemento indireto?','O direto substitui-se por o/a/os/as (responde a «o quê?/quem?»); o indireto substitui-se por lhe/lhes (responde a «a quem?»).',4],
+  // Matemática (reforço 1.º P)
+  ['mat','O que significa A ∩ B e A ∪ B em intervalos?','A ∩ B é a interseção (só os números comuns aos dois); A ∪ B é a reunião (todos os números de A ou de B).',0],
+  ['mat','Como é o gráfico de uma função de proporcionalidade inversa y = k/x?','É uma hipérbole (duas curvas simétricas que nunca tocam nos eixos x e y).',3],
+  ['mat','Em proporcionalidade inversa, o que acontece a y quando x duplica?','y reduz-se para metade (o produto x × y = k é sempre constante).',3],
+  // Físico-Química
+  ['fq','Como se passa de km/h para m/s e de m/s para km/h?','De km/h para m/s divide-se por 3,6; de m/s para km/h multiplica-se por 3,6.',0],
+  ['fq','O que indica uma reta horizontal num gráfico posição-tempo (x-t)?','Que o corpo está em repouso (posição constante, velocidade zero).',0],
+  ['fq','Fórmula da aceleração média e unidade SI?','aₘ = Δv / Δt = (v_f − v_i) / Δt, em m/s².',1],
+  ['fq','O que diz a 1.ª Lei de Newton (Lei da Inércia)?','Se a força resultante for nula, um corpo em repouso fica em repouso e um corpo em movimento mantém velocidade constante.',2],
+  ['fq','Como se calcula a impulsão a partir do peso real e do peso aparente?','I = P_real − P_aparente (e segundo Arquimedes, é igual ao peso do fluido deslocado).',3],
+  ['fq','Em que direção e sentido atua sempre a força de atrito?','Na mesma direção do movimento, mas em sentido contrário (opõe-se ao movimento).',3],
+  ['fq','Fórmula da Lei de Ohm e unidade da resistência?','U = R × I (ou R = U / I); a resistência mede-se em ohm (Ω).',5],
+  ['fq','Diferença entre circuito em série e em paralelo?','Em série a corrente é igual em todo o circuito; em paralelo a tensão é igual em cada ramo e se uma lâmpada fundir as outras continuam acesas.',4],
+  ['fq','Como se calcula o número de neutrões de um átomo?','N = A − Z (número de massa menos número atómico).',7],
+  ['fq','O que é uma ligação covalente?','Partilha de pares de eletrões de valência entre átomos de não-metais.',9],
+
+  // Ciências Naturais
+  ['cn','Qual é a diferença entre esperança média de vida e anos de vida saudável?','Esperança média de vida é o total de anos esperados; anos de vida saudável são os vividos sem doença grave ou incapacidade.',0],
+  ['cn','Onde ocorre a maior parte da absorção de nutrientes no sistema digestivo?','No intestino delgado, através das vilosidades intestinais.',1],
+  ['cn','O que é a hematose pulmonar?','Troca gasosa nos alvéolos pulmonares: o O₂ passa para o sangue e o CO₂ sai do sangue para o ar expirado.',3],
+  ['cn','Diferença entre artérias e veias?','Artérias levam sangue do coração para o corpo (paredes espessas); veias trazem sangue de volta ao coração (têm válvulas).',2],
+  ['cn','Qual é a unidade funcional do rim?','O nefrónio, responsável pela filtração do sangue e formação da urina.',4],
+  ['cn','Diferença entre resposta nervosa e resposta hormonal?','A nervosa é rápida e de curta duração (impulsos elétricos); a hormonal é mais lenta e duradoura (hormonas no sangue).',5],
+
+  // História
+  ['his','O que foi o imperialismo europeu no início do século XX?','A disputa entre potências europeias pelo domínio de colónias em África e na Ásia, aumentando tensões até à I Guerra.',0],
+  ['his','O que aconteceu na Revolução Russa de outubro de 1917?','Os bolcheviques liderados por Lenine tomaram o poder, pondo fim ao regime czarista e criando mais tarde a URSS.',3],
+  ['his','Em que data foi implantada a República em Portugal?','5 de outubro de 1910.',2],
+  ['his','O que foi o Tratado de Versalhes (1919)?','O tratado que pôs fim à I Guerra Mundial e impôs pesadas indemnizações e perdas territoriais à Alemanha.',1],
+  ['his','Quais foram os três pilares do Estado Novo de Salazar?','Autoritarismo (partido único), censura/PIDE e propaganda/corporativismo ("Deus, Pátria e Família").',5],
+  ['his','O que foi o "Dia D" (6 de junho de 1944)?','O desembarque dos Aliados na Normandia, decisivo para libertar a Europa Ocidental do nazismo.',6],
+  ['his','Em que ano aderiu Portugal à CEE (atual União Europeia)?','1 de janeiro de 1986.',10],
+
+  // Geografia
+  ['geo','Que três dimensões entram no cálculo do IDH?','Saúde (esperança de vida), Educação (anos de escolaridade) e Rendimento (RNB per capita).',1],
+  ['geo','Dá duas características dos países em desenvolvimento (PED).','PIB per capita e IDH mais baixos, maior peso da agricultura e menor acesso a cuidados de saúde/educação.',2],
+  ['geo','O que é o efeito de estufa?','Fenómeno natural em que gases da atmosfera retêm parte do calor emitido pela Terra; o excesso de CO₂ intensifica-o e aquece o planeta.',5],
+  ['geo','Dá dois exemplos de riscos naturais (geológicos ou climáticos).','Sismos e vulcões (geológicos); ondas de calor, secas ou furacões (climáticos).',3],
+  ['geo','O que significa a regra dos 3 R (ou 5 R) na sustentabilidade?','Reduzir, Reutilizar e Reciclar (mais Repensar e Recusar).',6],
+  ['geo','Qual é a diferença entre PIB e PIB per capita?','PIB é a riqueza total produzida num país num ano; PIB per capita é o PIB dividido pelo número de habitantes.',1],
+  ['geo','Porque é que as cheias em zonas urbanas são consideradas riscos mistos?','Porque juntam chuva intensa (natural) com impermeabilização do solo e construção em leitos de cheia (humano).',4],
+
+  // Inglês
+  ['ing','Passive voice (Present Simple): "Students use tablets every day."','Tablets are used by students every day.',0],
+  ['ing','Passive voice (Past Simple): "Someone stole my backpack."','My backpack was stolen.',0],
+  ['ing','How do we form the Passive Voice in English?','Verb "to be" (in the right tense) + Past Participle (3rd column / -ed).',0],
+  ['ing','What is the difference between "borrow" and "lend"?','"Borrow" = pedir emprestado (receber); "lend" = emprestar (dar temporariamente).',5],
+  ['ing','When do we use the 1st Conditional? Give an example.','Real/likely future situations: "If it rains, I will stay at home." (If + Present Simple, will + infinitive).',2],
+  ['ing','Difference between "mustn\'t" and "don\'t have to"?','"Mustn\'t" = prohibition (proibido); "don\'t have to" = no obligation (não precisas).',4],
+  ['ing','Reported speech: "I will call you tomorrow," he said.','He said (that) he would call me the next day / the following day.',1],
+  ['ing','Which relative pronoun shows possession?','Whose (e.g. "The boy whose bike was stolen").',3],
+  ['ing','Useful linkers for an opinion essay in English?','Firstly, Moreover / In addition, However / On the other hand, In conclusion.',6],
+
+  // Espanhol
+  ['le2','Diferencia entre pretérito indefinido e imperfecto?','Indefinido: ação pontual acabada (Ayer comí); Imperfecto: hábito ou descrição no passado (Antes comía todos los días).',3],
+  ['le2','Pretérito imperfecto de "ir" e "ser" (yo)?','Iba (ir) e Era (ser) — dois dos três únicos irregulares do imperfecto (com ver: veía).',3],
+  ['le2','Completa com ser ou estar: "Madrid ___ en España" / "Mi hermano ___ alto."','Madrid está en España (localização); Mi hermano es alto (característica).',4],
+  ['le2','Condicional de "poder" e "hacer" (yo)?','Podría e Haría.',5],
+  ['le2','Como se diz "pequeno-almoço", "almoço" e "jantar" em espanhol?','El desayuno, la comida (o el almuerzo) y la cena.',0],
+  ['le2','Presente de "tener" (yo, tú, él)?','Tengo, tienes, tiene.',1],
+
+  // TIC
+  ['tic','O que é a autenticação de dois fatores (2FA)?','Uma segunda verificação além da palavra-passe (ex.: código por SMS ou app) para proteger a conta.',0],
+  ['tic','Na folha de cálculo, qual a diferença entre referência relativa (A1) e absoluta ($A$1)?','A1 ajusta-se quando copias a fórmula; $A$1 fica fixa na mesma célula.',2],
+  ['tic','Fórmula para calcular a média de B2 até B10 em português?','=MÉDIA(B2:B10)',2],
+  ['tic','O que é um algoritmo na programação por blocos?','Uma sequência ordenada e finita de instruções para resolver um problema.',5],
+  ['tic','O que significa a licença Creative Commons BY-NC?','Podes usar a obra indicando o autor (BY), mas sem fins comerciais (NC).',1],
+  ['tic','Dá duas dicas para fazer uma boa apresentação multimédia.','Pouco texto por diapositivo (ideias-chave), alto contraste de cores e imagens nítidas sem poluição visual.',3]
+];
+const BASE_CARD_COUNT = CARDS.length;
 EXTRA_CARDS.forEach(c => CARDS.push(c));
 
 /* === TREINO INFINITO DE FÍSICO-QUÍMICA (mesmo formato {q, s:[passos], a} do GEN de Matemática) === */
