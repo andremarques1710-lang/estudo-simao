@@ -1,4 +1,10 @@
-/* === Estudo do Simão v2.5 — Core Enhancements & Zero-Confusion Navigation === */
+/* === Estudo do Simão v4.0 — Simples, Claro & Só Matéria Já Dada === */
+if (typeof VIEWS !== 'undefined' && !VIEWS.includes('materia')) VIEWS.splice(1, 0, 'materia');
+if (typeof STEPS !== 'undefined' && STEPS.length >= 3) {
+  STEPS[0] = ['Ler', 'Lê com calma um ponto de cada vez. Tenta explicar por palavras tuas.', 0];
+  STEPS[1] = ['Lembrar', 'O resumo está tapado. Escreve ou diz em voz alta o que te lembras e depois confirma.', .45];
+  STEPS[2] = ['Praticar', 'Testa o que aprendeste com perguntas rápidas e exercícios.', .75];
+}
 
 const DEF_REWARDS = [
   { id: 1, t: 'Escolher o filme de sexta-feira', pts: 120 },
@@ -15,7 +21,6 @@ function ensureV2State() {
   if (!S.revPlan || typeof S.revPlan !== 'object') S.revPlan = {};
   if (!S.pin || !/^\d{4}$/.test(String(S.pin))) S.pin = '1234';
   if (!S.notas || typeof S.notas !== 'object') S.notas = {};
-  // Pré-carregar notas do 1.º Período (editáveis em Pais → Aulas & GIAE) se ainda não definidas
   if (!S._notasSeeded) {
     Object.entries(DEF_NOTAS_P1).forEach(([sid, val]) => {
       if (S.notas[sid] === undefined) S.notas[sid] = val;
@@ -31,10 +36,28 @@ function ensureV2State() {
   if (!S.qwStreak || typeof S.qwStreak !== 'object') S.qwStreak = {};
   if (!S.qwMeta || typeof S.qwMeta !== 'object') S.qwMeta = {};
   if (typeof S.qwGrad !== 'number' || S.qwGrad < 0) S.qwGrad = 0;
+  if (!S.taught || typeof S.taught !== 'object') S.taught = {};
+  if (!S.taughtTs || typeof S.taughtTs !== 'object') S.taughtTs = {};
+  if (!S.myTopics || typeof S.myTopics !== 'object') S.myTopics = {};
+  // Na primeira vez, pré-marcar a matéria do 1.º Período (o Simão pode ligar ou desligar qualquer tema no separador Matéria!)
+  if (!S._taughtSeeded) {
+    SUBJ.forEach(s => {
+      (s.p1 || []).forEach(ti => {
+        const k = s.id + '-' + ti;
+        if (S.taught[k] === undefined) S.taught[k] = true;
+      });
+      const cur = (S.cur || {})[s.id];
+      if (cur && cur.i !== undefined) S.taught[s.id + '-' + cur.i] = true;
+      if ((ESCOLA.sum || {})[s.id]) {
+        ESCOLA.sum[s.id].forEach(x => { if (x[2] !== undefined) S.taught[s.id + '-' + x[2]] = true; });
+      }
+    });
+    S._taughtSeeded = 1;
+  }
 }
 ensureV2State();
 
-/* Preservar campos v2 no merge() de backups / cloud sync */
+/* Preservar campos v2/v4 no merge() de backups / cloud sync */
 const _origMerge = merge;
 merge = function(a, b) {
   const m = _origMerge(a, b);
@@ -45,6 +68,23 @@ merge = function(a, b) {
   m.qwStreak = Object.assign({}, a.qwStreak || {}, b.qwStreak || {});
   m.qwMeta = Object.assign({}, a.qwMeta || {}, b.qwMeta || {});
   m.qwGrad = Math.max(a.qwGrad || 0, b.qwGrad || 0);
+  // Merge S.taught respeitando a alteração mais recente (inclusive desmarcar um tema!)
+  const at = a.taught || {}, bt = b.taught || {}, ats = a.taughtTs || {}, bts = b.taughtTs || {};
+  m.taught = {}; m.taughtTs = {};
+  const allTKeys = new Set([...Object.keys(at), ...Object.keys(bt)]);
+  allTKeys.forEach(k => {
+    const ta = ats[k] || 0, tb = bts[k] || 0;
+    if (tb > ta) { m.taught[k] = !!bt[k]; m.taughtTs[k] = tb; }
+    else if (ta > tb) { m.taught[k] = !!at[k]; m.taughtTs[k] = ta; }
+    else { m.taught[k] = (k in bt) ? !!bt[k] : !!at[k]; m.taughtTs[k] = Math.max(ta, tb); }
+  });
+  m._taughtSeeded = (a._taughtSeeded || b._taughtSeeded) ? 1 : 0;
+  m.myTopics = {};
+  SUBJ.forEach(s => {
+    const map = new Map();
+    [...((a.myTopics && a.myTopics[s.id]) || []), ...((b.myTopics && b.myTopics[s.id]) || [])].forEach(x => map.set(x.id, x));
+    if (map.size) m.myTopics[s.id] = [...map.values()];
+  });
   m.pin = a.pin || b.pin || '1234';
   m.goal = a.goal || b.goal || 45;
   m.spentXp = Math.max(a.spentXp || 0, b.spentXp || 0);
@@ -360,7 +400,8 @@ function syncPrepPill() {
 $('checklist').addEventListener('change', syncPrepPill);
 syncPrepPill();
 
-/* === 3. LIÇÕES MELHORADAS: LABORATÓRIOS INTERATIVOS + TREINO INFINITO FQ === */
+/* === 3. LIÇÕES CLARAS: RESUMO RÁPIDO POR DEFEITO + PASSO SEGUINTE + LABORATÓRIOS + FQ === */
+if (typeof lMode !== 'undefined') lMode = 'quick';
 const _origRenderLesson = renderLesson;
 renderLesson = function() {
   _origRenderLesson();
@@ -380,20 +421,30 @@ renderLesson = function() {
       else body.prepend(tmp.firstElementChild);
     }
   }
+  if (lTab === 0) {
+    const nextBar = document.createElement('div');
+    nextBar.className = 'lesson-next-bar';
+    nextBar.innerHTML = `<button type="button" class="go" data-nexttab="1">Passo seguinte: 2. Lembrar →</button>`;
+    body.appendChild(nextBar);
+  }
   if (lTab === 1) {
     const cnt = allCards().filter(c => c.s === s.id).length;
     if (cnt) {
       const cardCta = document.createElement('div');
       cardCta.className = 'work gen';
       cardCta.style.marginTop = '14px';
-      cardCta.innerHTML = `<b>🃏 Flashcards de ${esc(s.n)} (${cnt} cartões)</b><p class="note" style="margin:4px 0 10px">Treina a memória ativa com repetição espaçada SM-2.</p><button type="button" class="hl" data-openfc="${s.id}">Treinar flashcards</button>`;
+      cardCta.innerHTML = `<b>🃏 Cartões rápidos de ${esc(s.n)} (${cnt} cartões)</b><p class="note" style="margin:4px 0 10px">Tenta responder de cabeça e vira o cartão para confirmar.</p><button type="button" class="hl" data-openfc="${s.id}">Abrir cartões</button>`;
       body.appendChild(cardCta);
     }
+    const nextBar = document.createElement('div');
+    nextBar.className = 'lesson-next-bar';
+    nextBar.innerHTML = `<button type="button" class="go" data-nexttab="2">Passo seguinte: 3. Praticar →</button>`;
+    body.appendChild(nextBar);
   }
   if (lTab === 2 && s.id === 'fq' && GEN_FQ[ti]) {
     if (!body.querySelector('.gen-fq')) {
       const wrap = document.createElement('div');
-      wrap.innerHTML = `<h3 class="lh" style="margin-top:16px">Treino infinito (Físico-Química)</h3><div class="work gen gen-fq">${genHtml()}</div>`;
+      wrap.innerHTML = `<h3 class="lh" style="margin-top:16px">Exercícios novos (Físico-Química)</h3><div class="work gen gen-fq">${genHtml()}</div>`;
       const qzcall = body.querySelector('.qzcall');
       if (qzcall) qzcall.insertAdjacentElement('afterend', wrap);
       else body.prepend(wrap);
@@ -434,6 +485,13 @@ $('lBody').addEventListener('input', e => {
   if (again) again.focus();
 });
 $('lBody').addEventListener('click', e => {
+  const nt = e.target.closest('button[data-nexttab]');
+  if (nt) {
+    lTab = +nt.dataset.nexttab;
+    renderLesson();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const b = e.target.closest('button[data-openfc]');
   if (!b) return;
   if (zenOn) setZen(false);
@@ -443,19 +501,23 @@ $('lBody').addEventListener('click', e => {
   renderFlashcards(true);
 });
 
-/* === 4. FLASHCARDS 3D COM REPETIÇÃO ESPAÇADA REAL (SM-2) — SÓ MATÉRIA JÁ DADA POR DEFEITO === */
+/* === 4. CARTÕES RÁPIDOS — ESTRITAMENTE SÓ MATÉRIA MARCADA COMO JÁ DADA === */
 function isTopicTaught(sid, ti) {
   const s = subOf(sid);
-  if (!s || ti === undefined || ti === null || ti < 0) return true;
-  if (s.p1.includes(ti)) return true; // 1.º Período já concluído
-  if (S.done && S.done[sid + ti]) return true; // Marcado como dominado
-  const cur = (S.cur || {})[sid];
-  if (cur && cur.i !== undefined && ti <= cur.i) return true; // A dar nas aulas ou anterior
-  if ((ESCOLA.sum || {})[sid] && ESCOLA.sum[sid].some(x => x[2] === ti)) return true; // Sumários GIAE
-  if (allTestsAll().some(t => t.s === sid && (tmOf(t.k) || []).includes(ti))) return true; // Matéria de teste
-  const tName = s.t[ti];
-  if ((S.log || []).some(l => l.s === sid && l.t === tName)) return true; // Já estudado
-  return false;
+  if (!s || ti === undefined || ti === null || ti < 0) return false;
+  return !!(S.taught && S.taught[sid + '-' + ti]);
+}
+function setTopicTaught(sid, ti, val) {
+  S.taught = S.taught || {};
+  S.taughtTs = S.taughtTs || {};
+  const k = sid + '-' + ti;
+  S.taught[k] = !!val;
+  S.taughtTs[k] = Date.now();
+}
+function taughtTopicsOf(sid) {
+  const s = subOf(sid);
+  if (!s) return [];
+  return s.t.map((_, i) => i).filter(i => isTopicTaught(sid, i));
 }
 function allCardsRaw() {
   const base = CARDS.map((c, i) => {
@@ -465,10 +527,8 @@ function allCardsRaw() {
   const mine = (S.myCards || []).map(c => ({ key: 'u' + c.id, id: c.id, s: c.s, q: c.q, a: c.a, ti: null, custom: true }));
   return [...mine, ...base];
 }
-let fcScope = 'taught'; // 'taught' (só matéria já dada) | 'all' (todo o 9.º ano)
 function allCards() {
-  const raw = allCardsRaw();
-  return fcScope === 'all' ? raw : raw.filter(c => c.custom || isTopicTaught(c.s, c.ti));
+  return allCardsRaw().filter(c => c.custom || isTopicTaught(c.s, c.ti));
 }
 let fcFilt = 'all', fcCur = null, fcFlipped = false;
 
@@ -499,7 +559,7 @@ function rateSM2(key, quality) {
   if (prevN < FC_DAILY_GOAL && S.fcDay.n === FC_DAILY_GOAL) {
     if (capOk('fcgoal', 5, 5)) S.xp += 5;
     confetti();
-    showToast('🎉 Meta de 10 cartões de hoje cumprida! (+5 pts)');
+    showToast('🎉 Fizeste 10 cartões hoje! +5 pontos');
   }
   save(); renderStats(); renderWeeklyChallenges();
 }
@@ -515,8 +575,6 @@ function pickNextFlashcard() {
 function renderFlashcards(pickNew = false) {
   const sec = $('flashcardsSec');
   if (!sec) return;
-  const raw = allCardsRaw();
-  const taughtCnt = raw.filter(c => c.custom || isTopicTaught(c.s, c.ti)).length;
   const cards = allCards();
   const totalDue = cards.filter(c => isCardDue(c.key)).length;
   if ($('fcTabBadge')) $('fcTabBadge').textContent = String(totalDue);
@@ -526,15 +584,15 @@ function renderFlashcards(pickNew = false) {
   const masteredCnt = pool.filter(c => srsOf(c.key).reps >= 2).length;
 
   $('fcFilter').innerHTML = `
-    <div class="chips" style="width:100%;margin-bottom:4px">
-      <button type="button" data-fcscope="taught" aria-pressed="${fcScope === 'taught'}">✅ Só matéria já dada (${taughtCnt})</button>
-      <button type="button" data-fcscope="all" aria-pressed="${fcScope === 'all'}">📚 Todo o 9.º ano (${raw.length})</button>
+    <div class="taught-banner" style="width:100%;margin-bottom:6px">
+      <span>✅ Só matéria que já deste (${cards.length} cartões)</span>
+      <button type="button" class="small" data-gomateria="${fcFilt === 'all' ? '' : fcFilt}">Alterar matéria →</button>
     </div>` + [['all', `Todas (${cards.length})`], ...SUBJ.map(s => {
     const n = cards.filter(c => c.s === s.id).length;
     return [s.id, `${s.n} (${n})`];
   })].map(([id, lbl]) => `<button type="button" data-fcf="${id}" aria-pressed="${id === fcFilt}">${esc(lbl)}</button>`).join('');
 
-  $('fcDueInfo').innerHTML = `<span>Para rever hoje: <b>${dueCnt}</b></span> · <span>Dominados: <b>${masteredCnt}/${pool.length}</b></span>`;
+  $('fcDueInfo').innerHTML = `<span>Para hoje: <b>${dueCnt}</b></span> · <span>Já sabes: <b>${masteredCnt}/${pool.length}</b></span>`;
 
   if ($('fcGoalBar')) {
     const doneToday = fcTodayCount();
@@ -543,7 +601,7 @@ function renderFlashcards(pickNew = false) {
     $('fcGoalBar').classList.toggle('done', reached);
     $('fcGoalBar').innerHTML = `
       <div class="fc-goal-top">
-        <span>${reached ? '✓ Meta de hoje cumprida! Podes parar ou continuar.' : '🎯 Meta de hoje (3 a 5 min)'}</span>
+        <span>${reached ? '✓ Meta de hoje feita! Podes parar ou continuar.' : '🎯 Objetivo de hoje (3 a 5 min)'}</span>
         <b>${doneToday}/${FC_DAILY_GOAL} cartões</b>
       </div>
       <div class="fc-goal-bar"><i style="width:${pct}%"></i></div>`;
@@ -552,42 +610,45 @@ function renderFlashcards(pickNew = false) {
   const stillInPool = fcCur && pool.some(c => c.key === fcCur.key);
   if (pickNew || !stillInPool) pickNextFlashcard();
   if (!fcCur) {
-    $('fcStage').innerHTML = '<p class="note">Ainda sem cartões de matéria dada nesta disciplina. Marca o tema em «Nas aulas agora» ou cria um cartão próprio abaixo!</p>';
+    const subName = fcFilt !== 'all' && subOf(fcFilt) ? ` de ${esc(subOf(fcFilt).n)}` : '';
+    $('fcStage').innerHTML = `<div class="panel" style="text-align:center;padding:22px"><p style="margin:0 0 12px;font-weight:700">Ainda não marcaste matéria dada${subName}.</p><p class="note" style="margin:0 0 14px">Vai ao separador <b>Matéria</b> e marca os temas que já deste nas aulas.</p><button type="button" class="go" data-gomateria="${fcFilt === 'all' ? 'mat' : fcFilt}">✅ Marcar matéria dada →</button></div>`;
     $('fcRates').hidden = true;
     return;
   }
   const s = subOf(fcCur.s);
   const st = srsOf(fcCur.key);
-  const topicTag = (fcCur.ti !== null && fcCur.ti !== undefined && s.t[fcCur.ti]) ? ' · ' + s.t[fcCur.ti] : '';
-  const nextInfo = st.ivl > 0 ? `Próxima: ${st.due === today() ? 'hoje' : fmtD(st.due)}` : 'Novo cartão';
+  const topicTag = (fcCur.ti !== null && fcCur.ti !== undefined && s.t[fcCur.ti]) ? s.t[fcCur.ti] : '';
+  const nextInfo = st.ivl > 0 ? `Volta: ${st.due === today() ? 'hoje' : fmtD(st.due)}` : 'Novo';
   $('fcStage').innerHTML = `
-    <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fcCardEl" tabindex="0" role="button" aria-label="Virar cartão de memória">
+    <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fcCardEl" tabindex="0" role="button" aria-label="Virar cartão">
       <div class="fc-face fc-front">
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)}${fcCur.custom ? ' · Meu' : ''}</span>
         <span class="fc-meta">${esc(nextInfo)}</span>
         <div class="fc-q">${esc(fcCur.q)}</div>
-        <span class="fc-hint">${esc(topicTag ? topicTag.slice(3) + ' · ' : '')}Carrega para virar</span>
+        <span class="fc-hint">${esc(topicTag ? topicTag + ' · ' : '')}Toca para virar</span>
         <button type="button" class="tts-btn fc-tts" data-fctts="q" title="Ouvir pergunta">🔊</button>
       </div>
       <div class="fc-face fc-back">
         <span class="fc-sub" style="background:${s.c}">${esc(s.n)} · Resposta</span>
         <span class="fc-meta">${fcCur.custom ? `<button type="button" class="small red" data-fcdel="${fcCur.id}" style="min-height:28px;padding:2px 8px;font-size:12px">Apagar</button>` : esc(nextInfo)}</span>
         <div class="fc-a">${esc(fcCur.a)}</div>
-        <span class="fc-hint">Classifica abaixo para agendar a revisão</span>
+        <span class="fc-hint">Escolhe abaixo se sabias</span>
         <button type="button" class="tts-btn fc-tts" data-fctts="a" title="Ouvir resposta">🔊</button>
       </div>
     </div>`;
   $('fcRates').hidden = !fcFlipped;
 }
 if ($('fcFilter')) $('fcFilter').onclick = e => {
-  const sc = e.target.closest('button[data-fcscope]');
-  if (sc) { fcScope = sc.dataset.fcscope; renderFlashcards(true); return; }
+  const gm = e.target.closest('button[data-gomateria]');
+  if (gm) { openMateriaTab(gm.dataset.gomateria || 'mat'); return; }
   const b = e.target.closest('button[data-fcf]');
   if (!b) return;
   fcFilt = b.dataset.fcf;
   renderFlashcards(true);
 };
 if ($('fcStage')) $('fcStage').onclick = e => {
+  const gm = e.target.closest('button[data-gomateria]');
+  if (gm) { openMateriaTab(gm.dataset.gomateria || 'mat'); return; }
   const tts = e.target.closest('button[data-fctts]');
   if (tts && fcCur) {
     e.stopPropagation();
@@ -613,7 +674,7 @@ if ($('fcRates')) $('fcRates').onclick = e => {
   if (!b || !fcCur) return;
   const r = +b.dataset.rate;
   rateSM2(fcCur.key, r);
-  const msgs = ['Volta ainda hoje!', 'Agendado para amanhã.', 'Boa! +2 pts e revisão agendada.', 'Dominado! +2 pts e intervalo aumentado.'];
+  const msgs = ['Volta já hoje para treinares!', 'Fica guardado para amanhã.', 'Boa! +2 pontos.', 'Fácil! +2 pontos.'];
   showToast(msgs[r]);
   renderFlashcards(true);
 };
@@ -625,7 +686,7 @@ if ($('fcAddForm')) $('fcAddForm').onsubmit = e => {
   S.myCards.unshift({ id: Date.now(), s, q: q.slice(0, 220), a: a.slice(0, 320) });
   save(); $('fcQIn').value = ''; $('fcAIn').value = '';
   fcFilt = s; renderFlashcards(true);
-  showToast('Cartão próprio criado e adicionado à revisão!');
+  showToast('Cartão guardado!');
 };
 
 document.addEventListener('keydown', e => {
@@ -643,14 +704,14 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* === 5. SIMULADOR DE TESTE REAL + PLANO DE REVISÃO D-10/D-7/D-3/D-1 + DATAS PT === */
+/* === 5. TESTES DE TREINO + PASSOS ANTES DO TESTE + DATAS PT === */
 let showAllTests = false;
 function revMilestones(test) {
   return [
-    { id: 'd10', off: -10, tag: 'D−10', txt: 'Ler lições e anotar dúvidas no caderno' },
-    { id: 'd7', off: -7, tag: 'D−7', txt: 'Fazer ronda de Flashcards SM-2 da disciplina' },
-    { id: 'd3', off: -3, tag: 'D−3', txt: 'Fazer Simulador de Teste e rever erros' },
-    { id: 'd1', off: -1, tag: 'D−1', txt: 'Revisão leve dos «Erros a evitar» (sem cansar)' }
+    { id: 'd10', off: -10, tag: '10 dias antes', txt: 'Ler os resumos e apontar dúvidas' },
+    { id: 'd7', off: -7, tag: '1 semana antes', txt: 'Fazer cartões rápidos desta disciplina' },
+    { id: 'd3', off: -3, tag: '3 dias antes', txt: 'Fazer um teste de treino e ver os erros' },
+    { id: 'd1', off: -1, tag: 'Na véspera', txt: 'Rever pontos-chave (sem cansar)' }
   ].map(m => Object.assign({}, m, { date: addK(test.d, m.off) }));
 }
 
@@ -661,18 +722,18 @@ renderTests = function() {
     const s = subOf(t.s), n = daysTo(t.d), sel = tmOf(t.k) || [], dom = sel.filter(i => S.done[s.id + i]).length, open = tOpen === t.k;
     const cd = n === 0 ? '<span class="cd now">hoje</span>' : n === 1 ? '<span class="cd now">amanhã</span>' : `<span class="cd${n <= REV ? ' soon' : ''}">faltam ${n} dias</span>`;
     const rows = open ? s.t.map((x, i) => `<li><input type="checkbox" id="tm-${t.k}-${i}" data-t="${t.k}" data-pick="${i}" ${sel.includes(i) ? 'checked' : ''}><label for="tm-${t.k}-${i}">${esc(x)}</label><span></span></li>`).join('')
-      : sel.map(i => `<li class="${S.done[s.id + i] ? 'ok' : ''}"><input type="checkbox" data-k="${s.id + i}" aria-label="${esc(s.t[i])}: dominado" ${S.done[s.id + i] ? 'checked' : ''}><span>${esc(s.t[i])}</span><button type="button" data-s="${s.id}" data-i="${i}">Estudar</button></li>`).join('');
-    const msg = open ? 'Marca os temas que o professor disse que saem.' : !sel.length ? 'Matéria por marcar: pergunta ao professor o que sai.' : dom === sel.length ? 'Matéria toda dominada: faz uma simulação!' : n <= REV ? `Em revisão: faltam ${sel.length - dom} de ${sel.length} temas.` : `${dom} de ${sel.length} temas dominados. Revisão a partir de ${fmtD(addK(t.d, -REV))}.`;
+      : sel.map(i => `<li class="${S.done[s.id + i] ? 'ok' : ''}"><input type="checkbox" data-k="${s.id + i}" aria-label="${esc(s.t[i])}: já sei" ${S.done[s.id + i] ? 'checked' : ''}><span>${esc(s.t[i])}</span><button type="button" data-s="${s.id}" data-i="${i}">Estudar</button></li>`).join('');
+    const msg = open ? 'Marca os temas que o professor disse que saem.' : !sel.length ? 'Ainda não marcaste o que sai neste teste.' : dom === sel.length ? 'Já sabes tudo! Faz um teste de treino.' : `Já sabes ${dom} de ${sel.length} temas.`;
     const ms = revMilestones(t);
     const doneMs = ms.filter(m => S.revPlan[t.k + '-' + m.id]).length;
-    const revHtml = !open ? `<details class="rev-box"><summary>Plano de revisão (${doneMs}/4 feitos)</summary><ul class="rev-list">${ms.map(m => {
+    const revHtml = !open ? `<details class="rev-box"><summary>Passos antes do teste (${doneMs}/4)</summary><ul class="rev-list">${ms.map(m => {
       const rk = t.k + '-' + m.id, checked = !!S.revPlan[rk], isDue = m.date <= today() && !checked;
       return `<li class="${checked ? 'done' : ''}"><input type="checkbox" data-revplan="${rk}" ${checked ? 'checked' : ''}><span class="rev-tag${isDue ? ' due' : ''}">${m.tag} · ${m.date.slice(8)}/${m.date.slice(5, 7)}</span><span>${esc(m.txt)}</span></li>`;
     }).join('')}</ul></details>` : '';
-    return `<div class="panel test" style="--c:${s.c}"><h3>${esc(t.n || s.n)}${cd}</h3><span class="when">${fmtD(t.d)}/${t.d.slice(0, 4)}${t.h ? ' · ' + t.h : ' · adicionado à mão'}</span>${sel.length && !open ? `<div class="bar"><i style="width:${Math.round(dom / sel.length * 100)}%"></i></div>` : ''}<p class="warn">${msg}</p>${rows ? `<ul class="mt">${rows}</ul>` : ''}${revHtml}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="small" data-open="${t.k}" style="flex:none">${open ? 'Feito' : sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>${!open ? `<button type="button" class="small hl" data-vesp="${t.k}" style="flex:none">⚡ Véspera</button><button type="button" class="small" data-sim="${t.k}" style="flex:none">Simular teste</button>` : ''}${t.id ? `<button type="button" class="small red" data-del="${t.id}" style="flex:none">Apagar</button>` : ''}</div></div>`;
+    return `<div class="panel test" style="--c:${s.c}"><h3>${esc(t.n || s.n)}${cd}</h3><span class="when">${fmtD(t.d)}/${t.d.slice(0, 4)}${t.h ? ' · ' + t.h : ''}</span>${sel.length && !open ? `<div class="bar"><i style="width:${Math.round(dom / sel.length * 100)}%"></i></div>` : ''}<p class="warn">${msg}</p>${rows ? `<ul class="mt">${rows}</ul>` : ''}${revHtml}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="small" data-open="${t.k}" style="flex:none">${open ? 'Guardar' : sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>${!open ? `<button type="button" class="small hl" data-vesp="${t.k}" style="flex:none">⚡ Rever antes</button><button type="button" class="small" data-sim="${t.k}" style="flex:none">Fazer teste</button>` : ''}${t.id ? `<button type="button" class="small red" data-del="${t.id}" style="flex:none">Apagar</button>` : ''}</div></div>`;
   }).join('')
-    + (L.length > 6 ? `<div style="grid-column:1/-1;margin-top:4px"><button type="button" class="small" data-toggle-tests="1">${showAllTests ? 'Mostrar apenas os próximos 6' : `Ver todos os ${L.length} testes`}</button></div>` : '')
-    : '<p class="note">Sem testes marcados. Quando souberes uma data, adiciona-a aqui em baixo.</p>';
+    + (L.length > 6 ? `<div style="grid-column:1/-1;margin-top:4px"><button type="button" class="small" data-toggle-tests="1">${showAllTests ? 'Mostrar menos' : `Ver todos os ${L.length} testes`}</button></div>` : '')
+    : '<p class="note">Sem testes marcados. Podes adicionar uma data aqui em baixo.</p>';
 };
 
 $('tests').addEventListener('change', e => {
@@ -708,7 +769,7 @@ $('tAdd').onsubmit = e => {
   S.tx = S.tx || [];
   S.tx.push({ id: Date.now(), d: dStr, s: $('tSub').value, h: hora });
   save(); $('ptHour').value = '';
-  $('tMsg').textContent = `Teste adicionado para ${dStr.slice(8)}/${dStr.slice(5, 7)}/${dStr.slice(0, 4)}.`;
+  $('tMsg').textContent = `Teste guardado para ${dStr.slice(8)}/${dStr.slice(5, 7)}/${dStr.slice(0, 4)}.`;
   renderTests(); renderWeek();
 };
 allTestsAll = function() {
@@ -719,14 +780,14 @@ allTestsAll = function() {
     .sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 };
 
-/* === MOTOR DO SIMULADOR DE TESTE REAL === */
+/* === MOTOR DO TESTE DE TREINO === */
 let SIM = null, simTick = null;
 function nivelPT(pct) {
   if (pct >= 90) return { n: 5, txt: 'Nível 5 — Excelente!' };
   if (pct >= 70) return { n: 4, txt: 'Nível 4 — Muito Bom!' };
   if (pct >= 50) return { n: 3, txt: 'Nível 3 — Satisfaz' };
-  if (pct >= 20) return { n: 2, txt: 'Nível 2 — Precisa de reforço' };
-  return { n: 1, txt: 'Nível 1 — Rever matéria base' };
+  if (pct >= 20) return { n: 2, txt: 'Nível 2 — Precisa de mais treino' };
+  return { n: 1, txt: 'Nível 1 — Rever a matéria' };
 }
 function startSim(testKey) {
   const t = allTests().find(x => x.k === testKey);
@@ -734,7 +795,11 @@ function startSim(testKey) {
   const s = subOf(t.s), sel = tmOf(t.k) || [];
   const pool = sel.length ? sel.flatMap(ti => (QZ[t.s][ti] || []).map((_, qi) => [t.s, ti, qi])) : qAll(t.s);
   const count = Math.min(12, pool.length);
-  if (!count) { showToast('Sem perguntas disponíveis para este teste.'); return; }
+  if (!count) {
+    showToast(`Marca primeiro a matéria já dada de ${s.n}!`);
+    openMateriaTab(s.id);
+    return;
+  }
   const items = pickQ(pool, count);
   SIM = { t, sub: s, items, i: 0, ans: Array(count).fill(null), flags: Array(count).fill(false), done: false, left: count * 75, startXp: S.xp };
   $('simModal').hidden = false;
@@ -958,7 +1023,8 @@ showView = function(v, scroll = true) {
     document.body.classList.toggle('estudar-study', estudarMode === 'study');
     if (estudarMode === 'home') syncHomePickers();
   }
-  if (v === 'testes') renderFlashcards(false);
+  if (v === 'materia') renderMateria();
+  if (v === 'testes') { renderMT(); renderFlashcards(false); }
   if (v === 'progresso') renderRewardsStudent();
   if (v === 'pais' && paisUnlocked) renderPaisConfig();
 };
@@ -984,9 +1050,12 @@ $('sumGo').onclick = () => {
     allBtn.textContent = `Confirmar todos (${aRes.length} disciplinas)`;
     allBtn.onclick = () => {
       S.cur = S.cur || {};
-      aRes.forEach(x => { S.cur[x.sid] = { i: x.g[0].i, d: today() }; });
+      aRes.forEach(x => {
+        S.cur[x.sid] = { i: x.g[0].i, d: today() };
+        setTopicTaught(x.sid, x.g[0].i, true);
+      });
       save(); renderAll();
-      $('sumRes').innerHTML = `<p class="note" style="margin-top:8px">Feito! ${aRes.length} disciplinas atualizadas em "Nas aulas agora".</p>`;
+      $('sumRes').innerHTML = `<p class="note" style="margin-top:8px">Feito! ${aRes.length} disciplinas atualizadas e marcadas como matéria dada.</p>`;
       showToast(`${aRes.length} temas do GIAE aplicados!`);
     };
     $('sumRes').appendChild(allBtn);
@@ -1153,63 +1222,56 @@ function buildMissionQueue() {
 
 const _origRenderMission = renderMission;
 renderMission = function() {
-  const td = today(), { queue, diag } = buildMissionQueue();
+  const td = today(), { queue } = buildMissionQueue();
   msQueue = queue;
   if (msIdx >= msQueue.length) msIdx = 0;
-  const ms = msQueue[msIdx] || { s: 'mat', i: 0, p: 4, tag: '📘 Sugestão', why: 'Matemática tem prova final' };
+  const ms = msQueue[msIdx] || { s: 'mat', i: 0, p: 4, tag: 'Sugestão', why: 'Matéria do 9.º ano' };
 
   const nt = allTests().find(t => daysTo(t.d) <= 14);
   const ne = Object.keys(S.qw || {}).length;
   const dow = new Date().getDay(), plan = (S.plan[dow] || []).filter(Boolean);
   let q2;
-  if (nt) q2 = { k: 'test', a: nt.k, t: `Mini-teste para o teste de ${subOf(nt.s).n}`, why: '10 perguntas da matéria do teste' };
-  else if (ne >= 3) q2 = { k: 'err', t: `Rever erros (${ne} perguntas)`, why: 'as perguntas que falhaste antes' };
+  const testHasQ = nt && ((tmOf(nt.k) || []).length > 0 || qAll(nt.s).length > 0);
+  if (testHasQ) q2 = { k: 'test', a: nt.k, t: `Responder a 10 perguntas de ${subOf(nt.s).n}`, why: 'Para treinar para o próximo teste' };
+  else if (ne >= 3) q2 = { k: 'err', t: `Rever os teus erros (${ne})`, why: 'Perguntas que erraste antes' };
   else {
-    const sid = plan.find(x => x !== ms.s) || plan[1] || plan[0] || (ms.s === 'mat' ? 'por' : 'mat');
-    q2 = { k: 'sub', a: sid, t: `Mini-teste de ${subOf(sid).n}`, why: '10 perguntas corrigidas na hora' };
+    const candSubs = [...plan.filter(x => x !== ms.s), ...plan, ms.s, ...SUBJ.map(x => x.id)];
+    const sid = candSubs.find(id => qAll(id).length > 0) || 'mat';
+    q2 = { k: 'sub', a: sid, t: `Responder a 10 perguntas de ${subOf(sid).n}`, why: 'Só matéria que já deste nas aulas' };
   }
 
   const d1 = S.log.some(l => l.d === td && l.c), d2 = (S.qh || []).some(x => x.d === td);
-  if (d2) { const x = (S.qh || []).filter(x => x.d === td).pop(); q2 = { t: `${x.l}: ${x.c}/${x.n}`, why: 'feito hoje' }; }
+  if (d2) { const x = (S.qh || []).filter(x => x.d === td).pop(); q2 = { t: `${x.l}: ${x.c}/${x.n}`, why: 'Feito hoje ✓' }; }
   if (d1 && d2 && S.md !== td) { S.md = td; S.xp += 10; save(); renderStats(); }
 
   MS = { ms, q2 };
   const s = subOf(ms.s);
-  const swapLabel = msQueue.length > 1 ? `↻ Trocar (${msIdx + 1}/${msQueue.length})` : '';
+  const swapLabel = msQueue.length > 1 ? '↻ Outro' : '';
 
   $('mission').innerHTML = `
     <div class="mhead">
-      <b>Missão de hoje</b>
-      <span class="${d1 && d2 ? 'cd now ok2' : 'note'}">${d1 && d2 ? 'Cumprida! +10 pontos' : 'Faz as duas e ganha +10 pontos'}</span>
+      <b>O que fazer hoje</b>
+      <span class="${d1 && d2 ? 'cd now ok2' : 'note'}">${d1 && d2 ? 'Feito! +10 pontos 🎉' : '2 passos simples (+10 pontos)'}</span>
     </div>
     <ol class="msteps">
       <li class="${d1 ? 'ok' : ''}">
         <span class="mn">${d1 ? '✓' : '1'}</span>
         <div>
-          <span class="ms-prio p${ms.p}">${esc(ms.tag)}</span>
-          <b>25 min de ${esc(s.n)}: ${esc(s.t[ms.i])}</b>
-          <span class="note">Porquê: ${esc(ms.why)}.</span>
+          <span class="ms-prio p${ms.p}">${esc(ms.tag.replace(/^[^ ]+ /, ''))}</span>
+          <b>Estudar 25 min · ${esc(s.n)}</b>
+          <span class="note">${esc(s.t[ms.i])}</span>
         </div>
-        ${d1 ? '' : `<div class="ms-acts"><button type="button" class="small ms-swap" data-ms="swap" title="Ver outra sugestão inteligente">${swapLabel}</button><button type="button" class="go" data-ms="1">Começar</button></div>`}
+        ${d1 ? '' : `<div class="ms-acts">${swapLabel ? `<button type="button" class="small ms-swap" data-ms="swap" title="Escolher outro tema">${swapLabel}</button>` : ''}<button type="button" class="go" data-ms="1">Começar →</button></div>`}
       </li>
       <li class="${d2 ? 'ok' : ''}">
         <span class="mn">${d2 ? '✓' : '2'}</span>
         <div>
           <b>${esc(q2.t)}</b>
-          <span class="note">${esc(q2.why)}.</span>
+          <span class="note">${esc(q2.why)}</span>
         </div>
-        ${d2 ? '' : '<button type="button" class="hl" data-ms="2">Fazer</button>'}
+        ${d2 ? '' : '<button type="button" class="hl" data-ms="2">Fazer →</button>'}
       </li>
-    </ol>
-    <details class="ms-rules">
-      <summary>Como a app escolhe a lição de hoje? (ver critérios)</summary>
-      <ol>
-        <li class="${ms.p === 1 ? 'active' : ''}"><b>Teste próximo (≤ 14 dias):</b> ${diag.soonCount ? diag.soonCount + ' teste(s) encontrado(s) ✓' : 'nenhum teste nos próximos 14 dias'}</li>
-        <li class="${ms.p === 2 ? 'active' : ''}"><b>Notas mais baixas (1.º P ≤ 3) ou erros recentes:</b> ${diag.weakCount || diag.errCount ? `${diag.weakCount} disc. para reforçar · ${diag.errCount} tema(s) com erros ✓` : 'sem notas baixas nem erros registados (podes pôr notas em Pais → Aulas & GIAE)'}</li>
-        <li class="${ms.p === 3 ? 'active' : ''}"><b>O que estão a dar nas aulas (GIAE):</b> ${diag.curCount ? diag.curCount + ' disciplina(s) marcada(s) ✓' : 'ainda sem sumários do GIAE colados em Pais → Aulas & GIAE'}</li>
-        <li class="${ms.p === 4 ? 'active' : ''}"><b>Plano da semana (${esc(diag.diaNome)}):</b> ${esc(diag.planNames)} ${ms.p === 4 ? '✓ (critério ativo agora)' : ''}</li>
-      </ol>
-    </details>`;
+    </ol>`;
 };
 
 $('mission').onclick = e => {
@@ -1229,6 +1291,11 @@ $('mission').onclick = e => {
     setEstudarMode('study', true);
     start();
   } else if (b.dataset.ms === '2') {
+    if (MS.q2.k === 'sub' && qAll(MS.q2.a).length === 0) {
+      showToast('Marca primeiro a matéria que já deste nas aulas!');
+      openMateriaTab(MS.q2.a);
+      return;
+    }
     startQuiz(MS.q2.k, MS.q2.a);
   }
 };
@@ -1236,37 +1303,35 @@ $('mission').onclick = e => {
 const _origRenderMT = renderMT;
 renderMT = function() {
   _origRenderMT();
-  const ne = Object.keys(S.qw || {}).length;
   const nt = allTests().find(t => daysTo(t.d) <= 45);
   let topHtml = '';
   if (nt) {
     const s = subOf(nt.s), dd = daysTo(nt.d), sel = tmOf(nt.k) || [];
     const cdTxt = dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : `faltam ${dd} dias`;
     const matHtml = sel.length
-      ? `<div class="mt-topics"><span class="note" style="margin-right:4px">Matéria que sai:</span>${sel.map(i => `<span class="mt-topic-chip${S.done[s.id + i] ? ' done' : ''}">${S.done[s.id + i] ? '✓ ' : ''}${esc(s.t[i])}</span>`).join('')}</div>`
-      : `<div class="mt-warn-box">⚠️ Matéria ainda por marcar — este mini-teste vai misturar perguntas de todo o programa de ${esc(s.n)}. Marca os temas quando o professor disser o que sai!</div>`;
+      ? `<div class="mt-topics">${sel.map(i => `<span class="mt-topic-chip${S.done[s.id + i] ? ' done' : ''}">${S.done[s.id + i] ? '✓ ' : ''}${esc(s.t[i])}</span>`).join('')}</div>`
+      : `<div class="mt-warn-box">Ainda não marcaste os temas deste teste — usa a matéria já dada de ${esc(s.n)}.</div>`;
     topHtml += `
       <div class="panel mt-next-card" style="--c:${s.c}">
         <div class="mt-next-head">
-          <b>Próximo teste: ${esc(nt.n || s.n)} · ${fmtD(nt.d)}/${nt.d.slice(0, 4)}${nt.h ? ' (' + esc(nt.h) + ')' : ''}</b>
+          <b>Próximo teste: ${esc(nt.n || s.n)} · ${fmtD(nt.d)}${nt.h ? ' (' + esc(nt.h) + ')' : ''}</b>
           <span class="cd${dd <= REV ? ' soon' : ''}">${cdTxt}</span>
         </div>
         ${matHtml}
         <div class="row" style="flex-wrap:wrap;gap:8px">
-          <button type="button" class="go" data-mtvesp="${nt.k}" style="flex:none;min-height:44px;font-size:15px">⚡ Modo Véspera de Teste</button>
-          <button type="button" class="small hl" data-mtt="${nt.k}" style="flex:none">Mini-teste (10 perg.)</button>
-          <button type="button" class="small" data-mtsim="${nt.k}" style="flex:none">Simular teste</button>
+          <button type="button" class="go" data-mtvesp="${nt.k}" style="flex:none;min-height:44px;font-size:15px">⚡ Rever antes do teste</button>
+          <button type="button" class="small hl" data-mtsim="${nt.k}" style="flex:none">Fazer teste de treino</button>
           <button type="button" class="small" data-mtmark="${nt.k}" style="flex:none">${sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>
         </div>
       </div>`;
   }
-  const extraBtns = Object.keys(S.cur || {}).length ? `<button type="button" class="go" data-mtc="1" style="min-height:44px;font-size:15px">O que estão a dar nas aulas</button>` : '';
-  $('mtTop').innerHTML = topHtml + (extraBtns ? `<div class="row" style="width:100%;flex-wrap:wrap;gap:8px">${extraBtns}</div>` : '');
+  $('mtTop').innerHTML = topHtml;
 };
 
 $('minitestes').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || run) return;
+  if (b.dataset.gomateria !== undefined) { openMateriaTab(b.dataset.gomateria || 'mat'); return; }
   if (b.dataset.mtvesp) { openVespera(b.dataset.mtvesp); return; }
   if (b.dataset.mtsim) { startSim(b.dataset.mtsim); return; }
   if (b.dataset.mtmark) {
@@ -1293,14 +1358,13 @@ function renderNotasSummary() {
   }).join('');
   box.innerHTML = `
     <div class="panel notas-summary">
-      <b>📊 Notas do 1.º Período (Base para as prioridades de estudo)</b>
+      <b>📊 Notas do 1.º Período</b>
       <div class="notas-kpis">
-        <span class="notas-kpi">Média atual: <b>${avg}</b></span>
-        <span class="notas-kpi">Subir (≤ 3): <b>${toRaise}</b></span>
-        <span class="notas-kpi">Sólidas (4–5): <b>${strong}</b></span>
+        <span class="notas-kpi">Média: <b>${avg}</b></span>
+        <span class="notas-kpi">A melhorar (≤ 3): <b>${toRaise}</b></span>
+        <span class="notas-kpi">Boas (4–5): <b>${strong}</b></span>
       </div>
       <div class="notas-chips">${chips}</div>
-      <p class="note" style="margin:0">Podes atualizar qualquer nota nos cartões abaixo — a Missão de hoje reajusta-se automaticamente.</p>
     </div>`;
 }
 
@@ -1321,7 +1385,7 @@ function langForSub(sid) {
   return 'pt-PT';
 }
 function speakText(text, sid, btn) {
-  if (!('speechSynthesis' in window)) { showToast('O teu browser não suporta leitura em voz alta.'); return; }
+  if (!('speechSynthesis' in window)) { showToast('O teu telemóvel não suporta voz aqui.'); return; }
   const wasSame = ttsActiveBtn === btn;
   stopSpeech();
   if (wasSame) return;
@@ -1348,7 +1412,7 @@ function speakText(text, sid, btn) {
 if ($('btnLessonTts')) {
   $('btnLessonTts').onclick = () => {
     const sid = selSub.value, tv = selTopic.value;
-    if (tv === 'r') { showToast('Escolhe um tema com resumo para ouvir.'); return; }
+    if (tv === 'r') { showToast('Escolhe um tema para ouvir.'); return; }
     const ti = +tv, r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
     let parts = [subOf(sid).t[ti] + '.'];
     if (lTab === 0 && d && lMode === 'full') parts = parts.concat(d.s.map(x => `${x[0]}. ${x[1]}`));
@@ -1362,7 +1426,6 @@ newTopic = function() { stopSpeech(); _origNewTopic(); };
 /* === 10. DESAFIOS DA SEMANA & ESCUDO DE SEQUÊNCIA (1/SEMANA) === */
 const _origStreak = streak;
 streak = function() {
-  // Permite 1 dia falhado protegido pelo Escudo Semanal sem perder a sequência!
   const wkStart = dkey(weekKeys(0)[0]);
   let n = 0, usedThisWeek = false;
   const d = new Date();
@@ -1372,7 +1435,6 @@ streak = function() {
     if (S.days[k] > 0) {
       n++;
     } else if (!usedThisWeek && k >= wkStart && n > 0) {
-      // Verifica se o dia anterior teve estudo — só ativa o escudo se realmente salva uma sequência!
       const prev = new Date(d); prev.setDate(prev.getDate() - 1);
       if (S.days[dkey(prev)] > 0) { usedThisWeek = true; }
       else break;
@@ -1388,8 +1450,8 @@ function shieldStatus() {
   const pastDays = wks.filter(k => k < td);
   const missed = pastDays.filter(k => !(S.days[k] > 0));
   const hadStudyBefore = pastDays.some(k => S.days[k] > 0);
-  if (hadStudyBefore && missed.length >= 1) return { used: true, txt: '🛡️ Escudo usado esta semana (sequência protegida!)' };
-  return { used: false, txt: '🛡️ 1 escudo disponível esta semana' };
+  if (hadStudyBefore && missed.length >= 1) return { used: true, txt: '🛡️ Escudo usado' };
+  return { used: false, txt: '🛡️ 1 escudo livre' };
 }
 function renderWeeklyChallenges() {
   const box = $('wkChalHome');
@@ -1400,8 +1462,8 @@ function renderWeeklyChallenges() {
   const goodQuiz = (S.qh || []).filter(x => wkSet.has(x.d) && (x.c / x.n) >= 0.7).length;
   const chals = [
     { id: 'days4', lbl: 'Estudar 4 dias esta semana', cur: w.days, target: 4, pts: 50 },
-    { id: 'fc30', lbl: 'Rever 30 flashcards', cur: fcWk, target: 30, pts: 30 },
-    { id: 'qz2', lbl: '2 mini-testes / exames ≥ 70%', cur: goodQuiz, target: 2, pts: 40 }
+    { id: 'fc30', lbl: 'Fazer 30 cartões rápidos', cur: fcWk, target: 30, pts: 30 },
+    { id: 'qz2', lbl: '2 testes com 70% ou mais', cur: goodQuiz, target: 2, pts: 40 }
   ];
   S.wkClaims = S.wkClaims || {};
   let awarded = false;
@@ -1411,7 +1473,7 @@ function renderWeeklyChallenges() {
       S.wkClaims[ck] = today();
       S.xp += c.pts;
       awarded = true;
-      showToast(`🏆 Desafio concluído: ${c.lbl}! +${c.pts} pts`);
+      showToast(`🏆 Desafio feito: ${c.lbl}! +${c.pts} pts`);
     }
   });
   if (awarded) { save(); renderStats(); confetti(); }
@@ -1437,21 +1499,25 @@ function renderWeeklyChallenges() {
     </details>`;
 }
 
-/* === 11. MODO PROVA FINAL 9.º ANO (MATEMÁTICA & PORTUGUÊS) + GRÁFICO DE EVOLUÇÃO === */
+/* === 11. TREINAR EXAME NACIONAL (MATEMÁTICA & PORTUGUÊS — SÓ MATÉRIA JÁ DADA) === */
 function startProvaFinal(sid) {
   const s = subOf(sid);
   if (!s) return;
   const pool = qAll(sid);
   const count = Math.min(15, pool.length);
-  if (!count) return;
+  if (!count) {
+    showToast(`Marca primeiro a matéria já dada de ${s.n}!`);
+    openMateriaTab(sid);
+    return;
+  }
   const items = pickQ(pool, count);
   SIM = {
-    t: { k: 'pf-' + sid, d: today(), s: sid, n: `Prova Final 9.º Ano · ${s.n}` },
+    t: { k: 'pf-' + sid, d: today(), s: sid, n: `Exame Nacional · ${s.n}` },
     sub: s, items, i: 0,
     ans: Array(count).fill(null),
     flags: Array(count).fill(false),
     done: false,
-    left: count * 72, // 18 min para 15 perguntas
+    left: count * 72,
     startXp: S.xp
   };
   $('simModal').hidden = false;
@@ -1470,7 +1536,7 @@ function renderProvaFinal() {
   const box = $('pfBox');
   if (!box) return;
   const hist = (S.qh || []).filter(x => x.s === 'mat' || x.s === 'por').slice(-8);
-  let chartHtml = '<p class="note" style="margin:0">Faz um treino de <b>Matemática</b> ou <b>Português</b> acima para começar o gráfico de evolução rumo ao Nível 4 (70%+).</p>';
+  let chartHtml = '';
   if (hist.length) {
     const W = 520, H = 150, padL = 36, padR = 16, padT = 18, padB = 26;
     const cw = W - padL - padR, ch = H - padT - padB;
@@ -1482,10 +1548,10 @@ function renderProvaFinal() {
     chartHtml = `
       <div class="pf-chart-wrap">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12.5px;color:var(--soft)">
-          <b>Evolução (Matemática & Português)</b>
-          <span>● Azul = Mat · ● Rosa = Por · Linha verde = Meta Nível 4 (70%)</span>
+          <b>A tua evolução</b>
+          <span>● Azul = Mat · ● Rosa = Por · Meta: 70%</span>
         </div>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução das notas de Matemática e Português">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de evolução">
           <line x1="${padL}" y1="${y70.toFixed(1)}" x2="${W - padR}" y2="${y70.toFixed(1)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>
           <text x="4" y="${(y70 + 4).toFixed(1)}" font-size="11" font-weight="700" fill="var(--ok)">70%</text>
           <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${W - padR}" y2="${y50.toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
@@ -1499,13 +1565,12 @@ function renderProvaFinal() {
   box.innerHTML = `
     <div class="panel pf-card">
       <div class="pf-head">
-        <b>🎓 Modo Prova Final 9.º Ano</b>
-        <span class="cd soon">Meta: subir de 3 → 4 (70%+)</span>
+        <b>🎓 Treinar Exame Nacional</b>
+        <span class="note">15 perguntas só da matéria já dada</span>
       </div>
-      <p class="note" style="margin:0">Simulação de exame nacional (15 perguntas de todo o programa, 18 minutos, nota 0–100% e Nível 1–5).</p>
       <div class="pf-btns">
-        <button type="button" class="go" data-pf="mat" style="min-height:44px;font-size:15px">📐 Prova Final: Matemática</button>
-        <button type="button" class="go" data-pf="por" style="min-height:44px;font-size:15px;background:#c2255c">📖 Prova Final: Português</button>
+        <button type="button" class="go" data-pf="mat" style="min-height:44px;font-size:15px">📐 Exame: Matemática</button>
+        <button type="button" class="go" data-pf="por" style="min-height:44px;font-size:15px;background:#c2255c">📖 Exame: Português</button>
       </div>
       ${chartHtml}
     </div>`;
@@ -1515,42 +1580,47 @@ if ($('pfBox')) $('pfBox').onclick = e => {
   if (b && !run) startProvaFinal(b.dataset.pf);
 };
 
-/* === 12. FILTRO «SÓ MATÉRIA JÁ DADA» NOS MINI-TESTES + FOLHA DE FÓRMULAS & REGRAS RÁPIDAS === */
-let mtScope = 'taught'; // 'taught' (por defeito) | 'all'
+/* === 12. ESTRITAMENTE SÓ MATÉRIA JÁ DADA NOS TESTES + FOLHA DE FÓRMULAS === */
 const _origQAll = qAll;
 qAll = function(sub) {
-  const full = _origQAll(sub);
-  if (mtScope === 'all') return full;
-  const taught = full.filter(x => isTopicTaught(x[0], x[1]));
-  return taught.length ? taught : full;
+  return _origQAll(sub).filter(x => isTopicTaught(x[0], x[1]));
 };
 
 const _origRenderMT2 = renderMT;
 renderMT = function() {
   _origRenderMT2();
+  const taughtTot = SUBJ.reduce((acc, s) => acc + qAll(s.id).length, 0);
   if ($('mtScopeBar')) {
-    const taughtTot = SUBJ.reduce((acc, s) => acc + _origQAll(s.id).filter(x => isTopicTaught(x[0], x[1])).length, 0);
-    const allTot = SUBJ.reduce((acc, s) => acc + _origQAll(s.id).length, 0);
     $('mtScopeBar').innerHTML = `
-      <button type="button" data-mtscope="taught" aria-pressed="${mtScope === 'taught'}">✅ Só matéria já dada (${taughtTot} perg.)</button>
-      <button type="button" data-mtscope="all" aria-pressed="${mtScope === 'all'}">📚 Todo o 9.º ano (${allTot} perg.)</button>`;
+      <div class="taught-banner" style="width:100%">
+        <span>✅ Só perguntas da matéria que já deste (${taughtTot} perguntas)</span>
+        <button type="button" class="small" data-gomateria="">Alterar matéria →</button>
+      </div>`;
   }
-  // Atualizar subtítulo de cada cartão de disciplina com o n.º de perguntas disponíveis no filtro ativo
   const H = S.qh || [];
   $('mtSubs').innerHTML = SUBJ.map(s => {
     const cnt = qAll(s.id).length;
     const h = H.filter(x => x.s === s.id);
     const avg = h.length ? Math.round(h.reduce((a, x) => a + x.c / x.n, 0) / h.length * 100) : null;
-    const subTxt = avg === null ? `${cnt} perg. ${mtScope === 'taught' ? 'dadas' : 'totais'}` : `média ${avg}% · ${cnt} perg.`;
-    return `<button type="button" class="mtb" style="--c:${s.c}" data-mt="${s.id}"><b>${esc(s.n)}</b><span>${subTxt}${(S.notas || {})[s.id] ? ' · 1.º P: ' + S.notas[s.id] : ''}</span></button>`;
+    const subTxt = cnt === 0 ? 'Sem matéria marcada — carregar' : (avg === null ? `${cnt} perguntas prontas` : `média ${avg}% · ${cnt} perg.`);
+    return `<button type="button" class="mtb${cnt === 0 ? ' empty-mt' : ''}" style="--c:${s.c}" data-mt="${s.id}"><b>${esc(s.n)}</b><span>${subTxt}</span></button>`;
   }).join('');
 };
-if ($('mtScopeBar')) $('mtScopeBar').onclick = e => {
-  const b = e.target.closest('button[data-mtscope]');
-  if (!b) return;
-  mtScope = b.dataset.mtscope;
-  renderMT();
-  renderProvaFinal();
+$('minitestes').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || run) return;
+  if (b.dataset.mt) {
+    if (qAll(b.dataset.mt).length === 0) {
+      showToast(`Marca primeiro o que já deste em ${subOf(b.dataset.mt).n}!`);
+      openMateriaTab(b.dataset.mt);
+      return;
+    }
+    startQuiz('sub', b.dataset.mt);
+    return;
+  }
+  if (b.dataset.mtt) startQuiz('test', b.dataset.mtt);
+  if (b.dataset.mtc) startQuiz('cur');
+  if (b.dataset.mte) startQuiz('err');
 };
 
 const FORMULAS = {
@@ -1855,28 +1925,17 @@ function getValidErrors() {
 
 function renderErrBook() {
   const entries = getValidErrors();
-  if ($('btnQuickErr')) {
-    $('btnQuickErr').textContent = entries.length ? `📓 Caderno de Erros (${entries.length})` : '📓 Caderno de Erros';
-  }
   const box = $('errBookBox');
   if (!box) return;
   const grad = S.qwGrad || 0;
   if (!entries.length) {
-    box.innerHTML = `
-      <div class="panel err-book clean">
-        <div class="err-head">
-          <b>📓 Caderno de Erros</b>
-          <span class="cd" style="background:var(--lime);color:#13214f">✓ Limpo!${grad ? ' · ' + grad + ' superadas' : ''}</span>
-        </div>
-        <p class="note" style="margin:0">Sempre que errares uma pergunta num mini-teste ou simulador, ela fica guardada aqui automaticamente até a acertares <b>2 vezes seguidas</b>.</p>
-      </div>`;
+    box.innerHTML = grad ? `<p class="note" style="margin:6px 0 8px">✓ Sem erros por rever (${grad} já superadas!)</p>` : '';
     return;
   }
   const bySub = {};
   entries.forEach(x => { bySub[x.sid] = (bySub[x.sid] || 0) + 1; });
   if (errFilt !== 'all' && !bySub[errFilt]) errFilt = 'all';
   const filtered = errFilt === 'all' ? entries : entries.filter(x => x.sid === errFilt);
-  const almostCnt = filtered.filter(x => (S.qwStreak || {})[x.id] >= 1).length;
   const subKeys = Object.keys(bySub);
   const pillsHtml = subKeys.length > 1
     ? `<div class="chips" style="margin:2px 0">
@@ -1891,19 +1950,18 @@ function renderErrBook() {
     const rightAns = vf ? (q[1] ? 'Verdadeiro' : 'Falso') : q[1];
     const st = (S.qwStreak || {})[x.id] || 0;
     const meta = (S.qwMeta || {})[x.id];
-    const fails = (S.qw || {})[x.id] || 1;
     return `<div class="err-item">
       <div class="err-item-top">
         <span class="tag" style="background:${s.c}">${esc(s.n)} · ${esc(s.t[x.ti])}</span>
-        <span class="err-prog${st >= 1 ? ' half' : ''}">${st}/2 certas${fails > 1 ? ` · errou ${fails}×` : ''}</span>
+        <span class="err-prog${st >= 1 ? ' half' : ''}">${st}/2 certas</span>
       </div>
       <b>${esc(q[0])}</b>
-      ${meta && meta.pick ? `<span class="note" style="color:var(--red)">Respondido antes: ${esc(meta.pick)}</span>` : ''}
+      ${meta && meta.pick ? `<span class="note" style="color:var(--red)">A tua resposta: ${esc(meta.pick)}</span>` : ''}
       <span class="ans">Certo: ${esc(rightAns)}</span>
       <span class="note">${esc(q[3])}</span>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">
         <button type="button" class="small" data-errev="${x.sid}-${x.ti}" style="flex:none">📖 Rever lição</button>
-        <button type="button" class="small" data-errok="${x.id}" style="flex:none">✓ Já sei (tirar)</button>
+        <button type="button" class="small" data-errok="${x.id}" style="flex:none">✓ Já sei</button>
       </div>
     </div>`;
   }).join('');
@@ -1911,15 +1969,15 @@ function renderErrBook() {
   box.innerHTML = `
     <div class="panel err-book">
       <div class="err-head">
-        <b>📓 Caderno de Erros (${entries.length} ${entries.length === 1 ? 'pergunta' : 'perguntas'})</b>
-        <span class="note">${almostCnt ? `${almostCnt} a 1 acerto de sair · ` : ''}${grad ? `🎓 ${grad} já superadas` : 'Acerta 2× seguidas para dominar'}</span>
+        <b>📓 Erros para rever (${entries.length})</b>
+        <span class="note">Acerta 2× seguidas para saírem daqui</span>
       </div>
       ${pillsHtml}
       <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
-        <button type="button" class="hl" data-errgo="${errFilt}" style="flex:none;min-height:44px;font-size:15px">🎯 Treinar só os meus erros (${Math.min(10, filtered.length)} perg.)</button>
+        <button type="button" class="hl" data-errgo="${errFilt}" style="flex:none;min-height:44px;font-size:15px">🎯 Treinar os meus erros (${Math.min(10, filtered.length)} perg.)</button>
       </div>
       <details class="err-list-acc">
-        <summary>Ver lista dos ${filtered.length} ${filtered.length === 1 ? 'erro' : 'erros'} com explicação</summary>
+        <summary>Ver lista de erros (${filtered.length})</summary>
         <div class="err-list">${listHtml}</div>
       </details>
     </div>`;
@@ -1937,7 +1995,7 @@ if ($('errBookBox')) $('errBookBox').onclick = e => {
     if (S.qwMeta) delete S.qwMeta[id];
     S.qwGrad = (S.qwGrad || 0) + 1;
     save(); renderErrBook(); renderMission();
-    showToast('Marcada como dominada! Saiu do Caderno de Erros.');
+    showToast('Boa! Saiu da lista de erros.');
     return;
   }
   if (b.dataset.errev && !run) {
@@ -1946,7 +2004,7 @@ if ($('errBookBox')) $('errBookBox').onclick = e => {
   }
 };
 
-/* === MODO VÉSPERA DE TESTE (RESUMO RELÂMPAGO + ERROS A EVITAR + 10 PERGUNTAS) === */
+/* === REVER ANTES DO TESTE (RESUMO RÁPIDO + ERROS A EVITAR + 10 PERGUNTAS) === */
 let vespKey = null, vespSubFallback = 'mat';
 
 function topicsForVespera(t, sid) {
@@ -1956,9 +2014,7 @@ function topicsForVespera(t, sid) {
     const sel = tmOf(t.k) || [];
     if (sel.length) return sel;
   }
-  const taught = s.t.map((_, i) => i).filter(i => isTopicTaught(sid, i));
-  if (taught.length) return taught.slice(0, 6);
-  return s.p1.length ? s.p1 : [0, 1];
+  return taughtTopicsOf(sid).slice(0, 6);
 }
 
 function openVespera(testKey) {
@@ -1991,26 +2047,30 @@ function renderVespera() {
   const dd = t ? daysTo(t.d) : null;
   const cdTxt = dd === null ? '' : dd === 0 ? 'HOJE' : dd === 1 ? 'AMANHÃ' : `faltam ${dd} dias`;
 
-  $('vespTitle').textContent = t ? `⚡ Véspera · ${t.n || s.n}` : `⚡ Modo Véspera · ${s.n}`;
+  $('vespTitle').textContent = t ? `⚡ Rever · ${t.n || s.n}` : `⚡ Rever antes do teste · ${s.n}`;
 
   const testPickerHtml = tests.length > 1
-    ? `<label class="f" style="margin-bottom:8px">Escolher teste<select id="vespTestSel">${tests.slice(0, 10).map(x => `<option value="${x.k}" ${x.k === vespKey ? 'selected' : ''}>${esc(x.n || subOf(x.s).n)} · ${fmtD(x.d)}/${x.d.slice(0, 4)} (faltam ${daysTo(x.d)} d)</option>`).join('')}</select></label>`
+    ? `<label class="f" style="margin-bottom:8px">Escolher teste<select id="vespTestSel">${tests.slice(0, 10).map(x => `<option value="${x.k}" ${x.k === vespKey ? 'selected' : ''}>${esc(x.n || subOf(x.s).n)} · ${fmtD(x.d)} (faltam ${daysTo(x.d)} d)</option>`).join('')}</select></label>`
     : (!tests.length
-      ? `<label class="f" style="margin-bottom:8px">Disciplina a rever<select id="vespSubSel">${SUBJ.map(x => `<option value="${x.id}" ${x.id === sid ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`
+      ? `<label class="f" style="margin-bottom:8px">Disciplina<select id="vespSubSel">${SUBJ.map(x => `<option value="${x.id}" ${x.id === sid ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`
       : '');
 
   const markHtml = t ? `
-    <details class="vesp-mark"${!marked.length ? '' : ''}>
-      <summary>${marked.length ? `✏️ Temas marcados para este teste (${marked.length}) — alterar` : `⚠️ Ainda sem temas marcados (a mostrar matéria já dada) — clicar para escolher`}</summary>
+    <details class="vesp-mark"${!topics.length ? ' open' : ''}>
+      <summary>${marked.length ? `✏️ Temas do teste (${marked.length}) — mudar` : '✏️ Escolher os temas que saem neste teste'}</summary>
       <div class="vesp-mark-list">
         ${s.t.map((name, i) => `<label><input type="checkbox" data-vpick="${i}" ${marked.includes(i) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}
       </div>
     </details>` : '';
 
-  // Erros do Caderno de Erros nestes temas
+  if (!topics.length) {
+    box.innerHTML = `${testPickerHtml}${markHtml}<div class="panel" style="text-align:center;padding:18px"><p style="margin:0 0 10px;font-weight:700">Ainda não marcaste matéria dada de ${esc(s.n)}.</p><button type="button" class="go" data-vgomateria="${sid}">✅ Ir marcar matéria dada →</button></div>`;
+    return;
+  }
+
   const topicErrs = getValidErrors().filter(x => x.sid === sid && topics.includes(x.ti));
   const errAlertHtml = topicErrs.length
-    ? `<div class="vesp-err-alert"><b>📓 Atenção redobrada: tens ${topicErrs.length} ${topicErrs.length === 1 ? 'erro teu' : 'erros teus'} nestes temas!</b><span>As perguntas-relâmpago no Passo 2 vão incluir estes erros primeiro para os dominares antes do teste.</span></div>`
+    ? `<div class="vesp-err-alert"><b>📓 Atenção: tens ${topicErrs.length} ${topicErrs.length === 1 ? 'erro' : 'erros'} nestes temas!</b><span>As perguntas do Passo 2 vão incluir estes erros primeiro.</span></div>`
     : '';
 
   const sheetsHtml = topics.map(ti => {
@@ -2021,17 +2081,17 @@ function renderVespera() {
     return `<div class="vesp-topic">
       <div class="vesp-topic-head">
         <b>${esc(s.t[ti])}</b>
-        <button type="button" class="tts-btn" data-vtts="${sid}-${ti}" title="Ouvir resumo deste tema">🔊 Ouvir</button>
+        <button type="button" class="tts-btn" data-vtts="${sid}-${ti}" title="Ouvir resumo">🔊 Ouvir</button>
       </div>
       ${pts.length ? `<ul class="vesp-pts">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-      ${errs.length ? `<div class="vesp-bad"><b>⚠️ Erros típicos a evitar no teste:</b><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
+      ${errs.length ? `<div class="vesp-bad"><b>⚠️ Cuidado no teste:</b><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
     </div>`;
   }).join('');
 
   const fm = FORMULAS[sid];
   const fmHtml = fm ? `
     <details class="vesp-fm">
-      <summary>📐 Fórmulas & Regras-chave de ${esc(s.n)} (${fm.items.length})</summary>
+      <summary>📐 Fórmulas de ${esc(s.n)}</summary>
       <div class="fm-grid" style="margin-top:8px">${fm.items.map(x => `<div class="fm-box"><b>${esc(x[0])}</b><code>${esc(x[1])}</code><span>${esc(x[2])}</span></div>`).join('')}</div>
     </details>` : '';
 
@@ -2042,9 +2102,9 @@ function renderVespera() {
       <div>
         <span class="tag" style="background:${s.c}">${esc(s.n)}</span>
         ${t ? `<span class="cd${dd <= 3 ? ' now' : ' soon'}" style="margin-left:6px">${fmtD(t.d)} · ${cdTxt}</span>` : ''}
-        <p class="note" style="margin:6px 0 0"><b>Passo 1:</b> Lê os pontos-chave e os erros a evitar (5 min) → <b>Passo 2:</b> Faz 10 perguntas-relâmpago só desta matéria.</p>
+        <p class="note" style="margin:6px 0 0"><b>1.</b> Lê o resumo rápido → <b>2.</b> Faz ${qCount} perguntas só destes temas.</p>
       </div>
-      <button type="button" class="go" data-vquiz="1" style="flex:none;min-height:46px;font-size:15px">⚡ Ir para ${qCount} perguntas →</button>
+      <button type="button" class="go" data-vquiz="1" style="flex:none;min-height:46px;font-size:15px">⚡ Fazer ${qCount} perguntas →</button>
     </div>
     ${testPickerHtml}
     ${markHtml}
@@ -2053,7 +2113,7 @@ function renderVespera() {
     ${fmHtml}
     <div class="row" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <button type="button" class="small" data-vclose="1" style="flex:none">Fechar</button>
-      <button type="button" class="go" data-vquiz="1" style="flex:1 1 240px;min-height:48px;font-size:16px">⚡ Passo 2: Fazer ${qCount} Perguntas-Relâmpago →</button>
+      <button type="button" class="go" data-vquiz="1" style="flex:1 1 240px;min-height:48px;font-size:16px">⚡ Passo 2: Fazer ${qCount} perguntas →</button>
     </div>`;
 }
 
@@ -2075,12 +2135,16 @@ if ($('vesperaModal')) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'vespX' || b.dataset.vclose) { stopSpeech(); $('vesperaModal').hidden = true; document.body.style.overflow = ''; return; }
+    if (b.dataset.vgomateria) {
+      stopSpeech(); $('vesperaModal').hidden = true; document.body.style.overflow = '';
+      openMateriaTab(b.dataset.vgomateria); return;
+    }
     if (b.dataset.vtts) {
       const [sid, tiStr] = b.dataset.vtts.split('-'), ti = +tiStr;
       const r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
       const txt = [subOf(sid).t[ti] + '.']
         .concat(r && r[0] ? r[0] : [])
-        .concat(d && d.e ? ['Erros a evitar:'].concat(d.e) : [])
+        .concat(d && d.e ? ['Cuidado no teste:'].concat(d.e) : [])
         .join(' ');
       speakText(txt, sid, b);
       return;
@@ -2098,12 +2162,159 @@ if ($('vesperaModal')) {
   };
 }
 
-if ($('btnQuickVesp')) $('btnQuickVesp').onclick = () => { if (!run) openVespera(); };
-if ($('btnQuickErr')) $('btnQuickErr').onclick = () => {
-  subTabs.testes = 'mt';
-  showView('testes');
-  setTimeout(() => $('errBookBox') && $('errBookBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+/* === 15. SEPARADOR DEDICADO «MATÉRIA QUE JÁ DEI» === */
+let matActiveSub = 'mat';
+
+function openMateriaTab(sid) {
+  if (sid && subOf(sid)) matActiveSub = sid;
+  showView('materia', true);
+  renderMateria();
+}
+
+function renderMateria() {
+  if (!$('matSubTabs') || !$('matBody')) return;
+  const totalTopics = SUBJ.reduce((acc, s) => acc + taughtTopicsOf(s.id).length, 0);
+  const totalQ = SUBJ.reduce((acc, s) => acc + qAll(s.id).length, 0);
+  const totalFc = allCards().length;
+
+  if ($('matSummary')) {
+    $('matSummary').innerHTML = `
+      <div class="mat-summary">
+        <span>✅ <b>${totalTopics}</b> temas marcados</span>
+        <span>📝 <b>${totalQ}</b> perguntas</span>
+        <span>🃏 <b>${totalFc}</b> cartões</span>
+      </div>`;
+  }
+
+  $('matSubTabs').innerHTML = SUBJ.map(s => {
+    const cnt = taughtTopicsOf(s.id).length;
+    const active = s.id === matActiveSub;
+    return `<button type="button" role="tab" data-msub="${s.id}" aria-selected="${active}" style="--c:${s.c}">${esc(s.n)} <span class="ms-cnt">${cnt}/${s.t.length}</span></button>`;
+  }).join('');
+
+  const s = subOf(matActiveSub) || SUBJ[0];
+  const taughtList = taughtTopicsOf(s.id);
+  const rawCards = allCardsRaw();
+  const customList = (S.myTopics && S.myTopics[s.id]) || [];
+
+  const rowsHtml = s.t.map((name, i) => {
+    const on = isTopicTaught(s.id, i);
+    const qCnt = (QZ[s.id] && QZ[s.id][i]) ? QZ[s.id][i].length : 0;
+    const fcCnt = rawCards.filter(c => !c.custom && c.s === s.id && c.ti === i).length;
+    const meta = [qCnt ? `${qCnt} perg.` : '', fcCnt ? `${fcCnt} cartões` : ''].filter(Boolean).join(' · ');
+    return `<li class="mat-row${on ? ' on' : ''}">
+      <label class="mat-check">
+        <input type="checkbox" data-mtog="${s.id}-${i}" ${on ? 'checked' : ''}>
+        <div>
+          <b>${esc(name)}</b>
+          <span class="note">${meta}${s.p1.includes(i) ? (meta ? ' · ' : '') + '1.º Período' : ''}</span>
+        </div>
+      </label>
+      <div class="mat-row-r">
+        ${on ? '<span class="mat-pill">✓ Já dei</span>' : ''}
+        <button type="button" class="small" data-mstudy="${s.id}-${i}">Estudar</button>
+      </div>
+    </li>`;
+  }).join('');
+
+  const customHtml = customList.length
+    ? `<ul class="mat-custom-list">${customList.map(x => `<li><span>📌 ${esc(x.t)}</span><button type="button" class="small red" data-mdelcustom="${s.id}-${x.id}" aria-label="Apagar">×</button></li>`).join('')}</ul>`
+    : '';
+
+  $('matBody').innerHTML = `
+    <div class="panel mat-card" style="--c:${s.c}">
+      <div class="mat-card-head">
+        <div>
+          <h3 style="margin:0">${esc(s.n)}</h3>
+          <span class="note">${taughtList.length} de ${s.t.length} temas marcados como já dados</span>
+        </div>
+        <div class="mat-quick">
+          <button type="button" class="small" data-mact="p1">Só 1.º Período</button>
+          <button type="button" class="small" data-mact="all">Marcar todos</button>
+          <button type="button" class="small" data-mact="none">Limpar</button>
+        </div>
+      </div>
+      <ul class="mat-list">${rowsHtml}</ul>
+      <div class="mat-add-box">
+        <b>+ Adicionar outro tema dado nas aulas (opcional)</b>
+        <form id="matAddForm" class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
+          <input type="text" id="matAddIn" placeholder="Ex.: Ficha de revisão da página 42" style="flex:1 1 200px" autocomplete="off">
+          <button type="submit" class="small go" style="flex:none">Adicionar</button>
+        </form>
+        ${customHtml}
+      </div>
+    </div>`;
+
+  if ($('matAddForm')) {
+    $('matAddForm').onsubmit = e => {
+      e.preventDefault();
+      const val = ($('matAddIn').value || '').trim();
+      if (!val) return;
+      S.myTopics = S.myTopics || {};
+      S.myTopics[s.id] = S.myTopics[s.id] || [];
+      S.myTopics[s.id].push({ id: Date.now(), t: val.slice(0, 120) });
+      save();
+      renderMateria();
+      showToast('Tema adicionado!');
+    };
+  }
+}
+
+if ($('matSubTabs')) $('matSubTabs').onclick = e => {
+  const b = e.target.closest('button[data-msub]');
+  if (!b) return;
+  matActiveSub = b.dataset.msub;
+  renderMateria();
 };
+if ($('matBody')) {
+  $('matBody').addEventListener('change', e => {
+    const k = e.target.dataset && e.target.dataset.mtog;
+    if (!k) return;
+    const [sid, tiStr] = k.split('-');
+    setTopicTaught(sid, +tiStr, e.target.checked);
+    save();
+    renderMateria(); renderMT(); renderFlashcards(false); renderMission();
+    showToast(e.target.checked ? 'Marcado! Já entra nos testes e cartões.' : 'Retirado dos testes e cartões.');
+  });
+  $('matBody').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const s = subOf(matActiveSub);
+    if (b.dataset.mact && s) {
+      if (b.dataset.mact === 'all') s.t.forEach((_, i) => setTopicTaught(s.id, i, true));
+      else if (b.dataset.mact === 'none') s.t.forEach((_, i) => setTopicTaught(s.id, i, false));
+      else if (b.dataset.mact === 'p1') s.t.forEach((_, i) => setTopicTaught(s.id, i, s.p1.includes(i)));
+      save(); renderMateria(); renderMT(); renderFlashcards(false); renderMission();
+      showToast('Matéria atualizada!');
+      return;
+    }
+    if (b.dataset.mstudy && !run) {
+      const [sid, ti] = b.dataset.mstudy.split('-');
+      selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); goStudy();
+      return;
+    }
+    if (b.dataset.mdelcustom) {
+      const [sid, idStr] = b.dataset.mdelcustom.split('-');
+      if (S.myTopics && S.myTopics[sid]) {
+        S.myTopics[sid] = S.myTopics[sid].filter(x => x.id !== +idStr);
+        save(); renderMateria(); showToast('Apagado.');
+      }
+    }
+  });
+}
+
+/* Quando os pais marcam um tema em "Nas aulas agora", marcar também como já dado */
+if ($('aulasGrid')) $('aulasGrid').addEventListener('change', e => {
+  const el = e.target;
+  if (el && el.tagName === 'SELECT' && el.dataset && el.dataset.cur && el.value !== '') {
+    setTopicTaught(el.dataset.cur, +el.value, true);
+    save();
+    renderMateria(); renderMT(); renderFlashcards(false);
+  }
+});
+
+if ($('btnQuickVesp')) $('btnQuickVesp').onclick = () => { if (!run) openVespera(); };
+if ($('btnQuickMat')) $('btnQuickMat').onclick = () => { if (!run) openMateriaTab(); };
 if ($('quiz')) $('quiz').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b && (b.dataset.qz === 'close' || b.id === 'qzX')) setTimeout(() => { renderErrBook(); renderMission(); }, 0);
@@ -2114,12 +2325,13 @@ document.addEventListener('keydown', e => {
   if ($('formulasModal') && !$('formulasModal').hidden) { $('formulasModal').hidden = true; document.body.style.overflow = ''; }
 });
 
-/* Override renderAll para manter Home pickers, Caderno de Erros e sub-abas sincronizados */
+/* Override renderAll para manter tudo sincronizado */
 const _origRenderAll = renderAll;
 renderAll = function() {
   ensureV2State();
   _origRenderAll();
   syncHomePickers();
+  renderMateria();
   renderErrBook();
   renderNotasSummary();
   renderWeeklyChallenges();
