@@ -28,6 +28,9 @@ function ensureV2State() {
   if (!Array.isArray(S.rewards)) S.rewards = JSON.parse(JSON.stringify(DEF_REWARDS));
   if (!Array.isArray(S.reqs)) S.reqs = [];
   if (typeof S.spentXp !== 'number' || S.spentXp < 0) S.spentXp = 0;
+  if (!S.qwStreak || typeof S.qwStreak !== 'object') S.qwStreak = {};
+  if (!S.qwMeta || typeof S.qwMeta !== 'object') S.qwMeta = {};
+  if (typeof S.qwGrad !== 'number' || S.qwGrad < 0) S.qwGrad = 0;
 }
 ensureV2State();
 
@@ -39,6 +42,9 @@ merge = function(a, b) {
   m.revPlan = Object.assign({}, a.revPlan || {}, b.revPlan || {});
   m.fcDays = Object.assign({}, a.fcDays || {}, b.fcDays || {});
   m.wkClaims = Object.assign({}, a.wkClaims || {}, b.wkClaims || {});
+  m.qwStreak = Object.assign({}, a.qwStreak || {}, b.qwStreak || {});
+  m.qwMeta = Object.assign({}, a.qwMeta || {}, b.qwMeta || {});
+  m.qwGrad = Math.max(a.qwGrad || 0, b.qwGrad || 0);
   m.pin = a.pin || b.pin || '1234';
   m.goal = a.goal || b.goal || 45;
   m.spentXp = Math.max(a.spentXp || 0, b.spentXp || 0);
@@ -663,7 +669,7 @@ renderTests = function() {
       const rk = t.k + '-' + m.id, checked = !!S.revPlan[rk], isDue = m.date <= today() && !checked;
       return `<li class="${checked ? 'done' : ''}"><input type="checkbox" data-revplan="${rk}" ${checked ? 'checked' : ''}><span class="rev-tag${isDue ? ' due' : ''}">${m.tag} · ${m.date.slice(8)}/${m.date.slice(5, 7)}</span><span>${esc(m.txt)}</span></li>`;
     }).join('')}</ul></details>` : '';
-    return `<div class="panel test" style="--c:${s.c}"><h3>${esc(t.n || s.n)}${cd}</h3><span class="when">${fmtD(t.d)}/${t.d.slice(0, 4)}${t.h ? ' · ' + t.h : ' · adicionado à mão'}</span>${sel.length && !open ? `<div class="bar"><i style="width:${Math.round(dom / sel.length * 100)}%"></i></div>` : ''}<p class="warn">${msg}</p>${rows ? `<ul class="mt">${rows}</ul>` : ''}${revHtml}<div class="row"><button type="button" class="small" data-open="${t.k}" style="flex:none">${open ? 'Feito' : sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>${!open ? `<button type="button" class="small hl" data-sim="${t.k}" style="flex:none">Simular teste</button>` : ''}${t.id ? `<button type="button" class="small red" data-del="${t.id}" style="flex:none">Apagar</button>` : ''}</div></div>`;
+    return `<div class="panel test" style="--c:${s.c}"><h3>${esc(t.n || s.n)}${cd}</h3><span class="when">${fmtD(t.d)}/${t.d.slice(0, 4)}${t.h ? ' · ' + t.h : ' · adicionado à mão'}</span>${sel.length && !open ? `<div class="bar"><i style="width:${Math.round(dom / sel.length * 100)}%"></i></div>` : ''}<p class="warn">${msg}</p>${rows ? `<ul class="mt">${rows}</ul>` : ''}${revHtml}<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="small" data-open="${t.k}" style="flex:none">${open ? 'Feito' : sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>${!open ? `<button type="button" class="small hl" data-vesp="${t.k}" style="flex:none">⚡ Véspera</button><button type="button" class="small" data-sim="${t.k}" style="flex:none">Simular teste</button>` : ''}${t.id ? `<button type="button" class="small red" data-del="${t.id}" style="flex:none">Apagar</button>` : ''}</div></div>`;
   }).join('')
     + (L.length > 6 ? `<div style="grid-column:1/-1;margin-top:4px"><button type="button" class="small" data-toggle-tests="1">${showAllTests ? 'Mostrar apenas os próximos 6' : `Ver todos os ${L.length} testes`}</button></div>` : '')
     : '<p class="note">Sem testes marcados. Quando souberes uma data, adiciona-a aqui em baixo.</p>';
@@ -679,6 +685,7 @@ $('tests').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.toggleTests) { showAllTests = !showAllTests; renderTests(); return; }
+  if (b.dataset.vesp && !run) { openVespera(b.dataset.vesp); return; }
   if (b.dataset.sim && !run) { startSim(b.dataset.sim); return; }
 });
 
@@ -747,9 +754,13 @@ function submitSim() {
   let correct = 0; S.qw = S.qw || {};
   SIM.items.forEach((it, idx) => {
     const picked = SIM.ans[idx];
-    if (picked !== null && it.opts[picked] === it.ok) {
-      correct++; if (capOk('q', 2, 80)) S.xp += 2; delete S.qw[it.id];
-    } else { S.qw[it.id] = (S.qw[it.id] || 0) + 1; }
+    const isOk = picked !== null && it.opts[picked] === it.ok;
+    if (isOk) {
+      correct++; if (capOk('q', 2, 80)) S.xp += 2;
+      recordQuizOutcome(it, true, it.opts[picked]);
+    } else {
+      recordQuizOutcome(it, false, picked === null ? 'Sem resposta' : it.opts[picked]);
+    }
   });
   const n = SIM.items.length;
   if (correct === n && capOk('q', 5, 80)) S.xp += 5;
@@ -1242,20 +1253,21 @@ renderMT = function() {
         </div>
         ${matHtml}
         <div class="row" style="flex-wrap:wrap;gap:8px">
-          <button type="button" class="go" data-mtt="${nt.k}" style="flex:none;min-height:44px;font-size:15px">Mini-teste de ${esc(s.n)} (10 perg.)</button>
-          <button type="button" class="small hl" data-mtsim="${nt.k}" style="flex:none">Simular teste</button>
-          <button type="button" class="small" data-mtmark="${nt.k}" style="flex:none">${sel.length ? 'Mudar matéria' : 'Marcar matéria do teste'}</button>
+          <button type="button" class="go" data-mtvesp="${nt.k}" style="flex:none;min-height:44px;font-size:15px">⚡ Modo Véspera de Teste</button>
+          <button type="button" class="small hl" data-mtt="${nt.k}" style="flex:none">Mini-teste (10 perg.)</button>
+          <button type="button" class="small" data-mtsim="${nt.k}" style="flex:none">Simular teste</button>
+          <button type="button" class="small" data-mtmark="${nt.k}" style="flex:none">${sel.length ? 'Mudar matéria' : 'Marcar matéria'}</button>
         </div>
       </div>`;
   }
-  const extraBtns = (Object.keys(S.cur || {}).length ? `<button type="button" class="go" data-mtc="1" style="min-height:44px;font-size:15px">O que estão a dar nas aulas</button>` : '')
-    + (ne ? `<button type="button" class="hl" data-mte="1" style="min-height:44px;font-size:15px">Rever erros (${ne})</button>` : '');
+  const extraBtns = Object.keys(S.cur || {}).length ? `<button type="button" class="go" data-mtc="1" style="min-height:44px;font-size:15px">O que estão a dar nas aulas</button>` : '';
   $('mtTop').innerHTML = topHtml + (extraBtns ? `<div class="row" style="width:100%;flex-wrap:wrap;gap:8px">${extraBtns}</div>` : '');
 };
 
 $('minitestes').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || run) return;
+  if (b.dataset.mtvesp) { openVespera(b.dataset.mtvesp); return; }
   if (b.dataset.mtsim) { startSim(b.dataset.mtsim); return; }
   if (b.dataset.mtmark) {
     tOpen = b.dataset.mtmark;
@@ -1714,12 +1726,401 @@ window.__estudoApp = {
   }
 };
 
-/* Override renderAll para manter Home pickers e sub-abas sincronizados */
+/* === 14. CADERNO DE ERROS AUTOMÁTICO (2 ACERTOS SEGUIDOS) + MODO VÉSPERA DE TESTE === */
+let errFilt = 'all';
+
+function parseQid(id) {
+  const p = String(id || '').split('-');
+  if (p.length !== 3) return null;
+  const sid = p[0], ti = +p[1], qi = +p[2];
+  if (!QZ[sid] || !QZ[sid][ti] || !QZ[sid][ti][qi]) return null;
+  return { id, sid, ti, qi, raw: QZ[sid][ti][qi] };
+}
+
+function recordQuizOutcome(it, isCorrect, pickedText) {
+  S.qw = S.qw || {};
+  S.qwStreak = S.qwStreak || {};
+  S.qwMeta = S.qwMeta || {};
+  if (!isCorrect) {
+    S.qw[it.id] = (S.qw[it.id] || 0) + 1;
+    S.qwStreak[it.id] = 0;
+    S.qwMeta[it.id] = { d: today(), pick: String(pickedText || '').slice(0, 120) };
+    return 'added';
+  }
+  if (S.qw[it.id]) {
+    S.qwStreak[it.id] = (S.qwStreak[it.id] || 0) + 1;
+    if (S.qwStreak[it.id] >= 2) {
+      delete S.qw[it.id];
+      delete S.qwStreak[it.id];
+      delete S.qwMeta[it.id];
+      S.qwGrad = (S.qwGrad || 0) + 1;
+      return 'graduated';
+    }
+    return 'half';
+  }
+  return 'ok';
+}
+
+/* Override answerQ, renderQuiz, startQuiz e finishQuiz para Caderno de Erros + Véspera */
+answerQ = function(j) {
+  const Q = QS;
+  if (!Q || Q.pick !== null) return;
+  const it = Q.items[Q.i];
+  Q.pick = j;
+  const isOk = it.opts[j] === it.ok;
+  if (isOk) {
+    Q.c++;
+    if (capOk('q', 2, 80)) S.xp += 2; else Q.cap = 1;
+  } else {
+    Q.wrong.push(it);
+  }
+  Q.lastNote = recordQuizOutcome(it, isOk, it.opts[j]);
+  if (Q.lastNote === 'graduated') showToast('🎓 Dominaste esta pergunta (2/2)! Saiu do Caderno de Erros.');
+  renderQuiz();
+};
+
+const _origRenderQuiz = renderQuiz;
+renderQuiz = function() {
+  _origRenderQuiz();
+  const Q = QS;
+  if (!Q || Q.i >= Q.items.length || Q.pick === null) return;
+  const fb = $('qzBody') && $('qzBody').querySelector('.qzfb');
+  if (!fb) return;
+  let noteHtml = '';
+  if (Q.lastNote === 'graduated') noteHtml = '<div class="err-fb-pill grad">🎓 Dominada (2/2 certas seguidas) — saiu do Caderno de Erros!</div>';
+  else if (Q.lastNote === 'half') noteHtml = '<div class="err-fb-pill half">📓 Caderno de Erros: 1/2 certas — acerta mais 1 vez para sair!</div>';
+  else if (Q.lastNote === 'added') noteHtml = '<div class="err-fb-pill add">📓 Guardada no Caderno de Erros (precisa de 2 acertos seguidos para sair).</div>';
+  if (noteHtml) fb.insertAdjacentHTML('beforeend', noteHtml);
+};
+
+const _origStartQuiz = startQuiz;
+startQuiz = function(kind, a, b) {
+  if (kind === 'err') {
+    const entries = Object.keys(S.qw || {})
+      .map(parseQid)
+      .filter(x => x && (!a || a === 'all' || x.sid === a));
+    if (!entries.length) { showToast('Sem erros pendentes neste filtro!'); return; }
+    // Priorizar os que ainda estão a 0/2 antes dos de 1/2
+    const z0 = shuf(entries.filter(x => !((S.qwStreak || {})[x.id])));
+    const z1 = shuf(entries.filter(x => (S.qwStreak || {})[x.id] >= 1));
+    const items = [...z0, ...z1].slice(0, 10).map(x => qItem(x.sid, x.ti, x.qi));
+    const subLbl = (a && a !== 'all' && subOf(a)) ? ` (${subOf(a).n})` : '';
+    QS = { items, i: 0, c: 0, pick: null, label: `📓 Caderno de Erros${subLbl}`, kind: 'err', wrong: [], start: S.xp, lastNote: null };
+    $('quiz').hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderQuiz();
+    return;
+  }
+  if (kind === 'vespera') {
+    const t = allTests().find(x => x.k === a);
+    const sid = t ? t.s : a;
+    const s = subOf(sid);
+    if (!s) return;
+    const topics = Array.isArray(b) && b.length ? b : (t && (tmOf(t.k) || []).length ? tmOf(t.k) : []);
+    const pool = topics.length
+      ? topics.flatMap(ti => (QZ[sid] && QZ[sid][ti] ? QZ[sid][ti].map((_, qi) => [sid, ti, qi]) : []))
+      : qAll(sid);
+    if (!pool.length) { showToast('Sem perguntas disponíveis para estes temas.'); return; }
+    const items = pickQ(pool, Math.min(10, pool.length));
+    QS = {
+      items, i: 0, c: 0, pick: null,
+      label: `⚡ Véspera de Teste · ${t ? (t.n || s.n) : s.n}`,
+      kind: 'vespera', vespKey: t ? t.k : null, wrong: [], start: S.xp, lastNote: null
+    };
+    $('quiz').hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderQuiz();
+    return;
+  }
+  _origStartQuiz(kind, a, b);
+};
+
+const _origFinishQuiz = finishQuiz;
+finishQuiz = function() {
+  const vKey = QS && QS.vespKey;
+  _origFinishQuiz();
+  if (vKey) {
+    S.revPlan = S.revPlan || {};
+    S.revPlan[vKey + '-d1'] = today();
+    save();
+    renderTests();
+    showToast('⚡ Treino de Véspera concluído! Revisão D−1 marcada.');
+  }
+  renderErrBook();
+};
+
+function getValidErrors() {
+  return Object.keys(S.qw || {}).map(parseQid).filter(Boolean);
+}
+
+function renderErrBook() {
+  const entries = getValidErrors();
+  if ($('btnQuickErr')) {
+    $('btnQuickErr').textContent = entries.length ? `📓 Caderno de Erros (${entries.length})` : '📓 Caderno de Erros';
+  }
+  const box = $('errBookBox');
+  if (!box) return;
+  const grad = S.qwGrad || 0;
+  if (!entries.length) {
+    box.innerHTML = `
+      <div class="panel err-book clean">
+        <div class="err-head">
+          <b>📓 Caderno de Erros</b>
+          <span class="cd" style="background:var(--lime);color:#13214f">✓ Limpo!${grad ? ' · ' + grad + ' superadas' : ''}</span>
+        </div>
+        <p class="note" style="margin:0">Sempre que errares uma pergunta num mini-teste ou simulador, ela fica guardada aqui automaticamente até a acertares <b>2 vezes seguidas</b>.</p>
+      </div>`;
+    return;
+  }
+  const bySub = {};
+  entries.forEach(x => { bySub[x.sid] = (bySub[x.sid] || 0) + 1; });
+  if (errFilt !== 'all' && !bySub[errFilt]) errFilt = 'all';
+  const filtered = errFilt === 'all' ? entries : entries.filter(x => x.sid === errFilt);
+  const almostCnt = filtered.filter(x => (S.qwStreak || {})[x.id] >= 1).length;
+  const subKeys = Object.keys(bySub);
+  const pillsHtml = subKeys.length > 1
+    ? `<div class="chips" style="margin:2px 0">
+        <button type="button" data-ef="all" aria-pressed="${errFilt === 'all'}">Todas (${entries.length})</button>
+        ${subKeys.map(sid => `<button type="button" data-ef="${sid}" aria-pressed="${errFilt === sid}">${esc(subOf(sid).n)} (${bySub[sid]})</button>`).join('')}
+      </div>`
+    : '';
+  const listHtml = filtered.map(x => {
+    const s = subOf(x.sid);
+    const q = x.raw;
+    const vf = q[2] === null;
+    const rightAns = vf ? (q[1] ? 'Verdadeiro' : 'Falso') : q[1];
+    const st = (S.qwStreak || {})[x.id] || 0;
+    const meta = (S.qwMeta || {})[x.id];
+    const fails = (S.qw || {})[x.id] || 1;
+    return `<div class="err-item">
+      <div class="err-item-top">
+        <span class="tag" style="background:${s.c}">${esc(s.n)} · ${esc(s.t[x.ti])}</span>
+        <span class="err-prog${st >= 1 ? ' half' : ''}">${st}/2 certas${fails > 1 ? ` · errou ${fails}×` : ''}</span>
+      </div>
+      <b>${esc(q[0])}</b>
+      ${meta && meta.pick ? `<span class="note" style="color:var(--red)">Respondido antes: ${esc(meta.pick)}</span>` : ''}
+      <span class="ans">Certo: ${esc(rightAns)}</span>
+      <span class="note">${esc(q[3])}</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">
+        <button type="button" class="small" data-errev="${x.sid}-${x.ti}" style="flex:none">📖 Rever lição</button>
+        <button type="button" class="small" data-errok="${x.id}" style="flex:none">✓ Já sei (tirar)</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="panel err-book">
+      <div class="err-head">
+        <b>📓 Caderno de Erros (${entries.length} ${entries.length === 1 ? 'pergunta' : 'perguntas'})</b>
+        <span class="note">${almostCnt ? `${almostCnt} a 1 acerto de sair · ` : ''}${grad ? `🎓 ${grad} já superadas` : 'Acerta 2× seguidas para dominar'}</span>
+      </div>
+      ${pillsHtml}
+      <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+        <button type="button" class="hl" data-errgo="${errFilt}" style="flex:none;min-height:44px;font-size:15px">🎯 Treinar só os meus erros (${Math.min(10, filtered.length)} perg.)</button>
+      </div>
+      <details class="err-list-acc">
+        <summary>Ver lista dos ${filtered.length} ${filtered.length === 1 ? 'erro' : 'erros'} com explicação</summary>
+        <div class="err-list">${listHtml}</div>
+      </details>
+    </div>`;
+}
+
+if ($('errBookBox')) $('errBookBox').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.ef) { errFilt = b.dataset.ef; renderErrBook(); return; }
+  if (b.dataset.errgo && !run) { startQuiz('err', b.dataset.errgo); return; }
+  if (b.dataset.errok) {
+    const id = b.dataset.errok;
+    delete S.qw[id];
+    if (S.qwStreak) delete S.qwStreak[id];
+    if (S.qwMeta) delete S.qwMeta[id];
+    S.qwGrad = (S.qwGrad || 0) + 1;
+    save(); renderErrBook(); renderMission();
+    showToast('Marcada como dominada! Saiu do Caderno de Erros.');
+    return;
+  }
+  if (b.dataset.errev && !run) {
+    const [sid, ti] = b.dataset.errev.split('-');
+    selSub.value = sid; fillTopics(); selTopic.value = ti; newTopic(); goStudy();
+  }
+};
+
+/* === MODO VÉSPERA DE TESTE (RESUMO RELÂMPAGO + ERROS A EVITAR + 10 PERGUNTAS) === */
+let vespKey = null, vespSubFallback = 'mat';
+
+function topicsForVespera(t, sid) {
+  const s = subOf(sid);
+  if (!s) return [];
+  if (t) {
+    const sel = tmOf(t.k) || [];
+    if (sel.length) return sel;
+  }
+  const taught = s.t.map((_, i) => i).filter(i => isTopicTaught(sid, i));
+  if (taught.length) return taught.slice(0, 6);
+  return s.p1.length ? s.p1 : [0, 1];
+}
+
+function openVespera(testKey) {
+  const tests = allTests();
+  if (testKey && tests.some(x => x.k === testKey)) {
+    vespKey = testKey;
+  } else if (tests.length) {
+    vespKey = tests[0].k;
+  } else {
+    vespKey = null;
+    vespSubFallback = ($('homeSub') && $('homeSub').value) || 'mat';
+  }
+  renderVespera();
+  $('vesperaModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  if ($('vespCard')) $('vespCard').scrollTop = 0;
+}
+
+function renderVespera() {
+  const box = $('vespBody');
+  if (!box) return;
+  const tests = allTests();
+  const t = vespKey ? tests.find(x => x.k === vespKey) : null;
+  const sid = t ? t.s : vespSubFallback;
+  const s = subOf(sid);
+  if (!s) return;
+
+  const marked = t ? (tmOf(t.k) || []) : [];
+  const topics = topicsForVespera(t, sid);
+  const dd = t ? daysTo(t.d) : null;
+  const cdTxt = dd === null ? '' : dd === 0 ? 'HOJE' : dd === 1 ? 'AMANHÃ' : `faltam ${dd} dias`;
+
+  $('vespTitle').textContent = t ? `⚡ Véspera · ${t.n || s.n}` : `⚡ Modo Véspera · ${s.n}`;
+
+  const testPickerHtml = tests.length > 1
+    ? `<label class="f" style="margin-bottom:8px">Escolher teste<select id="vespTestSel">${tests.slice(0, 10).map(x => `<option value="${x.k}" ${x.k === vespKey ? 'selected' : ''}>${esc(x.n || subOf(x.s).n)} · ${fmtD(x.d)}/${x.d.slice(0, 4)} (faltam ${daysTo(x.d)} d)</option>`).join('')}</select></label>`
+    : (!tests.length
+      ? `<label class="f" style="margin-bottom:8px">Disciplina a rever<select id="vespSubSel">${SUBJ.map(x => `<option value="${x.id}" ${x.id === sid ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`
+      : '');
+
+  const markHtml = t ? `
+    <details class="vesp-mark"${!marked.length ? '' : ''}>
+      <summary>${marked.length ? `✏️ Temas marcados para este teste (${marked.length}) — alterar` : `⚠️ Ainda sem temas marcados (a mostrar matéria já dada) — clicar para escolher`}</summary>
+      <div class="vesp-mark-list">
+        ${s.t.map((name, i) => `<label><input type="checkbox" data-vpick="${i}" ${marked.includes(i) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}
+      </div>
+    </details>` : '';
+
+  // Erros do Caderno de Erros nestes temas
+  const topicErrs = getValidErrors().filter(x => x.sid === sid && topics.includes(x.ti));
+  const errAlertHtml = topicErrs.length
+    ? `<div class="vesp-err-alert"><b>📓 Atenção redobrada: tens ${topicErrs.length} ${topicErrs.length === 1 ? 'erro teu' : 'erros teus'} nestes temas!</b><span>As perguntas-relâmpago no Passo 2 vão incluir estes erros primeiro para os dominares antes do teste.</span></div>`
+    : '';
+
+  const sheetsHtml = topics.map(ti => {
+    const r = (R[sid] || [])[ti];
+    const d = (D[sid] || [])[ti];
+    const pts = r && r[0] ? r[0] : [];
+    const errs = d && d.e ? d.e : [];
+    return `<div class="vesp-topic">
+      <div class="vesp-topic-head">
+        <b>${esc(s.t[ti])}</b>
+        <button type="button" class="tts-btn" data-vtts="${sid}-${ti}" title="Ouvir resumo deste tema">🔊 Ouvir</button>
+      </div>
+      ${pts.length ? `<ul class="vesp-pts">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      ${errs.length ? `<div class="vesp-bad"><b>⚠️ Erros típicos a evitar no teste:</b><ul>${errs.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
+    </div>`;
+  }).join('');
+
+  const fm = FORMULAS[sid];
+  const fmHtml = fm ? `
+    <details class="vesp-fm">
+      <summary>📐 Fórmulas & Regras-chave de ${esc(s.n)} (${fm.items.length})</summary>
+      <div class="fm-grid" style="margin-top:8px">${fm.items.map(x => `<div class="fm-box"><b>${esc(x[0])}</b><code>${esc(x[1])}</code><span>${esc(x[2])}</span></div>`).join('')}</div>
+    </details>` : '';
+
+  const qCount = Math.min(10, topics.reduce((acc, ti) => acc + ((QZ[sid] && QZ[sid][ti]) ? QZ[sid][ti].length : 0), 0));
+
+  box.innerHTML = `
+    <div class="vesp-banner" style="--c:${s.c}">
+      <div>
+        <span class="tag" style="background:${s.c}">${esc(s.n)}</span>
+        ${t ? `<span class="cd${dd <= 3 ? ' now' : ' soon'}" style="margin-left:6px">${fmtD(t.d)} · ${cdTxt}</span>` : ''}
+        <p class="note" style="margin:6px 0 0"><b>Passo 1:</b> Lê os pontos-chave e os erros a evitar (5 min) → <b>Passo 2:</b> Faz 10 perguntas-relâmpago só desta matéria.</p>
+      </div>
+      <button type="button" class="go" data-vquiz="1" style="flex:none;min-height:46px;font-size:15px">⚡ Ir para ${qCount} perguntas →</button>
+    </div>
+    ${testPickerHtml}
+    ${markHtml}
+    ${errAlertHtml}
+    <div class="vesp-sheets">${sheetsHtml}</div>
+    ${fmHtml}
+    <div class="row" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button type="button" class="small" data-vclose="1" style="flex:none">Fechar</button>
+      <button type="button" class="go" data-vquiz="1" style="flex:1 1 240px;min-height:48px;font-size:16px">⚡ Passo 2: Fazer ${qCount} Perguntas-Relâmpago →</button>
+    </div>`;
+}
+
+if ($('vesperaModal')) {
+  $('vesperaModal').addEventListener('change', e => {
+    if (e.target.id === 'vespTestSel') { vespKey = e.target.value; stopSpeech(); renderVespera(); return; }
+    if (e.target.id === 'vespSubSel') { vespSubFallback = e.target.value; stopSpeech(); renderVespera(); return; }
+    if (e.target.dataset && e.target.dataset.vpick !== undefined && vespKey) {
+      const ti = +e.target.dataset.vpick;
+      S.tm = S.tm || {};
+      const cur = new Set(tmOf(vespKey) || []);
+      if (e.target.checked) cur.add(ti); else cur.delete(ti);
+      S.tm[vespKey] = [...cur].sort((a, b) => a - b);
+      save(); renderTests(); renderMT(); renderVespera();
+    }
+  });
+  $('vesperaModal').onclick = e => {
+    if (e.target === $('vesperaModal')) { stopSpeech(); $('vesperaModal').hidden = true; document.body.style.overflow = ''; return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'vespX' || b.dataset.vclose) { stopSpeech(); $('vesperaModal').hidden = true; document.body.style.overflow = ''; return; }
+    if (b.dataset.vtts) {
+      const [sid, tiStr] = b.dataset.vtts.split('-'), ti = +tiStr;
+      const r = (R[sid] || [])[ti], d = (D[sid] || [])[ti];
+      const txt = [subOf(sid).t[ti] + '.']
+        .concat(r && r[0] ? r[0] : [])
+        .concat(d && d.e ? ['Erros a evitar:'].concat(d.e) : [])
+        .join(' ');
+      speakText(txt, sid, b);
+      return;
+    }
+    if (b.dataset.vquiz) {
+      stopSpeech();
+      const tests = allTests();
+      const t = vespKey ? tests.find(x => x.k === vespKey) : null;
+      const sid = t ? t.s : vespSubFallback;
+      const topics = topicsForVespera(t, sid);
+      $('vesperaModal').hidden = true;
+      document.body.style.overflow = '';
+      startQuiz('vespera', t ? t.k : sid, topics);
+    }
+  };
+}
+
+if ($('btnQuickVesp')) $('btnQuickVesp').onclick = () => { if (!run) openVespera(); };
+if ($('btnQuickErr')) $('btnQuickErr').onclick = () => {
+  subTabs.testes = 'mt';
+  showView('testes');
+  setTimeout(() => $('errBookBox') && $('errBookBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+if ($('quiz')) $('quiz').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && (b.dataset.qz === 'close' || b.id === 'qzX')) setTimeout(() => { renderErrBook(); renderMission(); }, 0);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('vesperaModal') && !$('vesperaModal').hidden) { stopSpeech(); $('vesperaModal').hidden = true; document.body.style.overflow = ''; }
+  if ($('formulasModal') && !$('formulasModal').hidden) { $('formulasModal').hidden = true; document.body.style.overflow = ''; }
+});
+
+/* Override renderAll para manter Home pickers, Caderno de Erros e sub-abas sincronizados */
 const _origRenderAll = renderAll;
 renderAll = function() {
   ensureV2State();
   _origRenderAll();
   syncHomePickers();
+  renderErrBook();
   renderNotasSummary();
   renderWeeklyChallenges();
   renderProvaFinal();
