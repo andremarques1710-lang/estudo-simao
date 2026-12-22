@@ -327,22 +327,24 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 :root[data-theme=dark]{color-scheme:dark}
 
 /* === 1. COMPACT TOP NAV (desktop) & 4-ACROSS BOTTOM BAR (mobile) === */
+body{position:relative}
 @media(min-width:701px){
-  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px max(4vw,14px)}
+  .nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 136px 8px max(4vw,14px)}
   .nav>button[data-v]{flex:0 1 148px;min-height:42px;font-size:15px}
-  .nav-utils{display:flex;gap:6px;align-items:center;margin-left:auto}
+  .nav-utils{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9px);right:max(2vw,12px);z-index:35;display:flex;gap:6px;align-items:center}
 }
 .nav-util{flex:none!important;min-width:40px;min-height:38px!important;padding:6px 10px!important;font-size:14px!important;border-radius:12px!important;gap:5px!important}
 .nav-util.pwa-btn{background:var(--lime);color:#13214f;border-color:var(--edge)}
+body.zen-focus .nav-utils{display:none!important}
 @media(max-width:700px){
   .nav{flex-wrap:nowrap!important;justify-content:space-between!important;align-items:stretch!important;gap:4px!important;padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))!important}
   .nav>button[data-v]{flex:1 1 0!important;min-width:0!important;flex-direction:column!important;gap:2px!important;font-size:12px!important;line-height:1.15!important;padding:5px 2px!important;min-height:52px!important;border-width:0!important;border-radius:12px!important;white-space:nowrap!important}
   .nav>button[data-v] svg{width:20px!important;height:20px!important}
   body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
-  .nav-utils{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:10px;z-index:35;display:flex;gap:4px;background:var(--panel);padding:3px;border:2px solid var(--edge);border-radius:12px;box-shadow:2px 2px 0 var(--edge)}
-  .nav-util{min-width:36px!important;min-height:34px!important;padding:4px 7px!important;border-width:0!important;box-shadow:none!important}
+  .nav-utils{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:20;display:flex;gap:4px;background:var(--panel);padding:3px;border:2px solid var(--edge);border-radius:12px;box-shadow:2px 2px 0 var(--edge)}
+  .nav-util{min-width:34px!important;min-height:32px!important;padding:4px 6px!important;border-width:0!important;box-shadow:none!important}
   .nav-util span.u-lbl{display:none}
-  .hero .hi,.hero h1{padding-right:54px}
+  .hero .hi,.hero h1{padding-right:52px}
 }
 
 /* === 2. COMPACT HERO STRIP (calm, half height, zero clutter) === */
@@ -374,13 +376,19 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
   .pstats>div{flex-direction:column;text-align:center!important;gap:2px;padding:6px 4px!important}
 }
 
-/* === 3. CLEAN SUB-TABS (1 view per screen, zero endless scrolling) === */
+/* === 3. CLEAN SUB-TABS (1 view per screen, single horizontal strip on mobile) === */
 .subtabs-wrap{padding:14px max(5vw,16px) 0}
 .subtabs{max-width:1180px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.subtabs button{flex:none;min-height:42px;padding:8px 16px;font-size:15px;border-radius:14px;background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.subtabs button{flex:none;min-height:40px;padding:7px 14px;font-size:14.5px;border-radius:14px;background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .subtabs button[aria-selected=true]{background:var(--hero);color:#fff;box-shadow:3px 3px 0 var(--edge)}
 .subtabs .st-badge{font-size:12px;font-weight:800;padding:1px 7px;border-radius:10px;background:var(--hl);color:var(--hlink)}
 .subtabs button[aria-selected=true] .st-badge{background:var(--lime);color:#13214f}
+@media(max-width:700px){
+  .subtabs-wrap{padding:12px 58px 0 max(4vw,14px)}
+  .subtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .subtabs::-webkit-scrollbar{display:none}
+  .subtabs button{font-size:13.5px;padding:6px 12px;min-height:38px}
+}
 
 /* === 4. ESTUDAR — CALM HOME SCREEN vs FOCUSED STUDY VIEW === */
 .estudar-wrap{max-width:880px;margin:0 auto}
@@ -605,11 +613,11 @@ details.subj[open] .topics{margin-top:12px;padding-top:10px;border-top:1.5px sol
   <button type="button" data-v="testes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Testes</button>
   <button type="button" data-v="progresso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Progresso</button>
   <button type="button" data-v="pais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 2 4 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Pais</button>
-  <div class="nav-utils">
-    <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
-    <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
-  </div>
 </nav>
+<div class="nav-utils" id="navUtils">
+  <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
+  <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
+</div>
 
 <div class="zen-bar" id="zenBar" aria-label="Barra do Modo Foco">
   <div class="zen-left">

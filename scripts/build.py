@@ -38,11 +38,11 @@ html = html[:style_close_idx] + "\n" + css_up + "\n" + html[style_close_idx:]
 nav_end_marker = '</button>\n</nav>'
 assert nav_end_marker in html, "Could not locate </nav>"
 nav_insert = '''</button>
-  <div class="nav-utils">
-    <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
-    <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
-  </div>
 </nav>
+<div class="nav-utils" id="navUtils">
+  <button type="button" class="nav-util" id="btnTheme" title="Alternar tema claro/escuro">🌙 <span class="u-lbl">Escuro</span></button>
+  <button type="button" class="nav-util pwa-btn" id="btnInstall" hidden title="Instalar app no dispositivo">📲 <span class="u-lbl">Instalar</span></button>
+</div>
 
 <div class="zen-bar" id="zenBar" aria-label="Barra do Modo Foco">
   <div class="zen-left">
