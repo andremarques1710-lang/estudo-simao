@@ -24,8 +24,8 @@ merge = function(a, b) {
   const m = _origMerge(a, b);
   m.srs = Object.assign({}, a.srs || {}, b.srs || {});
   m.revPlan = Object.assign({}, a.revPlan || {}, b.revPlan || {});
-  m.pin = b.pin || a.pin || '1234';
-  m.goal = b.goal || a.goal || 45;
+  m.pin = a.pin || b.pin || '1234';
+  m.goal = a.goal || b.goal || 45;
   m.spentXp = Math.max(a.spentXp || 0, b.spentXp || 0);
   const mc = new Map();
   [...(a.myCards || []), ...(b.myCards || [])].forEach(x => mc.set(x.id, x));
@@ -941,15 +941,22 @@ function buildMissionQueue() {
       }
     });
 
+  const nextTestDays = sid => {
+    const t = allTests().find(x => x.s === sid);
+    return t ? daysTo(t.d) : 999;
+  };
+  const examPri = sid => sid === 'mat' ? 0 : sid === 'por' ? 1 : sid === 'fq' ? 2 : sid === 'cn' ? 3 : sid === 'le2' ? 4 : 5;
   const weakSubs = Object.entries(S.notas || {})
     .filter(([sid, n]) => subOf(sid) && n >= 1 && n <= 3)
-    .sort((a, b) => a[1] - b[1]);
+    .sort((a, b) => (a[1] - b[1]) || (nextTestDays(a[0]) - nextTestDays(b[0])) || (examPri(a[0]) - examPri(b[0])));
   weakSubs.forEach(([sid, nota]) => {
     const c = (S.cur || {})[sid];
     const ti = (c && !S.done[sid + c.i]) ? c.i : firstUndone(sid);
+    const td = nextTestDays(sid);
+    const extra = td < 999 ? ` · próximo teste em ${td} dias` : (sid === 'mat' || sid === 'por' ? ' · Prova Final' : '');
     push({
       s: sid, i: ti, p: 2, tag: `🎯 Reforço (Nota ${nota})`,
-      why: `Tiveste nota ${nota} no 1.º Período a ${subOf(sid).n} — prioridade de recuperação`
+      why: `Nota ${nota} no 1.º Período a ${subOf(sid).n}${extra}`
     });
   });
 
